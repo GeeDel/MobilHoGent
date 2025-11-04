@@ -1,44 +1,46 @@
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View, Button, TouchableOpacity} from 'react-native';
-import { NavigationContainer } from '@react-navigation/native';
-import { createStackNavigator } from '@react-navigation/stack';
-import DishesListScreen from './src/screens/dishesListScreen';
+import { StyleSheet, Text, View, FlatList, Image} from 'react-native';
+import { SafeAreaView, SafeAreaProvider } from 'react-native-safe-area-context';
 import "./global.css";
-import { DishesStackParamsList } from './src/navigation/navigationTypes';
-import loginScreen from './src/screens/loginScreen';
+import {mockDishes} from "./api/dishes.mock";
 
-const DishesStack = createStackNavigator<DishesStackParamsList>();
+const gerechten = mockDishes;
 
 export default function App() {
-
   return (
-    <NavigationContainer>
-        <DishesStack.Navigator
-            screenOptions={{
-              // header: ({ options }) => (
-              //   <View className="h-36 bg-sky-600 flex justify-end items-center p-6">
-              //     <Text className="text-2xl font-black text-white">
-              //       {options.title}
-              //     </Text>
-              //   </View>
-              // ),
-              headerStyle: {
-                backgroundColor: "#1d40be",
-              },
-              headerTintColor: "white",
-            }}>
-            <DishesStack.Screen
-              name="Login"
-              component={loginScreen}
-              options={{
-                title: "Aanmelden",
-              }}
-            />
-            <DishesStack.Screen name="dishesList" component={DishesListScreen} />
-          </DishesStack.Navigator>
-    </NavigationContainer>
+    //<View style={styles.container}>
+    <SafeAreaProvider>
+    <SafeAreaView className="flex-1 items-center justify-center bg-white">
+      <FlatList
+        data={mockDishes}
+        renderItem= { ({item}) => (
+        <View>
+        <Image 
+          style={styles.imageStyle}
+          source={{uri: item.fotoBestandsnaam}}
+          />
+          
+        <Text className="text-xl font-bold text-blue-500" key={item.id}>
+
+          Gerecht: {item.gerechtNaam}!
+
+        </Text>
+        <Text className="text-xl font-bold text-blue-500" key={"foto"+item.id}>
+
+          Foto: {item.fotoBestandsnaam}
+          
+        </Text>
+
+        </View>
 
 
+        )}
+      >
+      </FlatList>
+
+      <StatusBar style="auto" />
+    </SafeAreaView>
+    </SafeAreaProvider>
   );
 }
 
