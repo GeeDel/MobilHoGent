@@ -1,0 +1,88 @@
+import { StyleSheet, Text, View } from 'react-native'
+import React from 'react'
+import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
+import AntDesign from '@expo/vector-icons/AntDesign';
+import { DishesTabParamsList } from './navigationTypes';
+import DishesDrawerNavigator from './DishesDrawerNavigator';
+import IngredientenScreen from '../screens/IngredientenScreen';
+import VoorraadScreen from '../screens/VoorraadScreen';
+import DishesListScreen from '../screens/DishesListScreen';
+
+const DishesTab = createBottomTabNavigator<DishesTabParamsList>();
+
+const DishesTabNavigator = () => {
+  return (
+    <DishesTab.Navigator
+      screenOptions={{
+        headerStyle: {
+          backgroundColor: "#1d40be",
+        },
+        headerTintColor: "white",
+        tabBarStyle: {
+          backgroundColor: "#1d40be",
+        },
+        tabBarActiveTintColor: "white",
+        tabBarInactiveTintColor: "#3399FF",
+      }}>
+        <DishesTab.Screen
+        name="gerechten"
+        component={DishesListScreen}
+    options={{
+      title: "Gerechten",
+      tabBarIcon: ({ color, size }) => (
+        <MaterialCommunityIcons name="food" color={color} size={size} />
+      ),
+    }}
+  />
+
+      <DishesTab.Screen
+        name="ingredienten"
+        component={IngredientenScreen}
+        options={{
+          title: "Lijst",
+          headerShown: false,
+          tabBarIcon: ({ color, size }) => {
+            return (
+              
+              <MaterialCommunityIcons name="home" color={color} size={size} />
+            );
+          },
+        }}
+      />
+      <DishesTab.Screen
+        name="voorraad"
+        component={VoorraadScreen}
+        options={{
+          title: "Map",
+          tabBarIcon: ({ color, size }) => {
+            return (
+              <MaterialCommunityIcons
+                name="map-marker"
+                color={color}
+                size={size}
+              />
+            );
+          },
+        }}
+      />
+      <DishesTab.Screen
+        name="settingsDrawer"
+        component={DishesDrawerNavigator}
+        options={{
+          title: "Meer",
+          headerShown: false,
+          tabBarIcon: ({ color, size }) => {
+            return (
+              <AntDesign name="more" size={size} color={color} />
+            );
+          },
+        }}
+      />
+    </DishesTab.Navigator>
+  )
+}
+
+export default DishesTabNavigator;
+
+const styles = StyleSheet.create({});

@@ -4,22 +4,22 @@ import { StackScreenProps } from "@react-navigation/stack";
 
 export type DishesStackParamsList = {
   Login: undefined;
-  detail: undefined;
-  test: undefined;
   dishesList: undefined,
+  dishesTab: undefined
 };
 
 export type DishesTabParamsList = {
-  parkingsStack: undefined;
-  map: undefined;
+  gerechten: undefined;
+  ingredienten: undefined;
+  voorraad: undefined;
   settingsDrawer: undefined;
-  moreDrawer: undefined;
 };
 
 export type DishesDrawerParamsList = {
   profile: undefined;
   about: undefined;
   settings: undefined;
+  logout: undefined;
 };
 
 export type DishesStackNavProps<T extends keyof DishesStackParamsList> =
