@@ -2,13 +2,20 @@ import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, Text, View, FlatList, Image } from 'react-native';
 import { SafeAreaProvider, SafeAreaView  } from 'react-native-safe-area-context';
 import React from 'react';
-import { mockDishes } from '../../api/dishes.mock';
+//import { mockDishes } from '../../api/dishes.mock';
+import { useSelector } from 'react-redux';
+import { RootState } from "../store/index";
+
+
 const DishesListScreen = () => {
+    
+  const dishes = useSelector((state: RootState) => state.dishes);
+  
   return (
     <SafeAreaProvider>
     <SafeAreaView style={styles.container}>
       <FlatList
-        data={mockDishes}
+        data={dishes}
         keyExtractor={(item) => item.id.toString()}
         renderItem= { ({item}) => (
         <View style={styles.itemContainer}>
