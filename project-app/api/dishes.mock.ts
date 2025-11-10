@@ -24,7 +24,7 @@ export const mockDishes : Dish[] = [
                         "isVerwijderd": 0
                     },
                     "voedselVoorraad": null,
-                    "gerechtIngrediënten": null
+                    "gerechtIngredienten": null
                 }
             },
             {
@@ -43,7 +43,7 @@ export const mockDishes : Dish[] = [
                         "isVerwijderd": 0
                     },
                     "voedselVoorraad": null,
-                    "gerechtIngrediënten": null
+                    "gerechtIngredienten": null
                 }
             },
             {
@@ -62,7 +62,7 @@ export const mockDishes : Dish[] = [
                         "isVerwijderd": 0
                     },
                     "voedselVoorraad": null,
-                    "gerechtIngrediënten": null
+                    "gerechtIngredienten": null
                 }
             },
             {
@@ -81,7 +81,7 @@ export const mockDishes : Dish[] = [
                         "isVerwijderd": 0
                     },
                     "voedselVoorraad": null,
-                    "gerechtIngrediënten": null
+                    "gerechtIngredienten": null
                 }
             },
             {
@@ -100,7 +100,7 @@ export const mockDishes : Dish[] = [
                         "isVerwijderd": 0
                     },
                     "voedselVoorraad": null,
-                    "gerechtIngrediënten": null
+                    "gerechtIngredienten": null
                 }
             }
         ]
@@ -128,7 +128,7 @@ export const mockDishes : Dish[] = [
                         "isVerwijderd": 0
                     },
                     "voedselVoorraad": null,
-                    "gerechtIngrediënten": null
+                    "gerechtIngredienten": null
                 }
             },
             {
@@ -147,7 +147,7 @@ export const mockDishes : Dish[] = [
                         "isVerwijderd": 0
                     },
                     "voedselVoorraad": null,
-                    "gerechtIngrediënten": null
+                    "gerechtIngredienten": null
                 }
             }
         ]
@@ -175,7 +175,7 @@ export const mockDishes : Dish[] = [
                         "isVerwijderd": 0
                     },
                     "voedselVoorraad": null,
-                    "gerechtIngrediënten": null
+                    "gerechtIngredienten": null
                 }
             }
         ]

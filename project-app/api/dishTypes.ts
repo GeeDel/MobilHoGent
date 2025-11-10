@@ -13,8 +13,8 @@ export interface VoedselItem {
   eenheid: string;
   fotoBestandsnaam: string;
   voedselgroep: Voedselgroep;
-  voedselVoorraad: null;
-  gerechtIngrediënten: null;
+  voedselVoorraad?: any | null;
+  gerechtIngredienten?: GerechtIngredient[] | null; 
 }
 
 export interface GerechtIngredient {

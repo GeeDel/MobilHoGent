@@ -1,16 +1,23 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View, FlatList, Image } from 'react-native';
-import { SafeAreaProvider, SafeAreaView  } from 'react-native-safe-area-context';
 import React from 'react';
-//import { mockDishes } from '../../api/dishes.mock';
+import { StatusBar } from 'expo-status-bar';
+import { StyleSheet, Text, View, FlatList, Image, ActivityIndicator } from 'react-native';
+import { SafeAreaProvider, SafeAreaView  } from 'react-native-safe-area-context';
 import { useSelector } from 'react-redux';
 import { RootState } from "../store/index";
+import { Dish } from '../../api/dishTypes';
+import { useDishesQuery } from '../../api/dishes';
 
 
-const DishesListScreen = () => {
+const DishesListScreen: React.FC = () => {
+
+  const { isLoading, isError } = useDishesQuery();
     
-  const dishes = useSelector((state: RootState) => state.dishes);
-  
+  const dishes = useSelector((state: RootState) => state.dishes as Dish[]);
+  //useDishesQuery();
+  if (isLoading && dishes.length === 0) return <View style={styles.center}><ActivityIndicator /></View>;
+  if (isError && dishes.length === 0) return <View style={styles.center}><Text>Fout bij ophalen</Text></View>;
+
+
   return (
     <SafeAreaProvider>
     <SafeAreaView style={styles.container}>
@@ -33,6 +40,9 @@ const DishesListScreen = () => {
 
 
         )}
+         ListEmptyComponent={
+          <Text>Geen gerechten beschikbaar</Text>
+      }
       >
       </FlatList>
 
@@ -69,4 +79,5 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#555',
   },
+   center: { flex: 1, alignItems: "center", justifyContent: "center" },
 });

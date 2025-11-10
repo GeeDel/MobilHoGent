@@ -1,4 +1,5 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import {Dish} from "../../../api/dishTypes" 
 
 
 const initialState: Dish[] = [];
