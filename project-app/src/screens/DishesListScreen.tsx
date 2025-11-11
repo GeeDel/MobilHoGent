@@ -20,22 +20,29 @@ const DishesListScreen: React.FC = () => {
 
   return (
     <SafeAreaProvider>
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.foodContainer}>
       <FlatList
         data={dishes}
         keyExtractor={(item) => item.id.toString()}
         renderItem= { ({item}) => (
-        <View style={styles.itemContainer}>
-        <Image 
-          style={styles.imageStyle}
-          source={{uri: item.fotoBestandsnaam}}
-          />
-          
+        <View style={styles.foodContainer}>
         <Text style={styles.title}>
 
-          {item.gerechtNaam}!
+          {item.gerechtNaam}
 
         </Text>
+        <Image 
+          style={styles.foodImg}
+          source={{uri: item.fotoBestandsnaam}}
+          />
+          <Text style={styles.subTitle}>
+            Beschrijving
+          </Text>
+          <Text style={styles.description}>
+            Dit is de beschrijving.
+          </Text>
+          
+
         </View>
 
 
@@ -54,30 +61,82 @@ const DishesListScreen: React.FC = () => {
 
 export default DishesListScreen
 
-const styles = StyleSheet.create({
-  container: {
+const styles =  StyleSheet.create({
+  foodContainer: {
     flex: 1,
     backgroundColor: 'white',
+    borderRadius: 10,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 5,
+    elevation: 3, // Android
+    width: "100%",
+    padding: 20,
   },
-  itemContainer: {
-    marginVertical: 12,
-    alignItems: 'center',
-  },
-  imageStyle: {
-    width: 250,
-    height: 180,
-    resizeMode: 'cover',
-    borderRadius: 8,
+  foodImg: {
+    width: '100%',
+    height: 120,
+    borderRadius: 15,
   },
   title: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#1d40be',
-    marginTop: 8,
+    fontSize: 25,
+    color: '#ffa500',
+    marginBottom: 10,
   },
-  subtitle: {
+  subTitle: {
+    fontSize: 18,
+    fontStyle: "italic",
+    color: '#ffa500',
+    marginBottom: 10,
+  },
+  description: {
     fontSize: 14,
-    color: '#555',
+    color: '',
+    lineHeight: 20,
+    padding: 3,
+  },
+  foodButtons: {
+    position: 'absolute',
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    alignItems: 'flex-end',
+    gap: 10,
+    bottom: 5,
+    right: 5,
   },
    center: { flex: 1, alignItems: "center", justifyContent: "center" },
 });
+
+//   foodcontainer: {
+//     flex: 1,
+//     backgroundColor: 'white',
+//     borderRadius: 10,
+//     shadowColor: '#000',
+//     shadowOffset: { width: 0, height: 2 },
+//     shadowOpacity: 0.1,
+//     shadowRadius: 5,
+//     elevation: 3,
+//   },
+//   itemContainer: {
+//     marginVertical: 12,
+//     alignItems: 'center',
+//   },
+//   imageStyle: {
+//     width: 250,
+//     height: 180,
+//     resizeMode: 'cover',
+//     borderRadius: 8,
+//   },
+//   title: {
+//     fontSize: 18,
+//     fontWeight: 'bold',
+//     color: '#1d40be',
+//     marginTop: 8,
+//   },
+//   subtitle: {
+//     fontSize: 14,
+//     color: '#555',
+//   },
+//    center: { flex: 1, alignItems: "center", justifyContent: "center" },
+// });

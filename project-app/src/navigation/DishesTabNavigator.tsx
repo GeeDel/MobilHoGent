@@ -16,11 +16,11 @@ const DishesTabNavigator = () => {
     <DishesTab.Navigator
       screenOptions={{
         headerStyle: {
-          backgroundColor: "#1d40be",
+          backgroundColor: "#ffa500",
         },
         headerTintColor: "white",
         tabBarStyle: {
-          backgroundColor: "#1d40be",
+          backgroundColor: "#ffa500",
         },
         tabBarActiveTintColor: "white",
         tabBarInactiveTintColor: "#3399FF",
@@ -40,8 +40,8 @@ const DishesTabNavigator = () => {
         name="ingredienten"
         component={IngredientenScreen}
         options={{
-          title: "Lijst",
-          headerShown: false,
+          title: "Ingrediënten",
+          headerShown: true,
           tabBarIcon: ({ color, size }) => {
             return (
               

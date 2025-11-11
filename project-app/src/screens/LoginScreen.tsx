@@ -40,10 +40,10 @@ const styles = StyleSheet.create({
   ownText: {
     fontSize: 24,
     marginBottom: 20,
-    color: "blue",
+    color: "#ffa500",
   },
   touchable: {
-    backgroundColor: "blue",
+    backgroundColor: "#ffa500",
     paddingVertical: 12,
     paddingHorizontal: 24,
     borderRadius: 8,
