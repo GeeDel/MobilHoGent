@@ -12,8 +12,8 @@ interface VoedselItem {
   eenheid: string;
   fotoBestandsnaam: string;
   voedselgroep: Voedselgroep;
-  voedselVoorraad: any;
-  gerechtIngrediënten: any;
+  voedselVoorraad?: any;
+  gerechtIngredienten?: any;
 }
 
 interface Voedselgroep {

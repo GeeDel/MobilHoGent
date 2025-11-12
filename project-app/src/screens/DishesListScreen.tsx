@@ -1,22 +1,26 @@
 import React from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View, FlatList, Image, ActivityIndicator } from 'react-native';
+import { StyleSheet, Text, View, FlatList, Image, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { SafeAreaProvider, SafeAreaView  } from 'react-native-safe-area-context';
 import { useSelector } from 'react-redux';
 import { RootState } from "../store/index";
 import { Dish } from '../../api/dishTypes';
 import { useDishesQuery } from '../../api/dishes';
+import { useNavigation } from "@react-navigation/native";
+import { DishesStackNavProps } from '../navigation/navigationTypes';
 
 
-const DishesListScreen: React.FC = () => {
+//const DishesListScreen: React.FC = () => {
+const DishesListScreen = () => {
 
   const { isLoading, isError } = useDishesQuery();
     
   const dishes = useSelector((state: RootState) => state.dishes as Dish[]);
+  const navigation = useNavigation<DishesStackNavProps<"dishesList">["navigation"]>();
+
   //useDishesQuery();
   if (isLoading && dishes.length === 0) return <View style={styles.center}><ActivityIndicator /></View>;
   if (isError && dishes.length === 0) return <View style={styles.center}><Text>Fout bij ophalen</Text></View>;
-
 
   return (
     <SafeAreaProvider>
@@ -25,25 +29,30 @@ const DishesListScreen: React.FC = () => {
         data={dishes}
         keyExtractor={(item) => item.id.toString()}
         renderItem= { ({item}) => (
-        <View style={styles.foodContainer}>
-        <Text style={styles.title}>
+          <TouchableOpacity 
+          style={styles.foodContainer}
+          onPress={() => {
+              navigation.navigate("dishDetail", { dish: item });
+            }}
+          >
+          <Text style={styles.title}>
 
-          {item.gerechtNaam}
+            {item.gerechtNaam}
 
-        </Text>
-        <Image 
-          style={styles.foodImg}
-          source={{uri: item.fotoBestandsnaam}}
-          />
-          <Text style={styles.subTitle}>
-            Beschrijving
           </Text>
-          <Text style={styles.description}>
-            Dit is de beschrijving.
-          </Text>
-          
+          <Image 
+            style={styles.foodImg}
+            source={{uri: item.fotoBestandsnaam}}
+            />
+            <Text style={styles.subTitle}>
+              Beschrijving
+            </Text>
+            <Text style={styles.description}>
+              Dit is de beschrijving.
+            </Text>
+            
 
-        </View>
+          </TouchableOpacity>
 
 
         )}

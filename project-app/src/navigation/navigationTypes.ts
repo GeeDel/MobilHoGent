@@ -5,6 +5,7 @@ import { StackScreenProps } from "@react-navigation/stack";
 export type DishesStackParamsList = {
   Login: undefined;
   dishesList: undefined,
+  dishDetail: {dish : Dish},
   dishesTab: undefined
 };
 
