@@ -14,25 +14,27 @@ const DishesStackNavigator = () => {
   return (
         <DishesStack.Navigator
             screenOptions={{
-              header: ({ options }) => (
-              <View style={styles.foodContainer}>
-                  <Text style={styles.title}>
-                    {options.title}
-                  </Text>
-                </View>
-              ),
+              // header: ({ options }) => (
+              // <View style={styles.foodContainer}>
+              //     <Text style={styles.title}>
+              //       {options.title}
+              //     </Text>
+              //   </View>
+              // ),
+              headerTitle: "Onze firma",
               headerStyle: {
                 backgroundColor: "white",
               },
-              headerTintColor: "#ffa500",
+              headerTintColor: "#fa9702",
+              
             }}>
             <DishesStack.Screen
               name="Login"
               component={LoginScreen}
-              options={{
-                title: "Onze firma",
-                headerTintColor: "#ffa500",
-              }}
+              // options={{
+              //   title: "Onze firma",
+              //   headerTintColor: "#ffa500",
+              // }}
             />
             <DishesStack.Screen name="dishesTab" component={DishesTabNavigator} />
             
@@ -55,18 +57,10 @@ const styles =  StyleSheet.create({
     width: "100%",
     padding: 20,
   },
-  foodImg: {
-    width: '100%',
-    height: 120,
-    borderRadius: 15,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 5,
-  },
+
   title: {
     fontSize: 20,
-    color: '#333',
+    color: '#ffa500',
     marginBottom: 10,
   },
   description: {

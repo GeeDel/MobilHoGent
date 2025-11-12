@@ -23,7 +23,8 @@ const DishesTabNavigator = () => {
           backgroundColor: "#ffa500",
         },
         tabBarActiveTintColor: "white",
-        tabBarInactiveTintColor: "#3399FF",
+        tabBarInactiveTintColor: "#F7CC8B",
+        headerShown:true,
       }}>
         <DishesTab.Screen
         name="gerechten"

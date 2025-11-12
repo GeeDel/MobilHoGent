@@ -33,7 +33,6 @@ export const useDishesQuery = () => {
   });
 
   useEffect(() => {
-    console.log("useDishesQuery: query.data", query.data);  
     if (query.isSuccess && query.data) {
       dispatch(setDishes(query.data));
     }
