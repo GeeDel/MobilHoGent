@@ -1,7 +1,7 @@
 import React from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, Text, View, FlatList, Image, ActivityIndicator, TouchableOpacity } from 'react-native';
-import { SafeAreaProvider, SafeAreaView  } from 'react-native-safe-area-context';
+import { SafeAreaView  } from 'react-native-safe-area-context';
 import { useSelector } from 'react-redux';
 import { RootState } from "../store/index";
 import { Dish } from '../../api/dishTypes';
@@ -23,14 +23,13 @@ const DishesListScreen = () => {
   if (isError && dishes.length === 0) return <View style={styles.center}><Text>Fout bij ophalen</Text></View>;
 
   return (
-    <SafeAreaProvider>
-    <SafeAreaView style={styles.foodContainer}>
+    <SafeAreaView style={styles.dishContainer}>
       <FlatList
         data={dishes}
         keyExtractor={(item) => item.id.toString()}
         renderItem= { ({item}) => (
           <TouchableOpacity 
-          style={styles.foodContainer}
+          style={styles.itemContainer}
           onPress={() => {
               navigation.navigate("dishDetail", { dish: item });
             }}
@@ -64,24 +63,28 @@ const DishesListScreen = () => {
 
       <StatusBar style="auto" />
     </SafeAreaView>
-    </SafeAreaProvider>
   )
 }
 
 export default DishesListScreen
 
 const styles =  StyleSheet.create({
-  foodContainer: {
+  dishContainer: {
     flex: 1,
+    backgroundColor: 'white',
+    padding: 20,
+  },
+  itemContainer:{
     backgroundColor: 'white',
     borderRadius: 10,
     shadowColor: '#ffa500',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 5,
-    elevation: 3, // Android
-    width: "100%",
-    padding: 20,
+    elevation: 3,
+    //width: "100%",
+    marginBottom: 16,
+    padding: 16,
   },
   foodImg: {
     width: '100%',
