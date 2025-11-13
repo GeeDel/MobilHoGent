@@ -2,10 +2,10 @@ import React from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, Text, View, FlatList, Image, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { SafeAreaView  } from 'react-native-safe-area-context';
-import { useSelector } from 'react-redux';
-import { RootState } from "../store/index";
-import { Dish } from '../../api/dishTypes';
-import { useDishesQuery } from '../../api/dishes';
+// import { useSelector } from 'react-redux';
+// import { RootState } from "../store/index";
+import { Dish } from '../../api/dataTypes';
+import { useDishesQuery } from '../../api/data';
 import { useNavigation } from "@react-navigation/native";
 import { DishesStackNavProps } from '../navigation/navigationTypes';
 
@@ -13,14 +13,15 @@ import { DishesStackNavProps } from '../navigation/navigationTypes';
 //const DishesListScreen: React.FC = () => {
 const DishesListScreen = () => {
 
-  const { isLoading, isError } = useDishesQuery();
+ // const { isLoading, isError } = useDishesQuery();
     
-  const dishes = useSelector((state: RootState) => state.dishes as Dish[]);
+ // const dishes = useSelector((state: RootState) => state.dishes as Dish[]);
+  const { data: dishes, isLoading, isError } = useDishesQuery();
   const navigation = useNavigation<DishesStackNavProps<"dishesList">["navigation"]>();
 
   //useDishesQuery();
-  if (isLoading && dishes.length === 0) return <View style={styles.center}><ActivityIndicator /></View>;
-  if (isError && dishes.length === 0) return <View style={styles.center}><Text>Fout bij ophalen</Text></View>;
+  if (isLoading && !dishes) return <View style={styles.center}><ActivityIndicator /></View>;
+  if (isError && !dishes) return <View style={styles.center}><Text>Fout bij ophalen</Text></View>;
 
   return (
     <SafeAreaView style={styles.dishContainer}>
@@ -35,13 +36,11 @@ const DishesListScreen = () => {
             }}
           >
           <Text style={styles.title}>
-
-            {item.gerechtNaam}
-
+            {item.name}
           </Text>
           <Image 
             style={styles.foodImg}
-            source={{uri: item.fotoBestandsnaam}}
+            source={{uri: item.image}}
             />
             <Text style={styles.subTitle}>
               Beschrijving
@@ -123,36 +122,3 @@ const styles =  StyleSheet.create({
   },
    center: { flex: 1, alignItems: "center", justifyContent: "center" },
 });
-
-//   foodcontainer: {
-//     flex: 1,
-//     backgroundColor: 'white',
-//     borderRadius: 10,
-//     shadowColor: '#000',
-//     shadowOffset: { width: 0, height: 2 },
-//     shadowOpacity: 0.1,
-//     shadowRadius: 5,
-//     elevation: 3,
-//   },
-//   itemContainer: {
-//     marginVertical: 12,
-//     alignItems: 'center',
-//   },
-//   imageStyle: {
-//     width: 250,
-//     height: 180,
-//     resizeMode: 'cover',
-//     borderRadius: 8,
-//   },
-//   title: {
-//     fontSize: 18,
-//     fontWeight: 'bold',
-//     color: '#1d40be',
-//     marginTop: 8,
-//   },
-//   subtitle: {
-//     fontSize: 14,
-//     color: '#555',
-//   },
-//    center: { flex: 1, alignItems: "center", justifyContent: "center" },
-// });

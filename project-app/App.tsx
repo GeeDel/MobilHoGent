@@ -6,20 +6,8 @@ import { SafeAreaProvider  } from 'react-native-safe-area-context';
 
 import { store } from "./src/store/index";
 import DishesStackNavigator from "./src/navigation/DishesStackNavigator";
-// import { mockDishes } from "./api/dishes.mock";
-// import { setDishes } from "./src/store/dishes/slice";
 
 const queryClient = new QueryClient();
-
-// const InnerApp: React.FC = () => {
-//   const dispatch = useDispatch();
-
-//   useEffect(() => {
-//     dispatch(setDishes(mockDishes));
-//   }, [dispatch]);
-
-//   return <DishesStackNavigator />;
-// };
 
 export default function App() {
   return (

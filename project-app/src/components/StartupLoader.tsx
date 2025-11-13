@@ -2,7 +2,7 @@
 import React, { useEffect } from 'react';
 import { useAppDispatch } from '../hooks/reduxHooks';
 import { setDishes } from '../store/dishes/slice';
-import { mockDishes } from '../../api/dishes.mock';
+import { mockDishes } from '../../api/data.mock';
 
 const StartupLoader = () => {
   const dispatch = useAppDispatch();

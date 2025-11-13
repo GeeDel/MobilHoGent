@@ -1,41 +1,92 @@
-interface GerechtIngredient {
+// interface GerechtIngredient {
+//   id: number;
+//   hoeveelheid: number;
+//   eenheid: string;
+//   voedselItem: VoedselItem;
+// }
+
+// interface VoedselItem {
+//   id: number;
+//   voedselItemNaam: string;
+//   voedselItemPath: string;
+//   eenheid: string;
+//   fotoBestandsnaam: string;
+//   voedselgroep: Voedselgroep;
+//   voedselVoorraad?: any;
+//   gerechtIngredienten?: any;
+// }
+
+// interface Voedselgroep {
+//   id: number;
+//   voedselgroepNaam: string;
+//   isVerwijderd: number;
+// }
+
+// interface Dish {
+//   id: number;
+//   gerechtNaam: string;
+//   gerechtPath: string;
+//   fotoBestandsnaam: string;
+//   isVerwijderd: number;
+//   gerechtIngredienten: GerechtIngredient[];
+// }
+
+// interface Stock {
+//     id: number;
+
+
+// };
+
+// types.ts
+
+// Vereenvoudigde types voor NoSQL
+export interface Dish {
   id: number;
-  hoeveelheid: number;
-  eenheid: string;
-  voedselItem: VoedselItem;
+  name: string;
+  path: string;
+  image: string;
+  isDeleted: boolean;
+  ingredients: DishIngredient[];
 }
 
-interface VoedselItem {
-  id: number;
-  voedselItemNaam: string;
-  voedselItemPath: string;
-  eenheid: string;
-  fotoBestandsnaam: string;
-  voedselgroep: Voedselgroep;
-  voedselVoorraad?: any;
-  gerechtIngredienten?: any;
+export interface DishIngredient {
+  ingredientId: number;
+  quantity: number;
+  unit: string;
 }
 
-interface Voedselgroep {
+export interface Ingredient {
   id: number;
-  voedselgroepNaam: string;
-  isVerwijderd: number;
+  name: string;
+  path: string;
+  unit: string;
+  image: string;
+  category: string;
 }
 
-interface Dish {
+export interface StockItem {
   id: number;
-  gerechtNaam: string;
-  gerechtPath: string;
-  fotoBestandsnaam: string;
-  isVerwijderd: number;
-  gerechtIngredienten: GerechtIngredient[];
+  ingredientId: number;
+  quantity: number;
+  unit: string;
+  expiryDate: string; // YYYY-MM-DD
+  minStock: number;
 }
 
-interface Stock {
-    id: number;
+// Voor gebruik in components - combined data
+export interface DishWithDetails extends Dish {
+  ingredientDetails?: (Ingredient & { 
+    stock?: StockItem;
+    requiredQuantity: number;
+  })[];
+}
 
-
-};
+// Query result types
+export interface ApiResponse<T> {
+  data: T;
+  success: boolean;
+  message?: string;
+}
 
 interface AppUser {
     id: number;

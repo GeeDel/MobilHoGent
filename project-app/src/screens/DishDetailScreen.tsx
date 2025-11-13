@@ -1,46 +1,56 @@
-import { StyleSheet, Text, View, Image } from 'react-native';
+import { StyleSheet, Text, View, Image, ActivityIndicator } from 'react-native';
 import React from 'react';
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { DishesStackNavProps } from "../navigation/navigationTypes";
 import { FlatList } from 'react-native-gesture-handler';
+import { useDishWithDetails } from '../../api/data';
 
 const DishDetailScreen = () => {
 
     const { params: { dish }, } = useRoute<DishesStackNavProps<"dishDetail">["route"]>();
-     const navigation =
-    useNavigation<DishesStackNavProps<"dishDetail">["navigation"]>();
+    const navigation = useNavigation<DishesStackNavProps<"dishDetail">["navigation"]>();
 
+    const { dish: dishWithDetails, isLoading } = useDishWithDetails(dish.id);
 
+    if (isLoading) {
+        return (
+            <View style={styles.center}>
+                <ActivityIndicator size="large" />
+                <Text>Ingrediënten laden...</Text>
+            </View>
+        );
+    }
     return (
         <View style={styles.dishContainer}>
           <Text style={styles.title}>
-
-            {dish.gerechtNaam}
-
+            {dish.name}
           </Text>
           <Image 
             style={styles.dishImg}
-            source={{uri: dish.fotoBestandsnaam}}
+            source={{uri: dish.image}}
             />
             <Text style={styles.subTitle}>
               Ingrediënten
             </Text>
+              {dishWithDetails?.ingredientDetails && dishWithDetails.ingredientDetails.length > 0 ? (
                   <FlatList
-                    data={dish.gerechtIngredienten}
-                    keyExtractor={(item) => item.id.toString()}
+                   data= {dishWithDetails?.ingredientDetails}
+                   keyExtractor={(item) => item.id?.toString() || Math.random().toString()}
                     renderItem= { ({item}) => (
                         <View 
                         style={styles.itemContainer} >
-                          <Text style={styles.title}>
-                
-                              Ingrediënt {item.id}  
-                          </Text>
-                          <Image 
+                           <Image 
                               style={styles.itemImg}
-                              source={{uri: item.eenheid}}
-                          />         
+                              source={{uri: item.image}}
+                          /> 
+                          <Text style={styles.description}>               
+                              {item.name} - {item.requiredQuantity} {item.unit}
+                          </Text>
+
                           </View>
                      )}/>
+                    )
+                : (<Text style={styles.noIngredients}>Geen ingrediënten gevonden</Text>)}
                 </View>
         )
     };
@@ -75,8 +85,8 @@ const styles =  StyleSheet.create({
     shadowRadius: 5,
   },
   itemImg: {
-    width: '70%',
-    height: 120,
+    width: "20%",
+    height: 80,
     borderRadius: 15,
     shadowColor: '#ffa500',
     shadowOffset: { width: 0, height: 2 },
@@ -110,4 +120,10 @@ const styles =  StyleSheet.create({
     right: 5,
   },
    center: { flex: 1, alignItems: "center", justifyContent: "center" },
+       noIngredients: {
+        textAlign: 'center',
+        fontSize: 16,
+        color: '#666',
+        marginTop: 20,
+    },
 });
