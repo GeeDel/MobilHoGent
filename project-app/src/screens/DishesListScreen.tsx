@@ -8,7 +8,8 @@ import { Dish } from '../../api/dataTypes';
 import { useDishesQuery } from '../../api/data';
 import { useNavigation } from "@react-navigation/native";
 import { DishesStackNavProps } from '../navigation/navigationTypes';
-
+import EvilIcons from '@expo/vector-icons/EvilIcons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 
 //const DishesListScreen: React.FC = () => {
 const DishesListScreen = () => {
@@ -41,16 +42,29 @@ const DishesListScreen = () => {
           <Image 
             style={styles.foodImg}
             source={{uri: item.image}}
-            />
-            <Text style={styles.subTitle}>
-              Beschrijving
-            </Text>
-            <Text style={styles.description}>
-              Dit is de beschrijving.
-            </Text>
-            
+          />
+          <Text style={styles.subTitle}>
+            Beschrijving
+          </Text>
+          <Text style={styles.description}>
+            Dit is de beschrijving.
+          </Text>
+          <View style={styles.buttonRow}>
+            <TouchableOpacity
+              style={styles.penButton}
+              onPress={() => console.log("Prullenbak op", item.name)}
+            >
+            <Text style={styles.buttonText}><Ionicons name="trash-bin-outline" size={24} color="white" /></Text>
+            </TouchableOpacity>
 
-          </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.trashButton}
+              onPress={() => console.log("Pen op", item.name)}
+            >
+                <Text style={styles.buttonText}><EvilIcons name="pencil" size={24} color="white" /></Text>
+            </TouchableOpacity>
+          </View>
+      </TouchableOpacity>
 
 
         )}
@@ -60,6 +74,10 @@ const DishesListScreen = () => {
       >
       </FlatList>
 
+      {/* Grote toevoegknop onderaan */}
+      <TouchableOpacity style={styles.bottomButton} onPress={() => console.log("Onderste knop geklikt")}>
+        <Text style={styles.bottomButtonText}>+</Text>
+      </TouchableOpacity>
       <StatusBar style="auto" />
     </SafeAreaView>
   )
@@ -111,14 +129,48 @@ const styles =  StyleSheet.create({
     lineHeight: 20,
     padding: 3,
   },
-  foodButtons: {
-    position: 'absolute',
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    alignItems: 'flex-end',
-    gap: 10,
-    bottom: 5,
-    right: 5,
+  buttonRow: {
+    flexDirection: "row",
+    gap: 12,
+    marginTop: 10,
   },
+  trashButton: {
+    backgroundColor: "red",
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  penButton: {
+    backgroundColor: "#ffa500",
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  buttonText: {
+    color: "white",
+    fontSize: 24,
+    fontWeight: "bold",
+  },
+  bottomButton: {
+    position: "absolute",
+    bottom: 20,
+    right: 20,
+    backgroundColor: "green",
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  bottomButtonText: {
+    color: "white",
+    fontSize: 18,
+    fontWeight: "bold",
+  },
+
    center: { flex: 1, alignItems: "center", justifyContent: "center" },
 });

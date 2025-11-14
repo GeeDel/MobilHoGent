@@ -20,6 +20,10 @@ import { useIngredientsQuery } from '../../api/data';
 import { useNavigation } from "@react-navigation/native";
 import { DishesTabNavProps } from '../navigation/navigationTypes';
 //import { IngredientsStackNavProps } from '../navigation/navigationTypes';
+import EvilIcons from '@expo/vector-icons/EvilIcons';
+import Ionicons from '@expo/vector-icons/Ionicons';
+
+
 
 const IngredientsListScreen = () => {
   // Gebruik useIngredientsQuery direct
@@ -50,29 +54,43 @@ const IngredientsListScreen = () => {
                 defaultSource={require('../../assets/ingredient-placeholder.png')}
               />
               <View style={styles.textContainer}>
+
+              </View>
+              <View style={styles.details}>
                 <Text style={styles.title}>
                   {item.name}
                 </Text>
-                <Text style={styles.category}>
-                  {item.name}
+                <Text style={styles.unit}>
+                  Eenheid: {item.unit}
                 </Text>
-              </View>
+            </View>
+            <View style={styles.buttonRow}>
+              <TouchableOpacity
+                style={styles.penButton}
+                onPress={() => console.log("Pen op", item.name)}
+              >
+                  <Text style={styles.buttonText}><EvilIcons name="pencil" size={24} color="white" /></Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.trashButton}
+                onPress={() => console.log("Prullenbak op", item.name)}
+              >
+              <Text style={styles.buttonText}><Ionicons name="trash-bin-outline" size={24} color="white" /></Text>
+              </TouchableOpacity>
+            </View>
             </View>
             
-            <View style={styles.details}>
-              <Text style={styles.unit}>
-                Eenheid: {item.unit}
-              </Text>
-              <Text style={styles.path}>
-                Pad: {item.path}
-              </Text>
-            </View>
+
           </TouchableOpacity>
         )}
         ListEmptyComponent={
           <Text style={styles.emptyText}>Geen ingrediënten beschikbaar</Text>
         }
       />
+      {/* Grote toevoegknop onderaan */}
+      <TouchableOpacity style={styles.bottomButton} onPress={() => console.log("Toevoeg knop geklikt")}>
+              <Text style={styles.bottomButtonText}>+</Text>
+      </TouchableOpacity>
       <StatusBar style="auto" />
     </SafeAreaView>
   )
@@ -89,7 +107,7 @@ const styles = StyleSheet.create({
   itemContainer: {
     backgroundColor: 'white',
     borderRadius: 10,
-    shadowColor: '#4CAF50', // Groen voor ingrediënten
+    shadowColor: '#ffa500',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 5,
@@ -99,12 +117,13 @@ const styles = StyleSheet.create({
   },
   headerRow: {
     flexDirection: 'row',
+    justifyContent: "space-between",
     alignItems: 'center',
     marginBottom: 12,
   },
   ingredientImg: {
-    width: 60,
-    height: 60,
+    width: 80,
+    height: 80,
     borderRadius: 30,
     marginRight: 12,
   },
@@ -113,13 +132,13 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 20,
-    color: '#4CAF50', // Groen voor ingrediënten
+    color: '#ffa500', 
     fontWeight: 'bold',
     marginBottom: 4,
   },
   subtitle: {
     fontSize: 16,
-    color: '#4CAF50', // Groen voor ingrediënten
+    color: '#ffa500', 
     fontWeight: 'bold',
     marginBottom: 4,
   },
@@ -147,6 +166,48 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#666',
     marginTop: 50,
+  },
+  buttonRow: {
+    flexDirection: "row",
+    gap: 12,
+    marginTop: 10,
+  },
+  trashButton: {
+    backgroundColor: "red",
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  penButton: {
+    backgroundColor: "#ffa500",
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  buttonText: {
+    color: "white",
+    fontSize: 24,
+    fontWeight: "bold",
+  },
+  bottomButton: {
+    position: "absolute",
+    bottom: 20,
+    right: 20,
+    backgroundColor: "green",
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  bottomButtonText: {
+    color: "white",
+    fontSize: 18,
+    fontWeight: "bold",
   },
   center: { 
     flex: 1, 

@@ -1,9 +1,11 @@
-import { StyleSheet, Text, View, Image, ActivityIndicator } from 'react-native';
+import { StyleSheet, Text, View, Image, TouchableOpacity,ActivityIndicator } from 'react-native';
 import React from 'react';
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { DishesStackNavProps } from "../navigation/navigationTypes";
 import { FlatList } from 'react-native-gesture-handler';
 import { useDishWithDetails } from '../../api/data';
+import EvilIcons from '@expo/vector-icons/EvilIcons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 
 const DishDetailScreen = () => {
 
@@ -37,21 +39,37 @@ const DishDetailScreen = () => {
                    data= {dishWithDetails?.ingredientDetails}
                    keyExtractor={(item) => item.id?.toString() || Math.random().toString()}
                     renderItem= { ({item}) => (
-                        <View 
-                        style={styles.itemContainer} >
-                           <Image 
+                      <View style={styles.itemContainer} >
+                          <Image 
                               style={styles.itemImg}
                               source={{uri: item.image}}
                           /> 
                           <Text style={styles.description}>               
                               {item.name} - {item.requiredQuantity} {item.unit}
                           </Text>
-
+                          <View style={styles.buttonRow}>
+                            <TouchableOpacity
+                              style={styles.penButton}
+                              onPress={() => console.log("Pen op", item.name)}
+                            >
+                                <Text style={styles.buttonText}><EvilIcons name="pencil" size={24} color="white" /></Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity
+                              style={styles.trashButton}
+                              onPress={() => console.log("Prullenbak op", item.name)}
+                            >
+                            <Text style={styles.buttonText}><Ionicons name="trash-bin-outline" size={24} color="white" /></Text>
+                            </TouchableOpacity>
                           </View>
+                      </View>
                      )}/>
                     )
                 : (<Text style={styles.noIngredients}>Geen ingrediënten gevonden</Text>)}
-                </View>
+              {/* Grote toevoegknop onderaan */}
+              <TouchableOpacity style={styles.bottomButton} onPress={() => console.log("Toevoeg knop geklikt")}>
+                      <Text style={styles.bottomButtonText}>+</Text>
+              </TouchableOpacity>
+          </View>
         )
     };
  
@@ -74,6 +92,8 @@ const styles =  StyleSheet.create({
     //width: "100%",
     marginBottom: 16,
     padding: 16,
+    flexDirection: "row",
+    justifyContent: "space-between",
   },
   dishImg: {
     width: '100%',
@@ -110,14 +130,47 @@ const styles =  StyleSheet.create({
     lineHeight: 20,
     padding: 3,
   },
-  foodButtons: {
-    position: 'absolute',
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    alignItems: 'flex-end',
-    gap: 10,
-    bottom: 5,
-    right: 5,
+    buttonRow: {
+    flexDirection: "row",
+    gap: 12,
+    marginTop: 10,
+  },
+  trashButton: {
+    backgroundColor: "red",
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  penButton: {
+    backgroundColor: "#ffa500",
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  buttonText: {
+    color: "white",
+    fontSize: 24,
+    fontWeight: "bold",
+  },
+  bottomButton: {
+    position: "absolute",
+    bottom: 20,
+    right: 20,
+    backgroundColor: "green",
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  bottomButtonText: {
+    color: "white",
+    fontSize: 18,
+    fontWeight: "bold",
   },
    center: { flex: 1, alignItems: "center", justifyContent: "center" },
        noIngredients: {
