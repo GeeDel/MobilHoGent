@@ -1,40 +1,3 @@
-// // types.ts
-
-// export interface Voedselgroep {
-//   id: number;
-//   voedselgroepNaam: string;
-//   isVerwijderd: number;
-// }
-
-// export interface VoedselItem {
-//   id: number;
-//   voedselItemNaam: string;
-//   voedselItemPath: string;
-//   eenheid: string;
-//   fotoBestandsnaam: string;
-//   voedselgroep: Voedselgroep;
-//   voedselVoorraad?: any | null;
-//   gerechtIngredienten?: GerechtIngredient[] | null; 
-// }
-
-// export interface GerechtIngredient {
-//   id: number;
-//   hoeveelheid: number;
-//   eenheid: string;
-//   voedselItem: VoedselItem;
-// }
-
-// export interface Dish {
-//   id: number;
-//   gerechtNaam: string;
-//   gerechtPath: string;
-//   fotoBestandsnaam: string;
-//   isVerwijderd: number;
-//   gerechtIngredienten: GerechtIngredient[];
-// }
-
-// types.ts
-
 // Vereenvoudigde types voor NoSQL
 export interface Dish {
   id: number;
@@ -69,12 +32,16 @@ export interface StockItem {
   minStock: number;
 }
 
+// Nieuw type voor ingredientDetails
+export interface IngredientDetail extends Ingredient {
+  stock?: StockItem;
+  requiredQuantity: number;
+  requiredUnit: string; 
+}
+
 // Voor gebruik in components - combined data
 export interface DishWithDetails extends Dish {
-  ingredientDetails?: (Ingredient & { 
-    stock?: StockItem;
-    requiredQuantity: number;
-  })[];
+  ingredientDetails?: IngredientDetail[];
 }
 
 // Query result types

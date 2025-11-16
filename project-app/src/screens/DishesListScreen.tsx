@@ -2,8 +2,6 @@ import React from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, Text, View, FlatList, Image, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { SafeAreaView  } from 'react-native-safe-area-context';
-// import { useSelector } from 'react-redux';
-// import { RootState } from "../store/index";
 import { Dish } from '../../api/dataTypes';
 import { useDishesQuery } from '../../api/data';
 import { useNavigation } from "@react-navigation/native";
@@ -11,7 +9,6 @@ import { DishesStackNavProps } from '../navigation/navigationTypes';
 import EvilIcons from '@expo/vector-icons/EvilIcons';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
-//const DishesListScreen: React.FC = () => {
 const DishesListScreen = () => {
 
  // const { isLoading, isError } = useDishesQuery();
@@ -49,7 +46,7 @@ const DishesListScreen = () => {
           <Text style={styles.description}>
             Dit is de beschrijving.
           </Text>
-          <View style={styles.buttonRow}>
+          {/* <View style={styles.buttonRow}>
             <TouchableOpacity
               style={styles.penButton}
               onPress={() => console.log("Prullenbak op", item.name)}
@@ -63,7 +60,7 @@ const DishesListScreen = () => {
             >
                 <Text style={styles.buttonText}><EvilIcons name="pencil" size={24} color="white" /></Text>
             </TouchableOpacity>
-          </View>
+          </View> */}
       </TouchableOpacity>
 
 

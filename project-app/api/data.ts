@@ -1,9 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-// import { useEffect } from 'react';
-// import { useDispatch } from 'react-redux';
-
 import {Dish, Ingredient, StockItem} from "./dataTypes";
-//import { setDishes } from "../src/store/dishes/slice";
 import { mockDishes, mockIngredients, mockStock } from './data.mock'; // tijdelijk
 
 interface AxiosDishesResponse {
@@ -28,18 +24,6 @@ const fetchMockStock = async (): Promise<StockItem[]> => {
     setTimeout(() => resolve(mockStock), 400);
   });
 };
-
-// const fetchMockIngredients = async (): Promise<Ingredient[]> => {
-//   return new Promise((resolve) => {
-//     setTimeout(() => resolve(mockIngredients), 300);
-//   });
-// };
-
-// const fetchMockStock = async (): Promise<StockItem[]> => {
-//   return new Promise((resolve) => {
-//     setTimeout(() => resolve(mockStock), 400);
-//   });
-// };
 
 export const useDishesQuery = () => {
   return useQuery<Dish[], Error>({

@@ -1,4 +1,5 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { Ingredient } from "../../../api/dataTypes";
 
 const initialState : Ingredient[]= [];
 
@@ -6,15 +7,18 @@ const ingredientsSlice = createSlice({
   name: "ingredients",
   initialState,
   reducers: {
-    add: (state, action: PayloadAction) => {
-        return state;
+    addIngredient: (state, action: PayloadAction<Ingredient>) => {
+      state.push(action.payload);
     },
-    remove: (state, action: PayloadAction<string>) => {
-      return state;
+    updateIngredient: (state, action: PayloadAction<Ingredient>) => {
+      return state.map(i => i.id === action.payload.id ? action.payload : i);
     },
+    removeIngredient: (state, action: PayloadAction<number>) => {
+      return state.filter(i => i.id !== action.payload);
+    }
   },
 });
 
 const { reducer, actions } = ingredientsSlice;
-export const { add, remove } = actions;
+export const {  addIngredient, updateIngredient, removeIngredient  } = actions;
 export default reducer;

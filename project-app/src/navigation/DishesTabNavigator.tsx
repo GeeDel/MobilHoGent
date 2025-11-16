@@ -6,7 +6,7 @@ import AntDesign from '@expo/vector-icons/AntDesign';
 import { DishesTabParamsList } from './navigationTypes';
 import DishesDrawerNavigator from './DishesDrawerNavigator';
 import IngredientenScreen from '../screens/IngredientenScreen';
-import VoorraadScreen from '../screens/VoorraadScreen';
+import StockScreen from '../screens/StrockScreen';
 import DishesListScreen from '../screens/DishesListScreen';
 
 const DishesTab = createBottomTabNavigator<DishesTabParamsList>();
@@ -38,7 +38,7 @@ const DishesTabNavigator = () => {
   />
 
       <DishesTab.Screen
-        name="ingredienten"
+        name="ingredientenList"
         component={IngredientenScreen}
         options={{
           title: "Ingrediënten",
@@ -53,9 +53,9 @@ const DishesTabNavigator = () => {
       />
       <DishesTab.Screen
         name="voorraad"
-        component={VoorraadScreen}
+        component={StockScreen}
         options={{
-          title: "Map",
+          title: "Voorraad",
           tabBarIcon: ({ color, size }) => {
             return (
               <MaterialCommunityIcons

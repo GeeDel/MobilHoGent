@@ -27,7 +27,7 @@ const DishesStackNavigator = () => {
                 backgroundColor: "white",
               },
               headerTintColor: "#fa9702",
-              
+              headerBackImage: require("../../assets/Organisation/logo.png")
             }}>
             <DishesStack.Screen
               name="Login"
