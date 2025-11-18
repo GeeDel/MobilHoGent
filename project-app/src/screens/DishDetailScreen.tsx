@@ -38,6 +38,7 @@ const DishDetailScreen = () => {
   // Render één ingrediënt
   const renderIngredient = ({ item }: { item: IngredientDetail }) => {
     const isConfirmingDelete = confirmDeleteIngredientId === item.id;
+    const totalStock = item.stock?.reduce((total, stockItem) => total + stockItem.quantity, 0) || 0;
 
     return (
       <Swipeable
@@ -59,6 +60,11 @@ const DishDetailScreen = () => {
             <Text style={styles.description}>
               {item.name} - {item.requiredQuantity} {item.unit}
             </Text>
+                     {/* Toon stock informatie */}
+          <Text style={styles.stockInfo}>
+            Voorraad: {totalStock} {item.unit}
+            {item.stock && item.stock.length > 1 && ` (${item.stock.length} soorten.)`}
+          </Text>
 
             {isConfirmingDelete && (
               <View style={styles.confirmBox}>
@@ -133,7 +139,10 @@ const DishDetailScreen = () => {
       ) : (
         <Text style={styles.noIngredients}>Geen ingrediënten gevonden</Text>
       )}
-
+      <Text style={styles.subTitle}>Bereiding</Text>
+        <Text style={styles.description}>
+          Dit is de bereiding.
+        </Text>
       {/* Toevoegknop */}
       <TouchableOpacity
         style={styles.bottomButton}
@@ -227,6 +236,11 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: 12,
     marginTop: 5,
+  },
+    stockInfo: {
+    fontSize: 12,
+    color: '#666',
+    marginTop: 2,
   },
   confirmYes: { color: "red", fontWeight: "bold" },
   confirmNo: { color: "green", fontWeight: "bold" },

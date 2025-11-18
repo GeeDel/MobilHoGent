@@ -1,11 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import {Dish, Ingredient, StockItem} from "./dataTypes";
-import { mockDishes, mockIngredients, mockStock } from './data.mock'; // tijdelijk
-
-interface AxiosDishesResponse {
-  total_count: number;
-  results: Dish[];
-}
+import { Dish, Ingredient, StockItem, StockDetail, DishWithDetails, IngredientDetail } from "./dataTypes";
+import { mockDishes, mockIngredients, mockStock } from './data.mock';
 
 const fetchMockDishes = async (): Promise<Dish[]> => {
   return new Promise((resolve) => {
@@ -49,8 +44,7 @@ export const useStockQuery = () => {
   });
 };
 
-// nog na te lezen
-// Gecombineerde hook voor dish details
+// Verbeterde hook voor dish details
 export const useDishWithDetails = (dishId: number) => {
   const { data: dishes, isLoading: dishesLoading } = useDishesQuery();
   const { data: ingredients, isLoading: ingredientsLoading } = useIngredientsQuery();
@@ -58,24 +52,71 @@ export const useDishWithDetails = (dishId: number) => {
 
   const dish = dishes?.find(d => d.id === dishId);
   
-  const dishWithDetails = dish && ingredients && stock ? {
+  const dishWithDetails: DishWithDetails | null = dish && ingredients && stock ? {
     ...dish,
     ingredientDetails: dish.ingredients.map(dishIngredient => {
       const ingredient = ingredients.find(ing => ing.id === dishIngredient.ingredientId);
-      const stockItem = stock.find(st => st.ingredientId === dishIngredient.ingredientId);
+      // Meerdere stock items mogelijk per ingredient
+      const stockItems = stock.filter(st => st.ingredientId === dishIngredient.ingredientId);
+      
       return {
-        ...ingredient,
-        stock: stockItem,
+        ...ingredient!,
+        stock: stockItems.length > 0 ? stockItems : undefined,
         requiredQuantity: dishIngredient.quantity,
         requiredUnit: dishIngredient.unit
-      };
+      } as IngredientDetail;
     }).filter(ing => ing.id !== undefined)
   } : null;
 
   return {
     dish: dishWithDetails,
     isLoading: dishesLoading || ingredientsLoading || stockLoading,
+    error: null,
+    refetch: () => {} // Voor consistentie met je bestaande code
+  };
+};
+
+// Verbeterde hook voor stock met details
+export const useStockWithDetails = () => {
+  const { data: stock, isLoading: stockLoading } = useStockQuery();
+  const { data: ingredients, isLoading: ingredientsLoading } = useIngredientsQuery();
+
+  const stockWithDetails: StockDetail[] | null = stock && ingredients ? 
+    stock.map(stockItem => {
+      const ingredient = ingredients.find(ing => ing.id === stockItem.ingredientId);
+      
+      if (!ingredient) {
+        console.warn(`Ingredient niet gevonden voor stock item ${stockItem.id}`);
+        return null;
+      }
+      
+      return {
+        ...stockItem,
+        ingredient: ingredient
+      };
+    }).filter((item): item is StockDetail => item !== null) : null;
+
+  return {
+    stock: stockWithDetails,
+    isLoading: stockLoading || ingredientsLoading,
     error: null
   };
 };
 
+// gebruik ingredient details voor een specifiek ingredient
+export const useIngredientWithDetails = (ingredientId: number) => {
+  const { data: ingredients, isLoading: ingredientsLoading } = useIngredientsQuery();
+  const { data: stock, isLoading: stockLoading } = useStockQuery();
+
+  const ingredient = ingredients?.find(ing => ing.id === ingredientId);
+  const stockItems = stock?.filter(st => st.ingredientId === ingredientId) || [];
+
+  return {
+    ingredient: ingredient ? {
+      ...ingredient,
+      stock: stockItems.length > 0 ? stockItems : undefined
+    } : null,
+    isLoading: ingredientsLoading || stockLoading,
+    error: null
+  };
+};

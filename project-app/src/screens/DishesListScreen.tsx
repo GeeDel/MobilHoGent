@@ -6,8 +6,7 @@ import { Dish } from '../../api/dataTypes';
 import { useDishesQuery } from '../../api/data';
 import { useNavigation } from "@react-navigation/native";
 import { DishesStackNavProps } from '../navigation/navigationTypes';
-import EvilIcons from '@expo/vector-icons/EvilIcons';
-import Ionicons from '@expo/vector-icons/Ionicons';
+
 
 const DishesListScreen = () => {
 
@@ -43,24 +42,6 @@ const DishesListScreen = () => {
           <Text style={styles.subTitle}>
             Beschrijving
           </Text>
-          <Text style={styles.description}>
-            Dit is de beschrijving.
-          </Text>
-          {/* <View style={styles.buttonRow}>
-            <TouchableOpacity
-              style={styles.penButton}
-              onPress={() => console.log("Prullenbak op", item.name)}
-            >
-            <Text style={styles.buttonText}><Ionicons name="trash-bin-outline" size={24} color="white" /></Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={styles.trashButton}
-              onPress={() => console.log("Pen op", item.name)}
-            >
-                <Text style={styles.buttonText}><EvilIcons name="pencil" size={24} color="white" /></Text>
-            </TouchableOpacity>
-          </View> */}
       </TouchableOpacity>
 
 

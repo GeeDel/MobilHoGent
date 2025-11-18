@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, Text, View, Image} from 'react-native'
 import React from 'react'
 import { createStackNavigator } from "@react-navigation/stack";
 import { DishesStackParamsList } from "./navigationTypes"; // '../src/navigation/navigationTypes';
@@ -22,12 +22,18 @@ const DishesStackNavigator = () => {
               //     </Text>
               //   </View>
               // ),
-              headerTitle: "Onze firma",
-              headerStyle: {
+
+            headerTitle: () => (
+              <Image
+                style={styles.logo}
+                source={require("../../assets/Organisation/logo.png")}
+                resizeMode="contain"
+              />
+            ),
+            headerStyle: {
                 backgroundColor: "white",
               },
               headerTintColor: "#fa9702",
-              headerBackImage: require("../../assets/Organisation/logo.png")
             }}>
             <DishesStack.Screen
               name="Login"
@@ -60,7 +66,10 @@ const styles =  StyleSheet.create({
     width: "100%",
     padding: 20,
   },
-
+  logo:{
+    width: 125,
+    height:125
+  },
   title: {
     fontSize: 20,
     color: '#ffa500',

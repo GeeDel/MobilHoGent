@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View , TouchableOpacity} from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useNavigation } from "@react-navigation/native";
-import { SafeAreaProvider, SafeAreaView  } from 'react-native-safe-area-context';
+import { SafeAreaView  } from 'react-native-safe-area-context';
 import { DishesStackNavProps } from '../navigation/navigationTypes';
 import React from 'react'
 
@@ -10,7 +10,6 @@ const LoginScreen = () => {
   const navigation =
           useNavigation<DishesStackNavProps<"Login">["navigation"]>();
   return (
-    <SafeAreaProvider>
     <SafeAreaView style={styles.container}>
       <Text style={styles.ownText}>Welkom</Text>
 
@@ -23,7 +22,6 @@ const LoginScreen = () => {
 
       <StatusBar style="auto" />
     </SafeAreaView>
-    </SafeAreaProvider>
   );
 }
 

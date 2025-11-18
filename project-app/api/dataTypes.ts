@@ -30,18 +30,23 @@ export interface StockItem {
   unit: string;
   expiryDate: string; // YYYY-MM-DD
   minStock: number;
+  batchNumber?: string; // optioneel - eerdere producten
 }
 
-// Nieuw type voor ingredientDetails
+// Samengevoegd
 export interface IngredientDetail extends Ingredient {
-  stock?: StockItem;
+  stock?: StockItem[];
   requiredQuantity: number;
   requiredUnit: string; 
 }
 
-// Voor gebruik in components - combined data
+// Samengevoegd
 export interface DishWithDetails extends Dish {
   ingredientDetails?: IngredientDetail[];
+}
+
+export interface StockDetail extends StockItem {
+  ingredient: Ingredient;
 }
 
 // Query result types
@@ -49,4 +54,16 @@ export interface ApiResponse<T> {
   data: T;
   success: boolean;
   message?: string;
+}
+
+// Nieuwe types voor updates
+export interface UpdateDishDTO {
+  id: number;
+  name: string;
+}
+
+export interface UpdateIngredientDTO {
+  dishId: number;
+  ingredientId: number;
+  quantity: number;
 }

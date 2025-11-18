@@ -1,6 +1,7 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { StockItem } from "../../../api/dataTypes";
 
-const initialState: Stock[] = [];
+const initialState: StockItem[] = [];
 
 const stocksSlice = createSlice({
   name: "stocks",

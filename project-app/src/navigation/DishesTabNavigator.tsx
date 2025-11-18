@@ -5,7 +5,7 @@ import { MaterialCommunityIcons } from "@expo/vector-icons";
 import AntDesign from '@expo/vector-icons/AntDesign';
 import { DishesTabParamsList } from './navigationTypes';
 import DishesDrawerNavigator from './DishesDrawerNavigator';
-import IngredientenScreen from '../screens/IngredientenScreen';
+import IngredientenScreen from '../screens/IngredientsScreen';
 import StockScreen from '../screens/StrockScreen';
 import DishesListScreen from '../screens/DishesListScreen';
 
