@@ -36,50 +36,44 @@ const DishesTabNavigator = () => {
       ),
     }}
   />
-
-      <DishesTab.Screen
-        name="ingredientenList"
-        component={IngredientenScreen}
-        options={{
-          title: "Ingrediënten",
-          headerShown: true,
-          tabBarIcon: ({ color, size }) => {
-            return (
-              
-              <MaterialCommunityIcons name="home" color={color} size={size} />
-            );
-          },
-        }}
-      />
-      <DishesTab.Screen
-        name="voorraad"
-        component={StockScreen}
-        options={{
-          title: "Voorraad",
-          tabBarIcon: ({ color, size }) => {
-            return (
-              <MaterialCommunityIcons
-                name="map-marker"
-                color={color}
-                size={size}
-              />
-            );
-          },
-        }}
-      />
-      <DishesTab.Screen
-        name="settingsDrawer"
-        component={DishesDrawerNavigator}
-        options={{
-          title: "Meer",
-          headerShown: false,
-          tabBarIcon: ({ color, size }) => {
-            return (
-              <AntDesign name="more" size={size} color={color} />
-            );
-          },
-        }}
-      />
+    <DishesTab.Screen
+      name="voorraad"
+      component={StockScreen}
+      options={{
+        title: "Voorraad",
+        tabBarIcon: ({ color, size }) => {
+          return (
+            <AntDesign name="stock" size={size} color={color} />
+          );
+        },
+      }}
+    />
+    <DishesTab.Screen
+      name="ingredientenList"
+      component={IngredientenScreen}
+      options={{
+        title: "Ingrediënten",
+        headerShown: true,
+        tabBarIcon: ({ color, size }) => {
+          return (
+            <MaterialCommunityIcons name="pot-mix" size={size} color={color} />
+          );
+        },
+      }}
+    />
+    <DishesTab.Screen
+      name="settingsDrawer"
+      component={DishesDrawerNavigator}
+      options={{
+        title: "Meer",
+        headerShown: false,
+        tabBarIcon: ({ color, size }) => {
+          return (
+            <AntDesign name="more" size={size} color={color} />
+          );
+        },
+      }}
+    />
     </DishesTab.Navigator>
   )
 }

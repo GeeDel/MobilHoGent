@@ -1,44 +1,3 @@
-// interface GerechtIngredient {
-//   id: number;
-//   hoeveelheid: number;
-//   eenheid: string;
-//   voedselItem: VoedselItem;
-// }
-
-// interface VoedselItem {
-//   id: number;
-//   voedselItemNaam: string;
-//   voedselItemPath: string;
-//   eenheid: string;
-//   fotoBestandsnaam: string;
-//   voedselgroep: Voedselgroep;
-//   voedselVoorraad?: any;
-//   gerechtIngredienten?: any;
-// }
-
-// interface Voedselgroep {
-//   id: number;
-//   voedselgroepNaam: string;
-//   isVerwijderd: number;
-// }
-
-// interface Dish {
-//   id: number;
-//   gerechtNaam: string;
-//   gerechtPath: string;
-//   fotoBestandsnaam: string;
-//   isVerwijderd: number;
-//   gerechtIngredienten: GerechtIngredient[];
-// }
-
-// interface Stock {
-//     id: number;
-
-
-// };
-
-// types.ts
-
 // Vereenvoudigde types voor NoSQL
 export interface Dish {
   id: number;
@@ -71,14 +30,23 @@ export interface StockItem {
   unit: string;
   expiryDate: string; // YYYY-MM-DD
   minStock: number;
+  batchNumber?: string; // optioneel - eerdere producten
 }
 
-// Voor gebruik in components - combined data
+// Samengevoegd
+export interface IngredientDetail extends Ingredient {
+  stock?: StockItem[];
+  requiredQuantity: number;
+  requiredUnit: string; 
+}
+
+// Samengevoegd
 export interface DishWithDetails extends Dish {
-  ingredientDetails?: (Ingredient & { 
-    stock?: StockItem;
-    requiredQuantity: number;
-  })[];
+  ingredientDetails?: IngredientDetail[];
+}
+
+export interface StockDetail extends StockItem {
+  ingredient: Ingredient;
 }
 
 // Query result types
@@ -88,6 +56,14 @@ export interface ApiResponse<T> {
   message?: string;
 }
 
-interface AppUser {
-    id: number;
-};
+// Nieuwe types voor updates
+export interface UpdateDishDTO {
+  id: number;
+  name: string;
+}
+
+export interface UpdateIngredientDTO {
+  dishId: number;
+  ingredientId: number;
+  quantity: number;
+}

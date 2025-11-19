@@ -11,14 +11,12 @@ import { useNavigation, useRoute } from "@react-navigation/native";
 import { DishesStackNavProps } from "../navigation/navigationTypes";
 import { FlatList } from "react-native-gesture-handler";
 import Swipeable from "react-native-gesture-handler/ReanimatedSwipeable";
-
 import { useDishWithDetails } from "../../api/data";
 import { IngredientDetail } from "../../api/dataTypes";
 import Ionicons from "@expo/vector-icons/Ionicons";
 
 const DishDetailScreen = () => {
-  const {
-    params: { dish },
+  const { params: { dish },
   } = useRoute<DishesStackNavProps<"dishDetail">["route"]>();
   const navigation = useNavigation<DishesStackNavProps<"dishDetail">["navigation"]>();
   const { dish: dishWithDetails, isLoading } = useDishWithDetails(dish.id);
@@ -34,12 +32,10 @@ const DishDetailScreen = () => {
       </View>
     );
   }
-
-  // Render één ingrediënt
-  const renderIngredient = ({ item }: { item: IngredientDetail }) => {
+    // Render één ingrediënt
+    const renderIngredient = ({ item }: { item: IngredientDetail }) => {
     const isConfirmingDelete = confirmDeleteIngredientId === item.id;
     const totalStock = item.stock?.reduce((total, stockItem) => total + stockItem.quantity, 0) || 0;
-
     return (
       <Swipeable
         renderRightActions={() => (
@@ -53,7 +49,10 @@ const DishDetailScreen = () => {
       >
         <TouchableOpacity
           style={styles.itemContainer}
-          onPress={() => console.log("Ingrediënt bewerken:", item.name)}
+          onPress={() => {
+            console.log("Ingrediënt bewerken:", item.name);
+
+          }}
         >
           <Image style={styles.itemImg} source={{ uri: item.image }} />
           <View style={{ flex: 1, marginLeft: 10 }}>
@@ -72,13 +71,14 @@ const DishDetailScreen = () => {
                 <View style={styles.confirmRow}>
                   <TouchableOpacity
                     onPress={() => {
-                      console.log("Ingrediënt verwijderen:", item.id);
-                      setConfirmDeleteIngredientId(null);
-                    }}
+                    setConfirmDeleteIngredientId(null);}
+                    }
                   >
                     <Text style={styles.confirmYes}>Ja</Text>
                   </TouchableOpacity>
-                  <TouchableOpacity onPress={() => setConfirmDeleteIngredientId(null)}>
+                  <TouchableOpacity onPress={() => {
+                    setConfirmDeleteIngredientId(null);}
+                  }>
                     <Text style={styles.confirmNo}>Nee</Text>
                   </TouchableOpacity>
                 </View>
@@ -103,7 +103,13 @@ const DishDetailScreen = () => {
         )}
       >
         <TouchableOpacity
-          onPress={() => console.log("Gerecht bewerken:", dish.name)}
+          onPress={() => {
+            console.log("Gerecht geduwd:", dish.name);
+          }
+          }
+          onLongPress={() => {
+              console.log("Gerecht lang geduwd:", dish.name);
+          }}
         >
           <Text style={styles.title}>{dish.name}</Text>
           <Image style={styles.dishImg} source={{ uri: dish.image }} />
@@ -116,7 +122,7 @@ const DishDetailScreen = () => {
           <View style={styles.confirmRow}>
             <TouchableOpacity
               onPress={() => {
-                console.log("Gerecht verwijderen:", dish.id);
+                console.log("Gerecht verwijderen  met Id:", dish.id);
                 navigation.goBack();
               }}
             >
@@ -128,9 +134,9 @@ const DishDetailScreen = () => {
           </View>
         </View>
       )}
-
       <Text style={styles.subTitle}>Ingrediënten</Text>
       {dishWithDetails?.ingredientDetails && dishWithDetails.ingredientDetails.length > 0 ? (
+        console.log("Aantal ingrediënten:", dishWithDetails.ingredientDetails),
         <FlatList
           data={dishWithDetails.ingredientDetails as IngredientDetail[]}
           keyExtractor={(item) => item.id?.toString() || Math.random().toString()}
@@ -146,7 +152,22 @@ const DishDetailScreen = () => {
       {/* Toevoegknop */}
       <TouchableOpacity
         style={styles.bottomButton}
-        onPress={() => console.log("Ingrediënt toevoegen")}
+        onPress={() => 
+        {
+          const newIngredient: IngredientDetail = {
+            id: 99,
+            name: "Komkommer",
+            path: "",
+            unit: "gram",
+            image: "https://www.themealdb.com/images/ingredients/cucumber.png",
+            category: "extra",
+            requiredQuantity: 100,
+            requiredUnit: "g",
+          };
+          console.log("Ingrediënt toevoegen", newIngredient);
+
+        }}
+        
       >
         <Text style={styles.bottomButtonText}>+</Text>
       </TouchableOpacity>

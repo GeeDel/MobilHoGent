@@ -1,34 +1,44 @@
-import React from 'react';
+import React, {useEffect} from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, Text, View, FlatList, Image, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { SafeAreaView  } from 'react-native-safe-area-context';
-import { Dish } from '../../api/dataTypes';
+//import { Dish } from '../../api/dataTypes';
+
 import { useDishesQuery } from '../../api/data';
 import { useNavigation } from "@react-navigation/native";
 import { DishesStackNavProps } from '../navigation/navigationTypes';
+import { useAppDispatch, useAppSelector }from  "../hooks/reduxHooks";
+import { addAll } from '../store/dishes/slice';
 
 
 const DishesListScreen = () => {
 
  // const { isLoading, isError } = useDishesQuery();
-    
- // const dishes = useSelector((state: RootState) => state.dishes as Dish[]);
-  const { data: dishes, isLoading, isError } = useDishesQuery();
+  const dispatch = useAppDispatch();
+  const allsSliceDishes = useAppSelector((state) => state.dishes);
+  const { data: dishes =[], isLoading, isError } = useDishesQuery();
+
   const navigation = useNavigation<DishesStackNavProps<"dishesList">["navigation"]>();
 
   //useDishesQuery();
   if (isLoading && !dishes) return <View style={styles.center}><ActivityIndicator /></View>;
   if (isError && !dishes) return <View style={styles.center}><Text>Fout bij ophalen</Text></View>;
 
+useEffect(() => {
+  if (!isLoading && !isError) {
+    dispatch(addAll(dishes));
+  }
+}, [dishes, isLoading, isError, dispatch]);
   return (
     <SafeAreaView style={styles.dishContainer}>
       <FlatList
-        data={dishes}
+        data={allsSliceDishes}
         keyExtractor={(item) => item.id.toString()}
         renderItem= { ({item}) => (
           <TouchableOpacity 
           style={styles.itemContainer}
           onPress={() => {
+
               navigation.navigate("dishDetail", { dish: item });
             }}
           >
@@ -39,9 +49,6 @@ const DishesListScreen = () => {
             style={styles.foodImg}
             source={{uri: item.image}}
           />
-          <Text style={styles.subTitle}>
-            Beschrijving
-          </Text>
       </TouchableOpacity>
 
 
