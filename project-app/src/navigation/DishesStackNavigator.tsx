@@ -44,7 +44,7 @@ const DishesStackNavigator = () => {
               // }}
             />
             <DishesStack.Screen name="dishesTab" component={DishesTabNavigator} />
-            <DishesStack.Screen name="dishDetail" component={DishDetailScreen} />
+            <DishesStack.Screen name="dishDetail" component={DishDetailScreen} /> 
 
             
           </DishesStack.Navigator>

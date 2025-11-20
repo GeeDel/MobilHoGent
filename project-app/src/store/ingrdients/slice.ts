@@ -1,24 +1,24 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { Ingredient } from "../../../api/dataTypes";
+import { Ingredient } from "../../../interfaces-env";
 
-const initialState : Ingredient[]= [];
+const initialState: Ingredient[] = [];
 
-const ingredientsSlice = createSlice({
-  name: "ingredients",
+const tempOrdersSlice = createSlice({
+  name: "tempOrders",
   initialState,
   reducers: {
-    addIngredient: (state, action: PayloadAction<Ingredient>) => {
-      state.push(action.payload);
+    add: (state, action: PayloadAction<Ingredient>) => {
+      if (state.some((f) => f.id === action.payload.id)) {
+        return state;
+      }
+      return [...state, action.payload];
     },
-    updateIngredient: (state, action: PayloadAction<Ingredient>) => {
-      return state.map(i => i.id === action.payload.id ? action.payload : i);
+    remove: (state, action: PayloadAction<number>) => {
+      return state.filter((f) => f.id !== action.payload);
     },
-    removeIngredient: (state, action: PayloadAction<number>) => {
-      return state.filter(i => i.id !== action.payload);
-    }
   },
 });
 
-const { reducer, actions } = ingredientsSlice;
-export const {  addIngredient, updateIngredient, removeIngredient  } = actions;
+const { reducer, actions } = tempOrdersSlice;
+export const { add, remove } = actions;
 export default reducer;

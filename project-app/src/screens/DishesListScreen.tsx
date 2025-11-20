@@ -8,14 +8,12 @@ import { useDishesQuery } from '../../api/data';
 import { useNavigation } from "@react-navigation/native";
 import { DishesStackNavProps } from '../navigation/navigationTypes';
 import { useAppDispatch, useAppSelector }from  "../hooks/reduxHooks";
-import { addAll } from '../store/dishes/slice';
 
 
 const DishesListScreen = () => {
 
  // const { isLoading, isError } = useDishesQuery();
   const dispatch = useAppDispatch();
-  const allsSliceDishes = useAppSelector((state) => state.dishes);
   const { data: dishes =[], isLoading, isError } = useDishesQuery();
 
   const navigation = useNavigation<DishesStackNavProps<"dishesList">["navigation"]>();
@@ -24,15 +22,11 @@ const DishesListScreen = () => {
   if (isLoading && !dishes) return <View style={styles.center}><ActivityIndicator /></View>;
   if (isError && !dishes) return <View style={styles.center}><Text>Fout bij ophalen</Text></View>;
 
-useEffect(() => {
-  if (!isLoading && !isError) {
-    dispatch(addAll(dishes));
-  }
-}, [dishes, isLoading, isError, dispatch]);
+
   return (
     <SafeAreaView style={styles.dishContainer}>
       <FlatList
-        data={allsSliceDishes}
+        data={dishes}
         keyExtractor={(item) => item.id.toString()}
         renderItem= { ({item}) => (
           <TouchableOpacity 

@@ -1,7 +1,7 @@
 import { BottomTabScreenProps } from "@react-navigation/bottom-tabs";
 import { DrawerScreenProps } from "@react-navigation/drawer";
 import { StackScreenProps } from "@react-navigation/stack";
-//import { Dish} from "../../api/dataTypes";
+import { Dish} from "../../api/dataTypes";
 
 export type DishesStackParamsList = {
   Login: undefined;
@@ -12,15 +12,16 @@ export type DishesStackParamsList = {
 
 export type DishesTabParamsList = {
   gerechten: undefined;
-  ingredientenList: undefined;
   voorraad: undefined;
+  tempOrders: undefined;
   settingsDrawer: undefined;
 };
 
 export type DishesDrawerParamsList = {
-  profile: undefined;
   about: undefined;
   settings: undefined;
+  ingredientenList: undefined;
+  profile: undefined;
   logout: undefined;
 };
 

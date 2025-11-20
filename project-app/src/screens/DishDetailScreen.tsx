@@ -12,8 +12,11 @@ import { DishesStackNavProps } from "../navigation/navigationTypes";
 import { FlatList } from "react-native-gesture-handler";
 import Swipeable from "react-native-gesture-handler/ReanimatedSwipeable";
 import { useDishWithDetails } from "../../api/data";
-import { IngredientDetail } from "../../api/dataTypes";
+import { IngredientDetail, StockDetail} from "../../api/dataTypes";
+import { useAppDispatch, useAppSelector } from "../hooks/reduxHooks";
+import { add, remove } from "../store/ingrdients/slice";
 import Ionicons from "@expo/vector-icons/Ionicons";
+import Feather from '@expo/vector-icons/Feather';
 
 const DishDetailScreen = () => {
   const { params: { dish },
@@ -23,6 +26,9 @@ const DishDetailScreen = () => {
 
   const [confirmDishDelete, setConfirmDishDelete] = useState(false);
   const [confirmDeleteIngredientId, setConfirmDeleteIngredientId] = useState<number | null>(null);
+
+  const dispatch = useAppDispatch();
+  const tempOrders = useAppSelector((storeState) => storeState.tempOrders);
 
   if (isLoading) {
     return (
@@ -59,11 +65,39 @@ const DishDetailScreen = () => {
             <Text style={styles.description}>
               {item.name} - {item.requiredQuantity} {item.unit}
             </Text>
-                     {/* Toon stock informatie */}
-          <Text style={styles.stockInfo}>
-            Voorraad: {totalStock} {item.unit}
-            {item.stock && item.stock.length > 1 && ` (${item.stock.length} soorten.)`}
-          </Text>
+            {/* Toon stock informatie voor dit ingredient*/}
+            <Text style={styles.stockInfo}>
+              Voorraad: {totalStock} {item.unit}
+               {item.stock && item.stock.length > 1 && ` (${item.stock.length} )`}
+            </Text>
+           {/* Details per batch */}
+           {item.stock?.map((stockItem) => (
+            <View key={stockItem.id} style={{ marginLeft: 10 }}>
+              <Text style={styles.stockInfo}>
+                • {stockItem.quantity} {stockItem.unit} (vervalt: {stockItem.expiryDate})
+                 {/*   {stockItem.batchNumber && ` - batch ${stockItem.batchNumber}`}   */}
+              </Text>
+            </View>
+          ))}
+          <TouchableOpacity
+            onPress={() => {
+              if (tempOrders.some((f) => f.id === item.id)) {
+                dispatch(remove(item.id));
+              } else {
+                dispatch(add(item));
+              }
+            }}
+            style={[
+              styles.orderButton, 
+              tempOrders.some((f) => f.id === item.id) ? styles.orderOn : styles.orderOff
+            ]}
+          >
+            <Feather 
+              style={tempOrders.some((f) => f.id === item.id) ? styles.orderOn : styles.orderOff} 
+              name="book-open" 
+            />
+          </TouchableOpacity>
+          
 
             {isConfirmingDelete && (
               <View style={styles.confirmBox}>
@@ -136,7 +170,6 @@ const DishDetailScreen = () => {
       )}
       <Text style={styles.subTitle}>Ingrediënten</Text>
       {dishWithDetails?.ingredientDetails && dishWithDetails.ingredientDetails.length > 0 ? (
-        console.log("Aantal ingrediënten:", dishWithDetails.ingredientDetails),
         <FlatList
           data={dishWithDetails.ingredientDetails as IngredientDetail[]}
           keyExtractor={(item) => item.id?.toString() || Math.random().toString()}
@@ -258,11 +291,30 @@ const styles = StyleSheet.create({
     gap: 12,
     marginTop: 5,
   },
-    stockInfo: {
+  stockInfo: {
     fontSize: 12,
     color: '#666',
     marginTop: 2,
   },
   confirmYes: { color: "red", fontWeight: "bold" },
   confirmNo: { color: "green", fontWeight: "bold" },
+  orderButton: {
+    position: "absolute",
+    bottom: 20,
+    right: 20,
+    marginTop: 10,
+    padding: 10,
+    borderRadius: 25,
+    alignItems: "center",
+    height: 40,
+    width: 40,
+  },
+  orderOn:{ 
+    backgroundColor: "#ffa500",
+    color: "white",
+  },
+  orderOff:{
+    backgroundColor: "white",
+    color: "#ffa500",
+  },
 });

@@ -6,6 +6,8 @@ import AboutScreen from '../screens/AboutScreen';
 import UserProfileScreen from '../screens/UserProfileScreen';
 import SettingsScreen from '../screens/SettingsScreen';
 import LogOutScreen from '../screens/LogOutScreen';
+import StockScreen from '../screens/StrockScreen';
+import IngredientsListScreen from '../screens/IngredientsScreen';
 
 
 const MyDrawer =  createDrawerNavigator<DishesDrawerParamsList>();
@@ -39,6 +41,13 @@ const DishesDrawerNavigator = () => {
           title: "Instellingen"
         }}
         component={SettingsScreen}>
+      </MyDrawer.Screen>
+      <MyDrawer.Screen
+        name= "ingredientenList"
+        options={{
+          title: "Producten"
+        }}
+        component={IngredientsListScreen}>
       </MyDrawer.Screen>
       <MyDrawer.Screen
         name= "profile"

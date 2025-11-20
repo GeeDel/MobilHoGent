@@ -1,19 +1,46 @@
-import { configureStore } from "@reduxjs/toolkit";
-import dishesReducer from "./dishes/slice";
-import ingredientsReducer from "./ingrdients/slice";
-import stocksReducer from "./stock/slice";
+import { combineReducers, configureStore } from "@reduxjs/toolkit";
+import {
+  FLUSH,
+  PAUSE,
+  PERSIST,
+  persistReducer,
+  persistStore,
+  PURGE,
+  REGISTER,
+  REHYDRATE,
+} from "redux-persist";
 import userReducer from "./user/slice";
-import oneDishReducer from "./oneDish/slice";
+import tempOrdersReducer from "./ingrdients/slice";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+
+// Configuratie object om onze storage mogelijk te maken en te customizen
+const persistConfig = {
+  key: "tempOrders-state",
+  version: 1,
+  storage: AsyncStorage,
+};
+
+// Meerdere rekken combineren tot 1 root reducer
+const rootReducer = combineReducers({
+  tempOrders: tempOrdersReducer,
+  user: userReducer,
+});
+
+
+
+const persistedReducer = persistReducer(persistConfig, rootReducer);
 
 export const store = configureStore({
-  reducer: {
-    dishes: dishesReducer,
-    oneDish: oneDishReducer,
-    ingredients:ingredientsReducer,
-    stocks: stocksReducer,
-    user: userReducer,
-  }
+  reducer: persistedReducer,
+  middleware: (getDefaultMiddleware) =>
+    getDefaultMiddleware({
+      serializableCheck: {
+        ignoredActions: [PERSIST, FLUSH, REHYDRATE, PAUSE, PURGE, REGISTER],
+      },
+    }),
 });
+
+export const persistor = persistStore(store);
 
 export type RootState = ReturnType<typeof store.getState>;
 export type AppDispatch = typeof store.dispatch;
