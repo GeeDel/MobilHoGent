@@ -4,7 +4,7 @@ import { StyleSheet, Text, View, FlatList, Image, ActivityIndicator, TouchableOp
 import { SafeAreaView  } from 'react-native-safe-area-context';
 //import { Dish } from '../../api/dataTypes';
 
-import { useDishesQuery } from '../../api/data';
+import { useDishesQuery } from "../api/data";
 import { useNavigation } from "@react-navigation/native";
 import { DishesStackNavProps } from '../navigation/navigationTypes';
 import { useAppDispatch, useAppSelector }from  "../hooks/reduxHooks";

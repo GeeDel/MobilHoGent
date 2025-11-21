@@ -3,7 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, Text, View, FlatList, Image, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { SafeAreaView  } from 'react-native-safe-area-context';
 import Swipeable from "react-native-gesture-handler/ReanimatedSwipeable";
-import { useStockWithDetails } from '../../api/data';
+import { useStockWithDetails } from "../api/data";
 import { useNavigation } from "@react-navigation/native";
 import { DishesTabNavProps } from '../navigation/navigationTypes';
 import EvilIcons from '@expo/vector-icons/EvilIcons';

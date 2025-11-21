@@ -1,7 +1,7 @@
 import { BottomTabScreenProps } from "@react-navigation/bottom-tabs";
 import { DrawerScreenProps } from "@react-navigation/drawer";
 import { StackScreenProps } from "@react-navigation/stack";
-import { Dish} from "../../api/dataTypes";
+import { Dish} from "../api/dataTypes";
 
 export type DishesStackParamsList = {
   Login: undefined;
