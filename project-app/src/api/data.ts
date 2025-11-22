@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-//import { Dish, Ingredient, StockItem, StockDetail, DishWithDetails, IngredientDetail } from "./dataTypes";
+import { Dish, Ingredient, StockItem, StockDetail, DishWithDetails, IngredientDetail } from "./dataTypes";
 import { mockDishes, mockIngredients, mockStock } from './data.mock';
 
 const fetchMockDishes = async (): Promise<Dish[]> => {

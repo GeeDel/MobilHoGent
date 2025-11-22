@@ -3,12 +3,10 @@ import React from 'react'
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import AntDesign from '@expo/vector-icons/AntDesign';
-import Feather from '@expo/vector-icons/Feather';
 import { DishesTabParamsList } from './navigationTypes';
 import DishesDrawerNavigator from './DishesDrawerNavigator';
-
+import IngredientenScreen from '../screens/IngredientsScreen';
 import StockScreen from '../screens/StrockScreen';
-import tempOrdersScreen from '../screens/TempOrdersScreen';
 import DishesListScreen from '../screens/DishesListScreen';
 
 const DishesTab = createBottomTabNavigator<DishesTabParamsList>();
@@ -28,24 +26,25 @@ const DishesTabNavigator = () => {
         tabBarInactiveTintColor: "#F7CC8B",
         headerShown:true,
       }}>
-    <DishesTab.Screen
+        <DishesTab.Screen
         name="gerechten"
         component={DishesListScreen}
         options={{
           title: "Gerechten",
           tabBarIcon: ({ color, size }) => (
             <MaterialCommunityIcons name="food" color={color} size={size} />
-      ),
-    }}
-  />
-    <DishesTab.Screen
+          ),
+        }}
+      />
+          <DishesTab.Screen
       name="tempOrders"
-      component={tempOrdersScreen}
+      component={IngredientenScreen}
       options={{
-        title: "Aanvullen",
+        title: "Te bestellen",
+        headerShown: true,
         tabBarIcon: ({ color, size }) => {
           return (
-            <Feather name="book-open" size={size} color={color} />
+            <MaterialCommunityIcons name="book-open" size={size} color={color} />
           );
         },
       }}
@@ -55,7 +54,6 @@ const DishesTabNavigator = () => {
       component={StockScreen}
       options={{
         title: "Voorraad",
-        headerShown: true,
         tabBarIcon: ({ color, size }) => {
           return (
             <AntDesign name="stock" size={size} color={color} />
@@ -63,6 +61,7 @@ const DishesTabNavigator = () => {
         },
       }}
     />
+
     <DishesTab.Screen
       name="settingsDrawer"
       component={DishesDrawerNavigator}
