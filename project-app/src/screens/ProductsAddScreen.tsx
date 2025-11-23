@@ -1,14 +1,14 @@
 import { StyleSheet, Text, View } from 'react-native'
 import React from 'react'
 
-const AddDishScreen = () => {
+const ProductsAddScreen = () => {
   return (
     <View>
-      <Text>AddDishScreen</Text>
+      <Text>ProductsAddScreen</Text>
     </View>
   )
 }
 
-export default AddDishScreen
+export default ProductsAddScreen
 
 const styles = StyleSheet.create({})

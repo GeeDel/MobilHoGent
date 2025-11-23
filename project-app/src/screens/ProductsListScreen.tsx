@@ -6,6 +6,7 @@ import Swipeable from "react-native-gesture-handler/ReanimatedSwipeable";
 import { useIngredientsQuery } from "../api/data";
 import { useNavigation } from "@react-navigation/native";
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { DishesStackNavProps } from '../navigation/navigationTypes';
 
 
 
@@ -13,7 +14,8 @@ const ProductsListScreen = () => {
   // Gebruik useIngredientsQuery direct
   const { data: ingredients, isLoading, isError } = useIngredientsQuery();
     
-  const navigation = useNavigation();
+  const navigation = useNavigation<DishesStackNavProps<"productsList">["navigation"]>();
+  
   const [confirmDeleteIngredientId, setConfirmDeleteIngredientId] = useState<number | null>(null);
 
   // Loading states
@@ -44,7 +46,7 @@ const ProductsListScreen = () => {
             style={styles.headerRow}
             onPress={() => {
             console.log("Geduwd op " , {item})
-              // navigation.navigate("dishDetail", { dish: item });
+              navigation.navigate("stockAdd", { stockItem: item });
             }}           
             >
              <Ionicons name="trash-bin-outline" size={24} color="white" />             

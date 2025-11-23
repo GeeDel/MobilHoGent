@@ -7,7 +7,11 @@ import DishesListScreen from '../screens/DishesListScreen';
 import DishesTabNavigator from './DishesTabNavigator';
 import DishDetailScreen from '../screens/DishDetailScreen';
 import IngredientAddScreen from '../screens/IngredientAddScreen';
-import AddDishScreen from '../screens/AddDishScreen';
+import StockAddScreen from '../screens/StockAddScreen';
+import DishAddScreen from '../screens/DishAddScreen';
+import ProductsListScreen from '../screens/ProductsListScreen';
+import ProductsAddScreen from '../screens/ProductsAddScreen';
+
 
 
 const DishesStack = createStackNavigator<DishesStackParamsList>();
@@ -47,8 +51,14 @@ const DishesStackNavigator = () => {
             />
             <DishesStack.Screen name="dishesTab" component={DishesTabNavigator} />
             <DishesStack.Screen name="dishDetail" component={DishDetailScreen} /> 
-            <DishesStack.Screen name="dishAdd" component={AddDishScreen} /> 
+            <DishesStack.Screen name="dishAdd" component={DishAddScreen} /> 
+            <DishesStack.Screen name="stockAdd" component={StockAddScreen} />
             <DishesStack.Screen name="ingredientAdd" component={IngredientAddScreen} />
+            <DishesStack.Screen name="productsList" component={ProductsListScreen} />
+            <DishesStack.Screen name= "tempOrders" component={StockAddScreen} />
+            <DishesStack.Screen name= "productAdd" component={ProductsAddScreen} />
+
+
           </DishesStack.Navigator>
 
   );

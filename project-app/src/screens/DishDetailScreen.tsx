@@ -11,8 +11,6 @@ import { useNavigation, useRoute } from "@react-navigation/native";
 import { DishesStackNavProps } from "../navigation/navigationTypes";
 import { FlatList } from "react-native-gesture-handler";
 import Swipeable from "react-native-gesture-handler/ReanimatedSwipeable";
-// import { useDishWithDetails } from "../../api/data";
-// import { IngredientDetail, StockDetail} from "../../api/dataTypes";
 import { useDishWithDetails } from "../api/data";
 import { IngredientDetail } from "../api/dataTypes";
 import { useAppDispatch, useAppSelector } from "../hooks/reduxHooks";

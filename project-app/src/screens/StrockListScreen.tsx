@@ -5,14 +5,13 @@ import { SafeAreaView  } from 'react-native-safe-area-context';
 import Swipeable from "react-native-gesture-handler/ReanimatedSwipeable";
 import { useStockWithDetails } from "../api/data";
 import { useNavigation } from "@react-navigation/native";
-import { DishesTabNavProps } from '../navigation/navigationTypes';
-import EvilIcons from '@expo/vector-icons/EvilIcons';
+import { DishesStackNavProps } from '../navigation/navigationTypes';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
-const StockScreen = () => {
+const StockListScreen = () => {
   const { stock, isLoading, error } = useStockWithDetails();
+
     
-  const navigation = useNavigation<DishesTabNavProps<"ingredientenList">["navigation"]>();
   const [confirmDeleteIngredientId, setConfirmDeleteIngredientId] = useState<number | null>(null);
 
   if (isLoading && !stock) return <View style={styles.center}><ActivityIndicator /></View>;
@@ -24,7 +23,7 @@ const StockScreen = () => {
     return date.toLocaleDateString('nl-BE'); // DD/MM/YYYY format
   };
 
-  // Helper functie voor stock status
+  // stock status
   const getStockStatus = (quantity: number, minStock: number) => {
     if (quantity < minStock) return { color: 'red', text: 'OP' };
     if (quantity < minStock * 2) return { color: 'orange', text: 'BIJNA OP' };
@@ -52,9 +51,6 @@ const StockScreen = () => {
             >
               <TouchableOpacity
                 style={styles.itemContainer}
-                onPress={() => {
-                  console.log("Geduwd op ", item);
-                }}           
               >
                 <View style={styles.headerRow}>
                   <Image 
@@ -93,7 +89,7 @@ const StockScreen = () => {
                       <TouchableOpacity
                         onPress={() => {
                           setConfirmDeleteIngredientId(null);
-                          // Hier zou je de delete logica toevoegen
+                          // TODO
                         }}
                       >
                         <Text style={styles.confirmYes}>Ja</Text>
@@ -113,16 +109,13 @@ const StockScreen = () => {
         }
       />
    
-      {/* Grote toevoegknop onderaan */}
-      <TouchableOpacity style={styles.bottomButton} onPress={() => console.log("Toevoeg knop geklikt")}>
-        <Text style={styles.bottomButtonText}>+</Text>
-      </TouchableOpacity>
+
       <StatusBar style="auto" />
     </SafeAreaView>
   )
 }
 
-export default StockScreen
+export default StockListScreen
 
 const styles = StyleSheet.create({
   container: {

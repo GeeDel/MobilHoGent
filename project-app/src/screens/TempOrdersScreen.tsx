@@ -9,12 +9,15 @@ import {
 import React from "react";
 import { useAppDispatch, useAppSelector } from "../hooks/reduxHooks";
 import { remove } from "../store/ingrdients/slice";
+import { useNavigation } from "@react-navigation/native";
+import { DishesStackNavProps } from "../navigation/navigationTypes";
 
 const TempOrdersScreen = () => {
 
   // Gebruik makend van Redux
   const tempOrders = useAppSelector((storeState) => storeState.tempOrders);
   const dispatch = useAppDispatch();
+  const navigation = useNavigation<DishesStackNavProps<"tempOrders">["navigation"]>();
 
   return (
       <FlatList
@@ -28,7 +31,12 @@ const TempOrdersScreen = () => {
             style={styles.itemContent}
               onPress={() => {
                 dispatch(remove(item.id));
-              }}>
+              }}
+              onLongPress={() => {
+                console.log("navigating to productAdd");
+                navigation.navigate("stockAdd");
+              }}
+            >
               <Image source={{ uri: item.image }} style={styles.itemImg} />
               <Text style={styles.itemText} >{item.name}</Text>
             </TouchableOpacity>

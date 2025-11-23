@@ -3,13 +3,14 @@ import React from 'react'
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import AntDesign from '@expo/vector-icons/AntDesign';
-import { DishesTabParamsList } from './navigationTypes';
+import { DishesTabParamsList, DishesStackNavProps } from './navigationTypes';
 import DishesDrawerNavigator from './DishesDrawerNavigator';
 import TempOrdersScreen from '../screens/TempOrdersScreen';
-import StockScreen from '../screens/StrockScreen';
+import StockListScreen from '../screens/StrockListScreen';
 import DishesListScreen from '../screens/DishesListScreen';
 
 const DishesTab = createBottomTabNavigator<DishesTabParamsList>();
+
 
 const DishesTabNavigator = () => {
   return (
@@ -36,10 +37,10 @@ const DishesTabNavigator = () => {
           ),
         }}
       />
-          <DishesTab.Screen
+      <DishesTab.Screen
       name="tempOrders"
       component={TempOrdersScreen}
-      options={{
+      options={({navigation}) =>({
         title: "Te bestellen",
         headerShown: true,
         tabBarIcon: ({ color, size }) => {
@@ -47,19 +48,20 @@ const DishesTabNavigator = () => {
             <MaterialCommunityIcons name="book-open" size={size} color={color} />
           );
         },
-      }}
+      })}
     />
     <DishesTab.Screen
       name="voorraad"
-      component={StockScreen}
-      options={{
+      component={StockListScreen}
+      options={() => ({
         title: "Voorraad",
         tabBarIcon: ({ color, size }) => {
           return (
             <AntDesign name="stock" size={size} color={color} />
           );
         },
-      }}
+
+      })}
     />
 
     <DishesTab.Screen
