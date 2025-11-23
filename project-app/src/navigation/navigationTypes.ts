@@ -7,6 +7,8 @@ export type DishesStackParamsList = {
   Login: undefined;
   dishesList: undefined,
   dishDetail: {dish: Dish},
+  dishAdd: undefined,
+  ingredientAdd: {dish: Dish},
   dishesTab: undefined
 };
 

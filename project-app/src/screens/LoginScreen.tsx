@@ -1,17 +1,19 @@
 import React, {useRef, useState} from 'react'
 import {useFormik} from 'formik';
 import * as Yup from 'yup';
-import { StyleSheet, Text, View , TouchableOpacity, TextInput, Button} from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, TextInput} from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useNavigation } from "@react-navigation/native";
 import { SafeAreaView  } from 'react-native-safe-area-context';
 import { DishesStackNavProps } from '../navigation/navigationTypes';
-import { Entypo as Icon } from '@expo/vector-icons';
+import AppTextInput from '../components/AppTextInput';
+
 
 const loginValidationScherma = Yup.object().shape({
   email: Yup.string().email("Geef een geldig emailadres").required("Email is verplicht."),
   password: Yup.string().min(8, "Minstens 8 karakters.")
-      .matches(/(?=.*[a-z])(?=.*[A-Z])\w+/, "Jouw paswoord moet minstens een hoofletter en kleine letter hebben.").required(),
+      .matches(/(?=.*[a-z])(?=.*[A-Z])\w+/, "Jouw paswoord moet minstens een hoofletter en kleine letter hebben.")
+      .required("Het paswoord is verplicht."),
   })
 
 const LoginScreen = () => {
@@ -29,59 +31,37 @@ const LoginScreen = () => {
     }
   });
 
-
-
-
   return (
     <SafeAreaView style={styles.container}>
       <Text style={styles.ownText}>Welkom</Text>
-      <View style={styles.inputTextContainer}>
-        <Icon name="mail" size={24} color="#ffa500" style={{marginHorizontal: 10}}/>
-        <TextInput
-          style={{color:"#ffa500"}}
-          placeholder="Emailadres"
-          placeholderTextColor="#FFDC94"
-          value={values.email}
-          autoCapitalize="none"
-          autoCorrect={false}
-          autoComplete="email"
-          keyboardType="email-address"
-          returnKeyType="next"
-          onSubmitEditing={() => passwordInputRef.current?.focus()}
-          onChangeText={handleChange("email")}
-          onBlur={handleBlur('email')}
-        />
-      </View>
-      <View>
-        {touched.email && errors.email && (
-          <Text style={{color: 'red'}}>{errors.email}</Text> 
-        )}
-        </View>
-      <View style={styles.inputTextContainer}>
-        <Icon name="lock" size={24} color="#ffa500" style={{marginHorizontal: 10}}/>
-        <TextInput
-          style={{color:"#ffa500"}}
-          ref={passwordInputRef}
-          value={values.password}
-          onChangeText={handleChange("password")}
-          secureTextEntry
-          placeholder="Paswoord"
-          placeholderTextColor={"#FFDC94"}
-          autoCapitalize="none"
-          autoCorrect={false}
-          autoComplete="password"
-          returnKeyType="go"
-          onBlur={handleBlur("password")}
-          onSubmitEditing={() => handleSubmit() }
-        />
+      
+    <AppTextInput
+      iconName="mail"
+      placeholder="Emailadres"
+      value={values.email}
+      onChangeText={handleChange("email")}
+      autoCapitalize="none"
+      onBlur={handleBlur("email")}
+      keyboardType="email-address"
+      error={errors.email}
+      touched={touched.email}
+    />
 
-      </View>
-      <View>
-        {touched.password && errors.password && (
-            <Text style={{color: 'red'}}>{errors.password}</Text> 
-        )}
-      </View>
-
+    <AppTextInput
+      ref={passwordInputRef}
+      iconName="lock"
+      placeholder="Paswoord"
+      value={values.password}
+      autoCapitalize="none"
+      autoCorrect={false}
+      onChangeText={handleChange("password")}
+      onBlur={handleBlur("password")}
+      secureTextEntry
+      returnKeyType="go"
+      onSubmitEditing={() => handleSubmit()}
+      error={errors.password}
+      touched={touched.password}
+    />
       <TouchableOpacity
 
         style={styles.touchable}

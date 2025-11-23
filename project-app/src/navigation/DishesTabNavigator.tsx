@@ -5,7 +5,7 @@ import { MaterialCommunityIcons } from "@expo/vector-icons";
 import AntDesign from '@expo/vector-icons/AntDesign';
 import { DishesTabParamsList } from './navigationTypes';
 import DishesDrawerNavigator from './DishesDrawerNavigator';
-import IngredientenScreen from '../screens/IngredientsScreen';
+import TempOrdersScreen from '../screens/TempOrdersScreen';
 import StockScreen from '../screens/StrockScreen';
 import DishesListScreen from '../screens/DishesListScreen';
 
@@ -38,7 +38,7 @@ const DishesTabNavigator = () => {
       />
           <DishesTab.Screen
       name="tempOrders"
-      component={IngredientenScreen}
+      component={TempOrdersScreen}
       options={{
         title: "Te bestellen",
         headerShown: true,

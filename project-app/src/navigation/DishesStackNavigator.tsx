@@ -6,6 +6,8 @@ import LoginScreen from '../screens/LoginScreen';
 import DishesListScreen from '../screens/DishesListScreen';
 import DishesTabNavigator from './DishesTabNavigator';
 import DishDetailScreen from '../screens/DishDetailScreen';
+import IngredientAddScreen from '../screens/IngredientAddScreen';
+import AddDishScreen from '../screens/AddDishScreen';
 
 
 const DishesStack = createStackNavigator<DishesStackParamsList>();
@@ -45,8 +47,8 @@ const DishesStackNavigator = () => {
             />
             <DishesStack.Screen name="dishesTab" component={DishesTabNavigator} />
             <DishesStack.Screen name="dishDetail" component={DishDetailScreen} /> 
-
-            
+            <DishesStack.Screen name="dishAdd" component={AddDishScreen} /> 
+            <DishesStack.Screen name="ingredientAdd" component={IngredientAddScreen} />
           </DishesStack.Navigator>
 
   );

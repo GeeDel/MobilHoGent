@@ -4,14 +4,14 @@
     Het neemt props zoals iconName, placeholder, value, onChangeText, onBlur, enz. en rendert een gestylede TextInput met een icoon.
 */}
 // AppTextInput.tsx
-import React, { forwardRef } from "react";
+import React, { forwardRef , ComponentProps } from "react";
 import { View, TextInput, StyleSheet, TextInputProps, Text } from "react-native";
 import { Entypo as Icon } from "@expo/vector-icons";
 
 interface AppTextInputProps extends TextInputProps {
-  iconName: React.ComponentProps<typeof Icon>["name"];              // icoon dat je wilt tonen
-  error?: string | null;         // foutmelding van Formik
-  touched?: boolean;             // of het veld aangeraakt is
+  iconName: ComponentProps<typeof Icon>["name"];              
+  error?: string | null;         
+  touched?: boolean;             
 }
 
 const AppTextInput = forwardRef<TextInput, AppTextInputProps>(
@@ -19,7 +19,7 @@ const AppTextInput = forwardRef<TextInput, AppTextInputProps>(
     return (
       <View style={{width:"100%", alignItems:"center"}}>
         <View style={styles.inputContainer}>
-          <Icon name={iconName} size={24} color="#ffa500" style={{marginHorizontal: 10}}/>
+          <Icon name={iconName} size={24} color= {error ? "red" : "#ffa500"} style={{marginHorizontal: 10}}/>
           <TextInput
             ref={ref}
             style={[styles.textInput, style]}

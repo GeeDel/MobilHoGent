@@ -7,7 +7,6 @@ import { SafeAreaView  } from 'react-native-safe-area-context';
 import { useDishesQuery } from  "../api/data";
 import { useNavigation } from "@react-navigation/native";
 import { DishesStackNavProps } from '../navigation/navigationTypes';
-import { useAppDispatch, useAppSelector }from  "../hooks/reduxHooks";
 
 
 const DishesListScreen = () => {
@@ -53,7 +52,11 @@ const DishesListScreen = () => {
       </FlatList>
 
       {/* Grote toevoegknop onderaan */}
-      <TouchableOpacity style={styles.bottomButton} onPress={() => console.log("Onderste knop geklikt")}>
+      <TouchableOpacity 
+        style={styles.bottomButton}
+          onPress={() => {
+              navigation.navigate("dishAdd");
+            }}>
         <Text style={styles.bottomButtonText}>+</Text>
       </TouchableOpacity>
       <StatusBar style="auto" />

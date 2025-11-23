@@ -200,6 +200,7 @@ const DishDetailScreen = () => {
             requiredUnit: "g",
           };
           console.log("Ingrediënt toevoegen", newIngredient);
+          navigation.navigate("ingredientAdd", { dish: dish});
 
         }}
         
