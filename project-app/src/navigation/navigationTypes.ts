@@ -22,7 +22,7 @@ export type DishesTabParamsList = {
 export type DishesDrawerParamsList = {
   about: undefined;
   settings: undefined;
-  ingredientenList: undefined;
+  productsList: undefined;
   profile: undefined;
   logout: undefined;
 };

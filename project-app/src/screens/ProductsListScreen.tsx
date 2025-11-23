@@ -5,19 +5,16 @@ import { SafeAreaView  } from 'react-native-safe-area-context';
 import Swipeable from "react-native-gesture-handler/ReanimatedSwipeable";
 import { useIngredientsQuery } from "../api/data";
 import { useNavigation } from "@react-navigation/native";
-import { DishesTabNavProps } from '../navigation/navigationTypes';
-import EvilIcons from '@expo/vector-icons/EvilIcons';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
 
 
-const IngredientsListScreen = () => {
+const ProductsListScreen = () => {
   // Gebruik useIngredientsQuery direct
   const { data: ingredients, isLoading, isError } = useIngredientsQuery();
     
-  const navigation = useNavigation<DishesTabNavProps<"ingredientenList">["navigation"]>();
+  const navigation = useNavigation();
   const [confirmDeleteIngredientId, setConfirmDeleteIngredientId] = useState<number | null>(null);
-  let isConfirmingDelete = false;
 
   // Loading states
   if (isLoading && !ingredients) return <View style={styles.center}><ActivityIndicator /></View>;
@@ -104,7 +101,7 @@ const IngredientsListScreen = () => {
   )
 }
 
-export default IngredientsListScreen
+export default ProductsListScreen
 
 const styles = StyleSheet.create({
   container: {
