@@ -1,16 +1,18 @@
+import React from "react";
 import {
   FlatList,
   StyleSheet,
   Text,
-  TouchableOpacity,
   View,
+  TouchableOpacity,
   Image,
 } from "react-native";
-import React from "react";
+import Swipeable from "react-native-gesture-handler/ReanimatedSwipeable";
 import { useAppDispatch, useAppSelector } from "../hooks/reduxHooks";
 import { remove } from "../store/ingrdients/slice";
 import { useNavigation } from "@react-navigation/native";
 import { DishesStackNavProps } from "../navigation/navigationTypes";
+import {StockItem} from "../api/dataTypes";
 
 const TempOrdersScreen = () => {
 
@@ -26,16 +28,19 @@ const TempOrdersScreen = () => {
         numColumns={2}
         renderItem={({ item }) => {
           return (
-            <View style={styles.item}>
+            <View
+              style={styles.item}
+            >
             <TouchableOpacity
-            style={styles.itemContent}
+              style={styles.itemContent}
               onPress={() => {
+                console.log("navigating to stockAdd");
+                navigation.navigate("stockAdd");
                 dispatch(remove(item.id));
               }}
-              onLongPress={() => {
-                console.log("navigating to productAdd");
-                navigation.navigate("stockAdd");
-              }}
+              onLongPress={() =>
+                dispatch(remove(item.id))
+              }
             >
               <Image source={{ uri: item.image }} style={styles.itemImg} />
               <Text style={styles.itemText} >{item.name}</Text>

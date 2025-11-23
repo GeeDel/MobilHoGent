@@ -10,10 +10,10 @@ export type DishesStackParamsList = {
   dishDetail: {dish: Dish},
   dishAdd: undefined,
   ingredientAdd: {dish: Dish},
-  stockAdd: undefined,
+  stockAdd: { productId?: number; product?: StockItem | undefined },
   productsList: undefined,
   tempOrders: undefined,
-  productAdd: undefined,
+  productAdd:  { productId?: number; product?: StockItem },
 };
 
 export type DishesTabParamsList = {

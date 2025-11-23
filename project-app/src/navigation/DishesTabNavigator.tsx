@@ -40,7 +40,7 @@ const DishesTabNavigator = () => {
       <DishesTab.Screen
       name="tempOrders"
       component={TempOrdersScreen}
-      options={({navigation}) =>({
+      options={() =>({
         title: "Te bestellen",
         headerShown: true,
         tabBarIcon: ({ color, size }) => {

@@ -5,10 +5,11 @@ import { SafeAreaView  } from 'react-native-safe-area-context';
 import Swipeable from "react-native-gesture-handler/ReanimatedSwipeable";
 import { useStockWithDetails } from "../api/data";
 import { useNavigation } from "@react-navigation/native";
-import { DishesStackNavProps } from '../navigation/navigationTypes';
+import { DishesStackNavProps } from "../navigation/navigationTypes";
 import Ionicons from '@expo/vector-icons/Ionicons';
 
 const StockListScreen = () => {
+  const navigation = useNavigation<DishesStackNavProps<"tempOrders">["navigation"]>();
   const { stock, isLoading, error } = useStockWithDetails();
 
     
@@ -108,7 +109,17 @@ const StockListScreen = () => {
           <Text style={styles.emptyText}>Geen voorraad beschikbaar</Text>
         }
       />
-   
+         {/* Toevoegknop */}
+         <TouchableOpacity
+           style={styles.bottomButton}
+           onPress={() => 
+           { 
+             navigation.navigate("stockAdd",{});
+           }}
+           
+         >
+           <Text style={styles.bottomButtonText}>+</Text>
+         </TouchableOpacity>
 
       <StatusBar style="auto" />
     </SafeAreaView>

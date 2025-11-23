@@ -5,9 +5,8 @@ import { SafeAreaView  } from 'react-native-safe-area-context';
 import Swipeable from "react-native-gesture-handler/ReanimatedSwipeable";
 import { useIngredientsQuery } from "../api/data";
 import { useNavigation } from "@react-navigation/native";
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { DishesStackNavProps } from '../navigation/navigationTypes';
-
+import Ionicons from '@expo/vector-icons/Ionicons';
 
 
 const ProductsListScreen = () => {
@@ -46,7 +45,7 @@ const ProductsListScreen = () => {
             style={styles.headerRow}
             onPress={() => {
             console.log("Geduwd op " , {item})
-              navigation.navigate("stockAdd", { stockItem: item });
+              navigation.navigate("productAdd", { productId: item.id});
             }}           
             >
              <Ionicons name="trash-bin-outline" size={24} color="white" />             
@@ -95,7 +94,7 @@ const ProductsListScreen = () => {
       </FlatList>
    
       {/* Grote toevoegknop onderaan */}
-      <TouchableOpacity style={styles.bottomButton} onPress={() => console.log("Toevoeg knop geklikt")}>
+      <TouchableOpacity style={styles.bottomButton} onPress={ () => navigation.navigate("productAdd" ,{productId: 0})}>
               <Text style={styles.bottomButtonText}>+</Text>
       </TouchableOpacity>
       <StatusBar style="auto" />

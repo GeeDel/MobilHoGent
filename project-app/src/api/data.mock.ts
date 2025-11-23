@@ -1,6 +1,6 @@
 
 
-//import { Dish, Ingredient, StockItem } from './dataTypes';
+import { Dish, Ingredient, StockItem } from './dataTypes';
 
 // Functie voor aanpassing van de houdbaarheidsdatum in de stock
 const getFutureDate = (daysFromNow: number): string => {
