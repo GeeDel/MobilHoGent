@@ -14,7 +14,7 @@ export interface DishIngredient {
   unit: string;
 }
 
-export interface Ingredient {
+export interface Product {
   id: number;
   name: string;
   path: string;
@@ -25,7 +25,7 @@ export interface Ingredient {
 
 export interface StockItem {
   id: number;
-  ingredientId: number;
+  productId: number;
   quantity: number;
   unit: string;
   expiryDate: string; // YYYY-MM-DD
@@ -34,7 +34,7 @@ export interface StockItem {
 }
 
 // Samengevoegd
-export interface IngredientDetail extends Ingredient {
+export interface IngredientDetail extends Product {
   stock?: StockItem[];
   requiredQuantity: number;
   requiredUnit: string; 
@@ -46,7 +46,7 @@ export interface DishWithDetails extends Dish {
 }
 
 export interface StockDetail extends StockItem {
-  ingredient: Ingredient;
+  Stockproduct?: Product  | null;
 }
 
 // Query result types

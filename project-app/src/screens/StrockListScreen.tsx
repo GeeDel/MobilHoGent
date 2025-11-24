@@ -52,17 +52,17 @@ const StockListScreen = () => {
             >
               <TouchableOpacity
                 style={styles.itemContainer}
-                onPress={() => navigation.navigate("stockAdd", { productId: item.ingredientId } )}
+                onPress={() => navigation.navigate("stockAdd", { productId: item.productId } )}
               >
                 <View style={styles.headerRow}>
                   <Image 
                     style={styles.ingredientImg}
-                    source={{ uri: item.ingredient.image }}
+                    source={{ uri: item.Stockproduct?.image }}
                     defaultSource={require('../../assets/ingredient-placeholder.png')}
                   />
                   <View style={styles.textContainer}>
                     <Text style={styles.title}>
-                      {item.ingredient.name}
+                      {item.Stockproduct?.name}
                     </Text>
                     <View style={styles.quantityRow}>
                       <Text style={styles.quantity}>.
@@ -73,7 +73,7 @@ const StockListScreen = () => {
                       </View>
                     </View>
                     <Text style={styles.category}>
-                      {item.ingredient.category}
+                      {item.Stockproduct?.category}
                     </Text>
                     <Text style={styles.expiryDate}>
                       Vervaldatum: {formatDate(item.expiryDate)}
@@ -86,7 +86,7 @@ const StockListScreen = () => {
 
                 {confirmDeleteIngredientId === item.id && (
                   <View style={styles.confirmBox}>
-                    <Text>Wil je {item.ingredient.name} verwijderen?</Text>
+                    <Text>Wil je {item.Stockproduct?.name} verwijderen?</Text>
                     <View style={styles.confirmRow}>
                       <TouchableOpacity
                         onPress={() => {

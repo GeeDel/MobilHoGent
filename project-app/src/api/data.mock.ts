@@ -1,6 +1,6 @@
 
 
-import { Dish, Ingredient, StockItem } from './dataTypes';
+import { Dish, Product, StockItem } from './dataTypes';
 
 // Functie voor aanpassing van de houdbaarheidsdatum in de stock
 const getFutureDate = (daysFromNow: number): string => {
@@ -10,7 +10,7 @@ const getFutureDate = (daysFromNow: number): string => {
 };
 
 // Ingrediënten zijn uniek
-export const mockIngredients: Ingredient[] = [
+export const mockProducts: Product[] = [
   {
     id: 1,
     name: "Spaghetti",
@@ -123,7 +123,7 @@ export const mockStock: StockItem[] = [
   // Spaghetti - 2 batches
   {
     id: 1,
-    ingredientId: 1,
+    productId: 1,
     quantity: 1000,
     unit: "gram",
     expiryDate: getFutureDate(60),
@@ -132,7 +132,7 @@ export const mockStock: StockItem[] = [
   },
   {
     id: 2,
-    ingredientId: 1,
+    productId: 1,
     quantity: 500,
     unit: "gram", 
     expiryDate: getFutureDate(90),
@@ -142,7 +142,7 @@ export const mockStock: StockItem[] = [
   // Gehakt
   {
     id: 3,
-    ingredientId: 2, 
+    productId: 2, 
     quantity: 2000,
     unit: "gram",
     expiryDate: getFutureDate(45),
@@ -151,7 +151,7 @@ export const mockStock: StockItem[] = [
   // Ui
   {
     id: 4,
-    ingredientId: 3,
+    productId: 3,
     quantity: 10,
     unit: "stuks",
     expiryDate: getFutureDate(30),
@@ -160,7 +160,7 @@ export const mockStock: StockItem[] = [
   // Parmesan
   {
     id: 5,
-    ingredientId: 4,
+    productId: 4,
     quantity: 800,
     unit: "gram",
     expiryDate: getFutureDate(90),
@@ -169,7 +169,7 @@ export const mockStock: StockItem[] = [
   // Bloem
   {
     id: 6,
-    ingredientId: 5,
+    productId: 5,
     quantity: 2500, 
     unit: "gram",
     expiryDate: getFutureDate(180),
@@ -178,7 +178,7 @@ export const mockStock: StockItem[] = [
   // Eieren - 2 batches
   {
     id: 7,
-    ingredientId: 6,
+    productId: 6,
     quantity: 12,
     unit: "stuks",
     expiryDate: getFutureDate(25),
@@ -187,7 +187,7 @@ export const mockStock: StockItem[] = [
   },
   {
     id: 8,
-    ingredientId: 6,
+    productId: 6,
     quantity: 12,
     unit: "stuks",
     expiryDate: getFutureDate(15),
@@ -197,7 +197,7 @@ export const mockStock: StockItem[] = [
   // Melk
   {
     id: 9,
-    ingredientId: 7,
+    productId: 7,
     quantity: 3000,
     unit: "ml",
     expiryDate: getFutureDate(40),
@@ -206,7 +206,7 @@ export const mockStock: StockItem[] = [
   // Kip
   {
     id: 10,
-    ingredientId: 8,
+    productId: 8,
     quantity: 30000,
     unit: "gram",
     expiryDate: getFutureDate(35),

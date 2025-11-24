@@ -3,7 +3,7 @@ import { useRoute } from "@react-navigation/native";
 import { StyleSheet, Text, View,Image,  ActivityIndicator } from 'react-native';
 import { DishesStackNavProps } from '../navigation/navigationTypes';
 import { useStockWithDetails,useIngredientWithDetails } from '../api/data';
-import { useIngredientsQuery } from '../api/data';
+import { usePoductsQuery } from '../api/data';
 
 
 
@@ -13,9 +13,9 @@ const StockAddScreen = () => {
   const route = useRoute<DishesStackNavProps<"productAdd">["route"]>();
   const { productId } = route.params || {};
   const { stock: StockDetail, isLoading } = useStockWithDetails();
-  const { data: ingredients, isLoading: ingredientsLoading } = useIngredientsQuery();
+  const { data: products, isLoading: productsLoading } = usePoductsQuery();
 
-  if (isLoading || ingredientsLoading ) {
+  if (isLoading || productsLoading ) {
     return (
       <View style={styles.center}>
         <ActivityIndicator size="large" />
@@ -24,7 +24,7 @@ const StockAddScreen = () => {
     );
   }
   const productDetail  = StockDetail?.find(item => item.id === productId);
-  const productIngredient = ingredients?.find(ing => ing.id === productId);
+  const productIngredient = products?.find(p => p.id === productId);
 
 
   return (

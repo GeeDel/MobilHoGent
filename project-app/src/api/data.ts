@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { Dish, Ingredient, StockItem, StockDetail, DishWithDetails, IngredientDetail } from "./dataTypes";
-import { mockDishes, mockIngredients, mockStock } from './data.mock';
+import { Dish, Product, StockItem, StockDetail, DishWithDetails, IngredientDetail } from "./dataTypes";
+import { mockDishes, mockProducts, mockStock } from './data.mock';
 
 const fetchMockDishes = async (): Promise<Dish[]> => {
   return new Promise((resolve) => {
@@ -8,9 +8,9 @@ const fetchMockDishes = async (): Promise<Dish[]> => {
   });
 };
 
-const fetchMockIngredients = async (): Promise<Ingredient[]> => {
+const fetchMockProducts = async (): Promise<Product[]> => {
   return new Promise((resolve) => {
-    setTimeout(() => resolve(mockIngredients), 300);
+    setTimeout(() => resolve(mockProducts), 300);
   });
 };
 
@@ -28,10 +28,10 @@ export const useDishesQuery = () => {
   });
 };
 
-export const useIngredientsQuery = () => {
-  return useQuery<Ingredient[], Error>({
-    queryKey: ["ingredients"],
-    queryFn: fetchMockIngredients,
+export const usePoductsQuery = () => {
+  return useQuery<Product[], Error>({
+    queryKey: ["products"],
+    queryFn: fetchMockProducts,
     staleTime: 1000 * 60 * 5,
   });
 };
@@ -44,23 +44,23 @@ export const useStockQuery = () => {
   });
 };
 
-// Verbeterde hook voor dish details
+// hook voor dish details
 export const useDishWithDetails = (dishId: number) => {
   const { data: dishes, isLoading: dishesLoading } = useDishesQuery();
-  const { data: ingredients, isLoading: ingredientsLoading } = useIngredientsQuery();
+  const { data: products, isLoading: productIsLoading } = usePoductsQuery();
   const { data: stock, isLoading: stockLoading } = useStockQuery();
 
   const dish = dishes?.find(d => d.id === dishId);
   
-  const dishWithDetails: DishWithDetails | null = dish && ingredients && stock ? {
+  const dishWithDetails: DishWithDetails | null = dish && products && stock ? {
     ...dish,
     ingredientDetails: dish.ingredients.map(dishIngredient => {
-      const ingredient = ingredients.find(ing => ing.id === dishIngredient.ingredientId);
+      const product = products.find(ing => ing.id === dishIngredient.ingredientId);
       // Meerdere stock items mogelijk per ingredient
-      const stockItems = stock.filter(st => st.ingredientId === dishIngredient.ingredientId);
+      const stockItems = stock.filter(st => st.productId === dishIngredient.ingredientId);
       
       return {
-        ...ingredient!,
+        ...product!,
         stock: stockItems.length > 0 ? stockItems : undefined,
         requiredQuantity: dishIngredient.quantity,
         requiredUnit: dishIngredient.unit
@@ -70,46 +70,43 @@ export const useDishWithDetails = (dishId: number) => {
 
   return {
     dish: dishWithDetails,
-    isLoading: dishesLoading || ingredientsLoading || stockLoading,
+    isLoading: dishesLoading || productIsLoading || stockLoading,
     error: null,
-    refetch: () => {} // Voor consistentie met je bestaande code
+    refetch: () => {}
   };
 };
 
 // Verbeterde hook voor stock met details
 export const useStockWithDetails = () => {
   const { data: stock, isLoading: stockLoading } = useStockQuery();
-  const { data: ingredientDetails, isLoading: ingredientsLoading } = useIngredientsQuery();
+  const { data: products, isLoading: productsLoading } = usePoductsQuery();
 
-  const stockWithDetails: StockDetail[] | null = stock && ingredientDetails ? 
-    stock.map(stockItem => {
-      const ingredient = ingredientDetails?.find(ing => ing.id === stockItem.ingredientId);
-      
-      if (!ingredient) {
-        console.warn(`Ingredient niet gevonden voor stock item ${stockItem.id}`);
-        return null;
-      }
-      
-      return {
-        ...stockItem,
-        ingredient: ingredient
-      };
-    }).filter((item): item is StockDetail => item !== null) : null;
+  const stockWithDetails: StockDetail[] | null = stock && products
+    ? stock
+        .filter(stockItem => products.some(p => p.id === stockItem.productId))
+        .map(stockItem => {
+          const product = products.find(p => p.id === stockItem.productId)!;
+          return {
+            ...stockItem,
+            Stockproduct: product
+          };
+        })
+    : null;
 
   return {
     stock: stockWithDetails,
-    isLoading: stockLoading || ingredientsLoading,
+    isLoading: stockLoading || productsLoading,
     error: null
   };
 };
 
 // gebruik ingredient details voor een specifiek ingredient
 export const useIngredientWithDetails = (ingredientId: number) => {
-  const { data: ingredients, isLoading: ingredientsLoading } = useIngredientsQuery();
+  const { data: ingredients, isLoading: ingredientsLoading } = usePoductsQuery();
   const { data: stock, isLoading: stockLoading } = useStockQuery();
 
   const ingredient = ingredients?.find(ing => ing.id === ingredientId);
-  const stockItems = stock?.filter(st => st.ingredientId === ingredientId) || [];
+  const stockItems = stock?.filter(st => st.productId === ingredientId) || [];
 
   return {
     ingredient: ingredient ? {
