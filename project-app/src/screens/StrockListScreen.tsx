@@ -9,7 +9,7 @@ import { DishesStackNavProps } from "../navigation/navigationTypes";
 import Ionicons from '@expo/vector-icons/Ionicons';
 
 const StockListScreen = () => {
-  const navigation = useNavigation<DishesStackNavProps<"tempOrders">["navigation"]>();
+  const navigation = useNavigation<DishesStackNavProps<"stockAdd">["navigation"]>();
   const { stock, isLoading, error } = useStockWithDetails();
 
     
@@ -52,6 +52,7 @@ const StockListScreen = () => {
             >
               <TouchableOpacity
                 style={styles.itemContainer}
+                onPress={() => navigation.navigate("stockAdd", { productId: item.ingredientId } )}
               >
                 <View style={styles.headerRow}>
                   <Image 

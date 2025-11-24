@@ -13,7 +13,7 @@ export type DishesStackParamsList = {
   stockAdd: { productId?: number; product?: StockItem | undefined },
   productsList: undefined,
   tempOrders: undefined,
-  productAdd:  { productId?: number; product?: StockItem },
+  productAdd:  { productId?: number},
 };
 
 export type DishesTabParamsList = {

@@ -42,10 +42,9 @@ const ProductsListScreen = () => {
          )}
           >
             <TouchableOpacity
-            style={styles.headerRow}
+            style={styles.itemContainer}
             onPress={() => {
-            console.log("Geduwd op " , {item})
-              navigation.navigate("productAdd", { productId: item.id});
+              navigation.navigate("stockAdd", { productId: item.id});
             }}           
             >
              <Ionicons name="trash-bin-outline" size={24} color="white" />             
@@ -94,7 +93,7 @@ const ProductsListScreen = () => {
       </FlatList>
    
       {/* Grote toevoegknop onderaan */}
-      <TouchableOpacity style={styles.bottomButton} onPress={ () => navigation.navigate("productAdd" ,{productId: 0})}>
+      <TouchableOpacity style={styles.bottomButton} onPress={ () => navigation.navigate("productAdd" ,{productId: 3})}>
               <Text style={styles.bottomButtonText}>+</Text>
       </TouchableOpacity>
       <StatusBar style="auto" />

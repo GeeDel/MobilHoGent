@@ -79,11 +79,11 @@ export const useDishWithDetails = (dishId: number) => {
 // Verbeterde hook voor stock met details
 export const useStockWithDetails = () => {
   const { data: stock, isLoading: stockLoading } = useStockQuery();
-  const { data: ingredients, isLoading: ingredientsLoading } = useIngredientsQuery();
+  const { data: ingredientDetails, isLoading: ingredientsLoading } = useIngredientsQuery();
 
-  const stockWithDetails: StockDetail[] | null = stock && ingredients ? 
+  const stockWithDetails: StockDetail[] | null = stock && ingredientDetails ? 
     stock.map(stockItem => {
-      const ingredient = ingredients.find(ing => ing.id === stockItem.ingredientId);
+      const ingredient = ingredientDetails?.find(ing => ing.id === stockItem.ingredientId);
       
       if (!ingredient) {
         console.warn(`Ingredient niet gevonden voor stock item ${stockItem.id}`);
