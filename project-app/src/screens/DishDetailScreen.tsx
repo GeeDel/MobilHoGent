@@ -14,9 +14,11 @@ import { FlatList } from "react-native-gesture-handler";
 import { useDishWithDetails } from "../api/data";
 import { IngredientDetail } from "../api/dataTypes";
 import { useAppDispatch, useAppSelector } from "../hooks/reduxHooks";
-import { add, remove } from "../store/ingrdients/slice";
+import { add, remove } from "../store/tempOrders/slice";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import Feather from '@expo/vector-icons/Feather';
+import Entypo from '@expo/vector-icons/Entypo';
+
 
 const DishDetailScreen = () => {
   const { params: { dish },
@@ -63,13 +65,19 @@ const DishDetailScreen = () => {
           <Image style={styles.itemImg} source={{ uri: item.image }} />
           <View style={{ flex: 1, marginLeft: 10 }}>
             <Text style={styles.description}>
-              {item.name} - {item.requiredQuantity} {item.unit}
+          
+
+              {item.name} - {item.requiredQuantity} {item.unit} en dit is 
+              {(totalStock < (item.requiredQuantity * 2)) ? ' voldoende'  : ' onvoldoende' }
             </Text>
             {/* Toon stock informatie voor dit ingredient*/}
             <Text style={styles.stockInfo}>
-              Voorraad: {totalStock} {item.unit}
-               {item.stock && item.stock.length > 1 && ` (${item.stock.length} )`}
-            </Text>
+                   Voorraad: {( totalStock < (item.requiredQuantity * 2)) &&         
+               <Entypo name="cross" size={24} color="red" />
+                              }
+
+             </Text>
+
            {/* Details per aankoop */}
             <FlatList
               data={item.stock}

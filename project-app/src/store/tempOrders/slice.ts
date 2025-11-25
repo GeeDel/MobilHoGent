@@ -1,13 +1,14 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { Ingredient } from "../../../interfaces-env";
+//import { Ingredient } from "../../../interfaces-env";
+import { IngredientDetail } from "../../api/dataTypes";
 
-const initialState: Ingredient[] = [];
+const initialState: IngredientDetail[] = [];
 
 const tempOrdersSlice = createSlice({
   name: "tempOrders",
   initialState,
   reducers: {
-    add: (state, action: PayloadAction<Ingredient>) => {
+    add: (state, action: PayloadAction<IngredientDetail>) => {
       if (state.some((f) => f.id === action.payload.id)) {
         return state;
       }

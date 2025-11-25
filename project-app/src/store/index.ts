@@ -10,12 +10,13 @@ import {
   REHYDRATE,
 } from "redux-persist";
 import userReducer from "./user/slice";
-import tempOrdersReducer from "./ingrdients/slice";
+import tempOrdersReducer from "./tempOrders/slice";
+import minQuoteReducer from "./quote/slice";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 // Configuratie object om onze storage mogelijk te maken en te customizen
 const persistConfig = {
-  key: "tempOrders-state",
+  key: "rootReducer",
   version: 1,
   storage: AsyncStorage,
 };
@@ -23,6 +24,7 @@ const persistConfig = {
 // Meerdere rekken combineren tot 1 root reducer
 const rootReducer = combineReducers({
   tempOrders: tempOrdersReducer,
+  minQuote: minQuoteReducer,
   user: userReducer,
 });
 

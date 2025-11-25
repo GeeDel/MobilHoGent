@@ -2,6 +2,7 @@ import { StyleSheet, Text, View, Image} from 'react-native'
 import React from 'react'
 import { createStackNavigator } from "@react-navigation/stack";
 import { useNavigation } from "@react-navigation/native";
+import { useAppSelector, useAppDispatch } from "../hooks/reduxHooks";
 import { DishesStackParamsList } from "./navigationTypes"; // '../src/navigation/navigationTypes';
 import LoginScreen from '../screens/LoginScreen';
 import DishesListScreen from '../screens/DishesListScreen';
@@ -13,9 +14,15 @@ import DishAddScreen from '../screens/DishAddScreen';
 import ProductsListScreen from '../screens/ProductsListScreen';
 import ProductsAddScreen from '../screens/ProductsAddScreen';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { add } from '../store/user/slice';
 
 
 const DishesStack = createStackNavigator<DishesStackParamsList>();
+
+
+// voorlopig
+const dispatch = useAppDispatch;
+const user = "Geert"//
 
 
 const DishesStackNavigator = () => {
@@ -43,13 +50,14 @@ const DishesStackNavigator = () => {
               },
               headerTintColor: "#fa9702",
               headerRight: () => (
-              <MaterialCommunityIcons
-                name="logout"
-                size={24}
-                color="#ffa500"
-                style={{ marginRight: 15 }}
-                onPress={() => navigation.navigate("login")}
-              />
+                user ? (
+                  <MaterialCommunityIcons
+                    name="logout"
+                    size={24}
+                    color="#ffa500"
+                    style={{ marginRight: 15 }}
+                    onPress={() => navigation.navigate("login")}
+                  />) : null
              ),
             }}>
             <DishesStack.Screen

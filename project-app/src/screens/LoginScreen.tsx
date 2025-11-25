@@ -9,13 +9,15 @@ import { DishesStackNavProps } from '../navigation/navigationTypes';
 import AppTextInput from '../components/AppTextInput';
 import { Entypo , MaterialCommunityIcons} from "@expo/vector-icons";
 
-
 const loginValidationScherma = Yup.object().shape({
   email: Yup.string().email("Geef een geldig emailadres").required("Email is verplicht."),
   password: Yup.string().min(8, "Minstens 8 karakters.")
       .matches(/(?=.*[a-z])(?=.*[A-Z])\w+/, "Jouw paswoord moet minstens een hoofletter en kleine letter hebben.")
       .required("Het paswoord is verplicht."),
   })
+
+// voorlopig
+const user = null;
 
 const LoginScreen = () => {
 
@@ -27,7 +29,7 @@ const LoginScreen = () => {
     validationSchema: loginValidationScherma,
     initialValues: { email: "", password: "" },
     onSubmit: values => {
-       alert(`Email: ${values.email}, Password: ${values.password}`);
+       //alert(`Email: ${values.email}, Password: ${values.password}`);
        navigation.replace("dishesTab");
     }
   });

@@ -9,7 +9,7 @@ import {
 } from "react-native";
 import Swipeable from "react-native-gesture-handler/ReanimatedSwipeable";
 import { useAppDispatch, useAppSelector } from "../hooks/reduxHooks";
-import { remove } from "../store/ingrdients/slice";
+import { remove } from "../store/tempOrders/slice";
 import { useNavigation } from "@react-navigation/native";
 import { DishesStackNavProps } from "../navigation/navigationTypes";
 import {StockItem} from "../api/dataTypes";
