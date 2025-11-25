@@ -1,27 +1,29 @@
 
 {/*
-    Dit component kan je overal gebruiken. 
-    Het neemt props zoals iconName, placeholder, value, onChangeText, onBlur, enz. en rendert een gestylede TextInput met een icoon.
+
+  props: iconName, placeholder, value, onChangeText, onBlur, enz..
 */}
 // AppTextInput.tsx
-import React, { forwardRef , ComponentProps } from "react";
+import {  ReactElement } from "react";
 import { View, TextInput, StyleSheet, TextInputProps, Text } from "react-native";
-import { Entypo as Icon } from "@expo/vector-icons";
+
+
 
 interface AppTextInputProps extends TextInputProps {
-  iconName: ComponentProps<typeof Icon>["name"];              
+  icon?: (color:string, style: any) => ReactElement             
   error?: string | null;         
   touched?: boolean;             
 }
 
-const AppTextInput = forwardRef<TextInput, AppTextInputProps>(
-  ({ iconName, placeholder, placeholderTextColor="#FFDC94", style, error, touched, ...props }, ref) => {
+
+const AppTextInput = ({ icon, placeholder, placeholderTextColor="#FFDC94", error, touched, style, ...props } : AppTextInputProps) => {
+
+  const color = touched && error ? "red" : "#ffa500";
     return (
       <View style={{width:"100%", alignItems:"center"}}>
         <View style={styles.inputContainer}>
-          <Icon name={iconName} size={24} color= {error ? "red" : "#ffa500"} style={{marginHorizontal: 10}}/>
+          {icon && icon(color, styles.icon)}
           <TextInput
-            ref={ref}
             style={[styles.textInput, style]}
             placeholder={placeholder}
             placeholderTextColor={placeholderTextColor}
@@ -33,8 +35,8 @@ const AppTextInput = forwardRef<TextInput, AppTextInputProps>(
         )}
       </View>
     );
-  }
-);
+  };
+
 
 export default AppTextInput;
 
@@ -47,6 +49,7 @@ const styles = StyleSheet.create({
     borderColor: "#ffa500",
     borderRadius: 8,
     width: "60%",
+    paddingHorizontal: 5,
   },
   textInput: {
     flex: 1,
@@ -58,6 +61,11 @@ const styles = StyleSheet.create({
     fontSize: 12,
     textAlign: "left",
     width: "60%",
+  },
+  icon: {
+  
+    marginHorizontal: 10,
+ 
   },
 });
 

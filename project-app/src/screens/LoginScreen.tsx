@@ -7,6 +7,7 @@ import { useNavigation } from "@react-navigation/native";
 import { SafeAreaView  } from 'react-native-safe-area-context';
 import { DishesStackNavProps } from '../navigation/navigationTypes';
 import AppTextInput from '../components/AppTextInput';
+import { Entypo , MaterialCommunityIcons} from "@expo/vector-icons";
 
 
 const loginValidationScherma = Yup.object().shape({
@@ -30,13 +31,13 @@ const LoginScreen = () => {
        navigation.replace("dishesTab");
     }
   });
-
+// nog referenties instellen
   return (
     <SafeAreaView style={styles.container}>
       <Text style={styles.ownText}>Welkom</Text>
       
     <AppTextInput
-      iconName="mail"
+      icon={(color) => <Entypo name="email"size={18} color={color}/>}
       placeholder="Emailadres"
       value={values.email}
       onChangeText={handleChange("email")}
@@ -48,8 +49,7 @@ const LoginScreen = () => {
     />
 
     <AppTextInput
-      ref={passwordInputRef}
-      iconName="lock"
+      icon={(color) => <Entypo name="user" size={18} color={color} />}
       placeholder="Paswoord"
       value={values.password}
       autoCapitalize="none"
@@ -111,6 +111,10 @@ const styles = StyleSheet.create({
   buttonText: {
     color: "white",
     fontSize: 18,
+  },
+  iconStyle: {
+    marginHorizontal: 10,
+    color: "#ffa500",
   },
 });
 
