@@ -20,7 +20,7 @@ const DishesDrawerNavigator = () => {
         },
         headerTintColor: "#F7CC8B",
         drawerStyle: {
-          backgroundColor: "#F7CC8B",
+          backgroundColor: "#f5ecde",
         },
         drawerActiveBackgroundColor: "#ffa500",
         drawerActiveTintColor: "white",

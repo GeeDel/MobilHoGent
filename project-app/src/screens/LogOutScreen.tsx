@@ -7,12 +7,12 @@ import { DishesStackNavProps } from '../navigation/navigationTypes';
 
 const LogOutScreen = () => {
     const navigation =
-            useNavigation<DishesStackNavProps<"Login">["navigation"]>();
+            useNavigation<DishesStackNavProps<"login">["navigation"]>();
   return (
     <SafeAreaView style={styles.container}>
       <TouchableOpacity
         style={styles.touchable}
-        onPress={() => navigation.replace("Login")}
+        onPress={() => navigation.replace("login")}
       >
         <Text style={styles.buttonText}>Afmelden</Text>
       </TouchableOpacity>

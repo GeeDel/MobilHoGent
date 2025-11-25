@@ -4,7 +4,7 @@ import { StackScreenProps } from "@react-navigation/stack";
 import { Dish, StockItem} from "../api/dataTypes";
 
 export type DishesStackParamsList = {
-  Login: undefined;
+  login: undefined;
   dishesTab: undefined,
   dishesList: undefined,
   dishDetail: {dish: Dish},
@@ -14,6 +14,7 @@ export type DishesStackParamsList = {
   productsList: undefined,
   tempOrders: undefined,
   productAdd:  { productId?: number},
+  logout: undefined,
 };
 
 export type DishesTabParamsList = {
@@ -21,7 +22,6 @@ export type DishesTabParamsList = {
   voorraad: undefined;
   tempOrders: undefined;
   settingsDrawer: undefined;
-
 };
 
 export type DishesDrawerParamsList = {

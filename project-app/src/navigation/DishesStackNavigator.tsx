@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View, Image} from 'react-native'
 import React from 'react'
 import { createStackNavigator } from "@react-navigation/stack";
+import { useNavigation } from "@react-navigation/native";
 import { DishesStackParamsList } from "./navigationTypes"; // '../src/navigation/navigationTypes';
 import LoginScreen from '../screens/LoginScreen';
 import DishesListScreen from '../screens/DishesListScreen';
@@ -11,13 +12,14 @@ import StockAddScreen from '../screens/StockAddScreen';
 import DishAddScreen from '../screens/DishAddScreen';
 import ProductsListScreen from '../screens/ProductsListScreen';
 import ProductsAddScreen from '../screens/ProductsAddScreen';
-
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 
 
 const DishesStack = createStackNavigator<DishesStackParamsList>();
 
 
 const DishesStackNavigator = () => {
+  const navigation = useNavigation();
   return (
         <DishesStack.Navigator
             screenOptions={{
@@ -40,14 +42,20 @@ const DishesStackNavigator = () => {
                 backgroundColor: "white",
               },
               headerTintColor: "#fa9702",
+              headerRight: () => (
+              <MaterialCommunityIcons
+                name="logout"
+                size={24}
+                color="#ffa500"
+                style={{ marginRight: 15 }}
+                onPress={() => navigation.navigate("login")}
+              />
+             ),
             }}>
             <DishesStack.Screen
-              name="Login"
+              name="login"
               component={LoginScreen}
-              // options={{
-              //   title: "Onze firma",
-              //   headerTintColor: "#ffa500",
-              // }}
+
             />
             <DishesStack.Screen name="dishesTab" component={DishesTabNavigator} />
             <DishesStack.Screen name="dishDetail" component={DishDetailScreen} /> 

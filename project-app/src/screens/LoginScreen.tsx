@@ -20,7 +20,7 @@ const loginValidationScherma = Yup.object().shape({
 const LoginScreen = () => {
 
   const navigation =
-          useNavigation<DishesStackNavProps<"Login">["navigation"]>();
+          useNavigation<DishesStackNavProps<"login">["navigation"]>();
   const passwordInputRef = useRef<TextInput>(null);
 
   const { handleChange, handleSubmit, handleBlur, values, errors, touched } = useFormik({

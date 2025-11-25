@@ -1,13 +1,13 @@
 import { StyleSheet, Text, View } from 'react-native'
 import React from 'react'
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
 import AntDesign from '@expo/vector-icons/AntDesign';
 import { DishesTabParamsList, DishesStackNavProps } from './navigationTypes';
 import DishesDrawerNavigator from './DishesDrawerNavigator';
 import TempOrdersScreen from '../screens/TempOrdersScreen';
 import StockListScreen from '../screens/StrockListScreen';
 import DishesListScreen from '../screens/DishesListScreen';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 
 const DishesTab = createBottomTabNavigator<DishesTabParamsList>();
 
@@ -15,7 +15,7 @@ const DishesTab = createBottomTabNavigator<DishesTabParamsList>();
 const DishesTabNavigator = () => {
   return (
     <DishesTab.Navigator
-      screenOptions={{
+      screenOptions={({navigation}) => ({
         headerStyle: {
           backgroundColor: "#ffa500",
         },
@@ -26,7 +26,8 @@ const DishesTabNavigator = () => {
         tabBarActiveTintColor: "white",
         tabBarInactiveTintColor: "#F7CC8B",
         headerShown:true,
-      }}>
+
+      })}>
         <DishesTab.Screen
         name="gerechten"
         component={DishesListScreen}

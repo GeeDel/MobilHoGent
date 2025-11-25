@@ -70,15 +70,29 @@ const DishDetailScreen = () => {
               Voorraad: {totalStock} {item.unit}
                {item.stock && item.stock.length > 1 && ` (${item.stock.length} )`}
             </Text>
-           {/* Details per batch */}
+           {/* Details per aankoop */}
+            <FlatList
+              data={item.stock}
+              keyExtractor={(stockItem) => stockItem.id.toString()}
+              renderItem={({ item: stockItem }) => (
+                <View key={stockItem.id} style={{ marginLeft: 10 }}>
+                  <Text style={styles.stockInfo}>
+                 • {stockItem.quantity} {stockItem.unit} (vervalt: {stockItem.expiryDate})
+                  {/*   {stockItem.batchNumber && ` - batch ${stockItem.batchNumber}`}   */}
+                  </Text>
+                </View>
+               )}
+              ></FlatList>
+
+{/* 
            {item.stock?.map((stockItem) => (
             <View key={stockItem.id} style={{ marginLeft: 10 }}>
               <Text style={styles.stockInfo}>
                 • {stockItem.quantity} {stockItem.unit} (vervalt: {stockItem.expiryDate})
-                 {/*   {stockItem.batchNumber && ` - batch ${stockItem.batchNumber}`}   */}
               </Text>
             </View>
-          ))}
+          ))} 
+*/}
           <TouchableOpacity
             onPress={() => {
               if (tempOrders.some((f) => f.id === item.id)) {
