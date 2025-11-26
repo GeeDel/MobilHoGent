@@ -17,7 +17,6 @@ const loginValidationScherma = Yup.object().shape({
   })
 
 // voorlopig
-const user = null;
 
 const LoginScreen = () => {
 
@@ -37,11 +36,17 @@ const LoginScreen = () => {
   return (
     <SafeAreaView style={styles.container}>
       <Text style={styles.ownText}>Welkom</Text>
+       {/* icon={(color) => <Entypo name="email"size={18} color={color}/>} */}
       
     <AppTextInput
       icon={(color) => <Entypo name="email"size={18} color={color}/>}
       placeholder="Emailadres"
       value={values.email}
+      ref= {passwordInputRef}
+      onSubmitEditing={() => {
+          passwordInputRef.current?.focus();
+        }}
+      submitBehavior="submit"
       onChangeText={handleChange("email")}
       autoCapitalize="none"
       onBlur={handleBlur("email")}
@@ -51,7 +56,8 @@ const LoginScreen = () => {
     />
 
     <AppTextInput
-      icon={(color) => <Entypo name="user" size={18} color={color} />}
+      ref={passwordInputRef}
+      icon={(color) => <Entypo name="user"size={18} color={color}/>}
       placeholder="Paswoord"
       value={values.password}
       autoCapitalize="none"
@@ -60,7 +66,7 @@ const LoginScreen = () => {
       onBlur={handleBlur("password")}
       secureTextEntry
       returnKeyType="go"
-      onSubmitEditing={() => handleSubmit()}
+      submitBehavior="submit"
       error={errors.password}
       touched={touched.password}
     />

@@ -1,22 +1,11 @@
 
-{/*
-
-  props: iconName, placeholder, value, onChangeText, onBlur, enz..
-*/}
-// AppTextInput.tsx
-import {  ReactElement } from "react";
+import react, { ReactElement, Ref } from "react";
 import { View, TextInput, StyleSheet, TextInputProps, Text } from "react-native";
 
+const AppTextInput = (props : TextInputProps & {ref: Ref<TextInput>; 
+                error?: string | undefined; touched?: boolean; icon?: (color:string, style: any) => ReactElement }) => {
 
-
-interface AppTextInputProps extends TextInputProps {
-  icon?: (color:string, style: any) => ReactElement             
-  error?: string | null;         
-  touched?: boolean;             
-}
-
-
-const AppTextInput = ({ icon, placeholder, placeholderTextColor="#FFDC94", error, touched, style, ...props } : AppTextInputProps) => {
+  const { icon, placeholder, placeholderTextColor="#FFDC94", error, touched, style, ref, ...rest} = props;
 
   const color = touched && error ? "red" : "#ffa500";
     return (
@@ -27,7 +16,7 @@ const AppTextInput = ({ icon, placeholder, placeholderTextColor="#FFDC94", error
             style={[styles.textInput, style]}
             placeholder={placeholder}
             placeholderTextColor={placeholderTextColor}
-            {...props}
+            {...rest}
           />
         </View>
         {touched && error && (
