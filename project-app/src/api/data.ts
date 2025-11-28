@@ -20,11 +20,13 @@ const fetchMockStock = async (): Promise<StockItem[]> => {
   });
 };
 
-export const useDishesQuery = () => {
+// parameter ivm controle isFocused en afhankelijk daarvan enabled
+export const useDishesQuery = (options?: { enabled?: boolean }) => {
   return useQuery<Dish[], Error>({
     queryKey: ["dishes"],
     queryFn: fetchMockDishes,
     staleTime: 1000 * 60 * 5,
+    ... options,
   });
 };
 

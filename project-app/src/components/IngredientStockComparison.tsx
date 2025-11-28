@@ -13,7 +13,7 @@ interface IngredientStockComparisonProps {
 export const IngredientStockComparison: React.FC<IngredientStockComparisonProps> = ({ item }) => {
   const { dish: dishWithDetails, isLoading } = useDishWithDetails(item.id);
   // tijdeljk
-  const minQuantityDishes = 15; //useAppSelector((storeState) => storeState.minQuote.value);
+  const minQuantityDishes = useAppSelector<number>((storeState) => storeState.minQuote.value);
 
   if (isLoading) {
     return (

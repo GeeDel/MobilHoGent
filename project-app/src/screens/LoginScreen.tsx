@@ -1,7 +1,7 @@
 import React, {useRef, useState} from 'react'
 import {useFormik} from 'formik';
 import * as Yup from 'yup';
-import { StyleSheet, Text, TouchableOpacity, TextInput} from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, TextInput, Button} from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useNavigation } from "@react-navigation/native";
 import { SafeAreaView  } from 'react-native-safe-area-context';
@@ -23,6 +23,7 @@ const LoginScreen = () => {
   const navigation =
           useNavigation<DishesStackNavProps<"login">["navigation"]>();
   const passwordInputRef = useRef<TextInput>(null);
+  const touchRef = useRef<Button>(null);
 
   const { handleChange, handleSubmit, handleBlur, values, errors, touched } = useFormik({
     validationSchema: loginValidationScherma,
@@ -46,6 +47,7 @@ const LoginScreen = () => {
       onSubmitEditing={() => {
           passwordInputRef.current?.focus();
         }}
+      
       submitBehavior="submit"
       onChangeText={handleChange("email")}
       autoCapitalize="none"
@@ -65,13 +67,16 @@ const LoginScreen = () => {
       onChangeText={handleChange("password")}
       onBlur={handleBlur("password")}
       secureTextEntry
-      returnKeyType="go"
+      returnKeyType="next"
+            onSubmitEditing={() => {
+          passwordInputRef.current?.focus();
+        }}
+
       submitBehavior="submit"
       error={errors.password}
       touched={touched.password}
     />
       <TouchableOpacity
-
         style={styles.touchable}
         onPress={() => handleSubmit()}
       >

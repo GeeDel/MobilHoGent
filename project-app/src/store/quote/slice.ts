@@ -1,12 +1,12 @@
-import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { createSlice } from "@reduxjs/toolkit";
 
-const initialState = 20;
+const initialState = { value: 20 };
 
 const minQuoteSlice = createSlice({
   name: "minQuote",
   initialState,
   reducers: {
-    set: (state, action) => action.payload,
+    set: (state, action) => {state.value = action.payload},
     },
   },
 );

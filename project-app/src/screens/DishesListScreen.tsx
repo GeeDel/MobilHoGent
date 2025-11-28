@@ -1,4 +1,5 @@
 import React, {useEffect} from 'react';
+import { useIsFocused } from "@react-navigation/native";
 import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, Text, View, FlatList, Image, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { SafeAreaView  } from 'react-native-safe-area-context';
@@ -13,8 +14,9 @@ import IngredientStockComparison from '../components/IngredientStockComparison';
 const DishesListScreen = () => {
 
 
-  const { data: dishes =[], isLoading, isError } = useDishesQuery();
-
+  const isFocused = useIsFocused(); 
+  const { data: dishes =[], isLoading, isError } = useDishesQuery( {enabled: isFocused} );
+  if (!isFocused) return null;
   const navigation = useNavigation<DishesStackNavProps<"dishesList">["navigation"]>();
 
 
