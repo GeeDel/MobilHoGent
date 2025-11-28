@@ -2,8 +2,14 @@
 import react, { ReactElement, Ref } from "react";
 import { View, TextInput, StyleSheet, TextInputProps, Text } from "react-native";
 
-const AppTextInput = (props : TextInputProps & {ref: Ref<TextInput>; 
-                error?: string | undefined; touched?: boolean; icon?: (color:string, style: any) => ReactElement }) => {
+const AppTextInput = (props : TextInputProps & {
+            ref?: Ref<TextInput>; 
+            error?: string | undefined;
+            touched?: boolean; 
+            icon?: (color:string, style: any) => ReactElement;
+            autoComplete?: boolean;
+            autoCorrect?: boolean;           
+          }) => {
 
   const { icon, placeholder, placeholderTextColor="#FFDC94", error, touched, style, ref, ...rest} = props;
 
@@ -13,9 +19,13 @@ const AppTextInput = (props : TextInputProps & {ref: Ref<TextInput>;
         <View style={styles.inputContainer}>
           {icon && icon(color, styles.icon)}
           <TextInput
+          ref={ref}
             style={[styles.textInput, style]}
             placeholder={placeholder}
             placeholderTextColor={placeholderTextColor}
+            autoComplete="off"
+            autoCorrect={false}
+
             {...rest}
           />
         </View>

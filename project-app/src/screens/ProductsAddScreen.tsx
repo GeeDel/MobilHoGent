@@ -1,14 +1,14 @@
 import React from 'react';
-import { useRoute } from "@react-navigation/native";
 import { StyleSheet, Text, View,Image,  ActivityIndicator } from 'react-native';
 import { DishesStackNavProps } from '../navigation/navigationTypes';
 import { useStockWithDetails,useIngredientWithDetails } from '../api/data';
 import { usePoductsQuery } from '../api/data';
+import CameraComponent from '../components/CameraComponent';
+
+
 
 const ProductsAddScreen = () => {
-    // Gebruik useRoute om de parameters te lezen
-  const route = useRoute<DishesStackNavProps<"productAdd">["route"]>();
-  const { productId } = route.params || {};
+
   const { stock: StockDetail, isLoading } = useStockWithDetails();
   const { data: producten, isLoading: ingredientsLoading } = usePoductsQuery();
 
@@ -20,18 +20,13 @@ const ProductsAddScreen = () => {
       </View>
     );
   }
-  console.log("ProductsAddScreen - producten:", producten);
-  // const productDetail  = StockDetail?.find(item => item.id === productId);
-  // console.log("ProductsAddScreen - productId:", productId);
-  // const productIngredient = productDetail ? StockDetail?.find(ing => ing.id === productId) : null;
-  // console.log("ProductsAddScreen - productDetail:", productDetail);
+
   return (
     <View>
       <Text>We gaan nieuwe producten in de stock opnemen.</Text>
       <Text style={styles.title}>{}</Text>
-      {/* <Image source={ uri: "" style={styles.itemImg} />
-      <Text style={styles.description}>Huidige hoeveelheid in voorraad: {productDetail?.quantity} {productDetail?.unit}</Text> 
-      <Text style={styles.description}>Minimale voorraad: {productDetail?.minStock} {productDetail?.unit}</Text> */}
+      <CameraComponent></CameraComponent>
+
     </View>
   )
 }

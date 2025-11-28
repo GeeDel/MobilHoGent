@@ -23,7 +23,6 @@ const LoginScreen = () => {
   const navigation =
           useNavigation<DishesStackNavProps<"login">["navigation"]>();
   const passwordInputRef = useRef<TextInput>(null);
-  const touchRef = useRef<Button>(null);
 
   const { handleChange, handleSubmit, handleBlur, values, errors, touched } = useFormik({
     validationSchema: loginValidationScherma,
@@ -43,18 +42,15 @@ const LoginScreen = () => {
       icon={(color) => <Entypo name="email"size={18} color={color}/>}
       placeholder="Emailadres"
       value={values.email}
-      ref= {passwordInputRef}
       onSubmitEditing={() => {
           passwordInputRef.current?.focus();
         }}
-      
-      submitBehavior="submit"
       onChangeText={handleChange("email")}
-      autoCapitalize="none"
       onBlur={handleBlur("email")}
       keyboardType="email-address"
       error={errors.email}
       touched={touched.email}
+      returnKeyType="next"
     />
 
     <AppTextInput
@@ -62,19 +58,14 @@ const LoginScreen = () => {
       icon={(color) => <Entypo name="user"size={18} color={color}/>}
       placeholder="Paswoord"
       value={values.password}
-      autoCapitalize="none"
-      autoCorrect={false}
       onChangeText={handleChange("password")}
       onBlur={handleBlur("password")}
       secureTextEntry
-      returnKeyType="next"
-            onSubmitEditing={() => {
-          passwordInputRef.current?.focus();
-        }}
-
-      submitBehavior="submit"
+      returnKeyType="done"
       error={errors.password}
       touched={touched.password}
+      submitBehavior="submit"
+      onSubmitEditing={() => handleSubmit}
     />
       <TouchableOpacity
         style={styles.touchable}
