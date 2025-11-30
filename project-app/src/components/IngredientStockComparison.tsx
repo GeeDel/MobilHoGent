@@ -22,25 +22,14 @@ export const IngredientStockComparison: React.FC<IngredientStockComparisonProps>
       </View>
     );
   }
-
-    console.log("Naam van het gerecht", dishWithDetails?.name);
-console.log("minimum gerechten",minQuantityDishes);
-
-
   const enoughIngredients = dishWithDetails?.ingredientDetails?.every(ing => {
   console.log("ingredient", ing.name);
     const totalStock = ing.stock
       ? ing.stock.reduce((sum, s) => sum + s.quantity, 0)
       : 0;
-  console.log("totalStock",totalStock)
-  console.log("nodig", ing.requiredQuantity);
-  console.log("voor minimum betkent dat:", (ing.requiredQuantity * minQuantityDishes));
-
-  console.log("Ja /nee groter", totalStock >= (ing.requiredQuantity * minQuantityDishes))
 
     return totalStock >= (ing.requiredQuantity * minQuantityDishes);
   });
-console.log("enogh", enoughIngredients);
   return (
     <View>
       {!enoughIngredients && (

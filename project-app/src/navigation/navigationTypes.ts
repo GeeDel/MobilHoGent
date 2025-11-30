@@ -29,6 +29,7 @@ export type DishesDrawerParamsList = {
   settings: undefined;
   productsList: undefined;
   profile: undefined;
+  camera: undefined;
   logout: undefined;
 };
 

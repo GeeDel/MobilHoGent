@@ -7,6 +7,7 @@ import UserProfileScreen from '../screens/UserProfileScreen';
 import SettingsScreen from '../screens/SettingsScreen';
 import LogOutScreen from '../screens/LogOutScreen';
 import ProductsListScreen from '../screens/ProductsListScreen';
+import CameraScreen from '../screens/CameraScreen';
 
 
 const MyDrawer =  createDrawerNavigator<DishesDrawerParamsList>();
@@ -24,36 +25,48 @@ const DishesDrawerNavigator = () => {
         },
         drawerActiveBackgroundColor: "#ffa500",
         drawerActiveTintColor: "white",
-        headerShown: true,
+        // headerShown best ingesteld per aparte drawercomponent
         }}
     >
       <MyDrawer.Screen
         name= "about"
         options={{
-          title: "Over ons"
+          title: "Over ons",
+          headerShown: true,
         }}
         component={AboutScreen}>
       </MyDrawer.Screen>
         <MyDrawer.Screen
         name= "settings"
         options={{
-          title: "Instellingen"
+          title: "Instellingen",
+          headerShown: true,
         }}
         component={SettingsScreen}>
       </MyDrawer.Screen>
       <MyDrawer.Screen
         name= "productsList"
         options={{
-          title: "Producten"
+          title: "Producten",
+          headerShown: true,
         }}
         component={ProductsListScreen}>
       </MyDrawer.Screen>
       <MyDrawer.Screen
         name= "profile"
         options={{
-          title: "Gebruiker"
+          title: "Gebruiker",
+          headerShown: true,
         }}
         component={UserProfileScreen}>
+      </MyDrawer.Screen>
+      <MyDrawer.Screen
+        name= "camera"
+        options={{
+          title: "Camera",
+          headerShown: false,
+        }}
+        component={CameraScreen}>
       </MyDrawer.Screen>
       <MyDrawer.Screen
         name= "logout"

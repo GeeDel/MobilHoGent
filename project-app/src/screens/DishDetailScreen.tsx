@@ -25,6 +25,8 @@ const DishDetailScreen = () => {
   } = useRoute<DishesStackNavProps<"dishDetail">["route"]>();
   const navigation = useNavigation<DishesStackNavProps<"dishDetail">["navigation"]>();
   const { dish: dishWithDetails, isLoading } = useDishWithDetails(dish.id);
+  const minQuantityDishes = useAppSelector<number>((storeState) => storeState.minQuote.value);
+
 
   const [confirmDishDelete, setConfirmDishDelete] = useState(false);
   const [confirmDeleteIngredientId, setConfirmDeleteIngredientId] = useState<number | null>(null);
@@ -44,6 +46,7 @@ const DishDetailScreen = () => {
     const renderIngredient = ({ item }: { item: IngredientDetail }) => {
     const isConfirmingDelete = confirmDeleteIngredientId === item.id;
     const totalStock = item.stock?.reduce((total, stockItem) => total + stockItem.quantity, 0) || 0;
+    
     return (
       <Swipeable
         renderRightActions={() => (
@@ -67,8 +70,8 @@ const DishDetailScreen = () => {
             <Text style={styles.description}>
           
 
-              {item.name} - {item.requiredQuantity} {item.unit} en dit is 
-              {(totalStock < (item.requiredQuantity * 2)) ? ' voldoende'  : ' onvoldoende' }
+              {item.name} - {item.requiredQuantity} {item.unit}
+              {(totalStock < (item.requiredQuantity * minQuantityDishes)) &&    <Entypo name="cross" size={24} color="red" /> }
             </Text>
             {/* Toon stock informatie voor dit ingredient*/}
             <Text style={styles.stockInfo}>
@@ -200,10 +203,15 @@ const DishDetailScreen = () => {
       ) : (
         <Text style={styles.noIngredients}>Geen ingrediënten gevonden</Text>
       )}
+      <View style={styles.confirmRow}>
+        <Entypo name="cross" size={24} color="red"/>
+        <Text>: onvoldoende voor {minQuantityDishes} gerechten.</Text>
+      </View>
       <Text style={styles.subTitle}>Bereiding</Text>
         <Text style={styles.description}>
           Dit is de bereiding.
         </Text>
+
       {/* Toevoegknop */}
       <TouchableOpacity
         style={styles.bottomButton}

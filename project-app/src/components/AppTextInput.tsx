@@ -25,6 +25,7 @@ const AppTextInput = (props : TextInputProps & {
             placeholderTextColor={placeholderTextColor}
             autoComplete="off"
             autoCorrect={false}
+            autoCapitalize="none"
 
             {...rest}
           />

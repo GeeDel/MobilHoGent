@@ -65,7 +65,7 @@ const LoginScreen = () => {
       error={errors.password}
       touched={touched.password}
       submitBehavior="submit"
-      onSubmitEditing={() => handleSubmit}
+      onSubmitEditing={() => handleSubmit()}
     />
       <TouchableOpacity
         style={styles.touchable}
