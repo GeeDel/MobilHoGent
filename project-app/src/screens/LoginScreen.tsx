@@ -1,10 +1,9 @@
 import React, {useRef, useState} from 'react'
 import {useFormik} from 'formik';
 import * as Yup from 'yup';
-import { StyleSheet, Text, TouchableOpacity, TextInput, Button} from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, TextInput} from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useNavigation } from "@react-navigation/native";
-import { SafeAreaView  } from 'react-native-safe-area-context';
 import { DishesStackNavProps } from '../navigation/navigationTypes';
 import AppTextInput from '../components/AppTextInput';
 import { Entypo , MaterialCommunityIcons} from "@expo/vector-icons";
