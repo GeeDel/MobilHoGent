@@ -34,7 +34,6 @@ const TempOrdersScreen = () => {
             <TouchableOpacity
               style={styles.itemContent}
               onPress={() => {
-                console.log("navigating to stockAdd");
                 navigation.navigate("stockAdd", { productId : item.id });
                 dispatch(remove(item.id));
               }}

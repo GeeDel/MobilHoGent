@@ -7,7 +7,7 @@
   */}
 
 
-import { View, Text, Button, Image, StyleSheet } from "react-native";
+import { View, Text, Button, Image, StyleSheet, TouchableOpacity } from "react-native";
 import React, { useEffect, useRef, useState } from "react";
 import { useNavigation } from "@react-navigation/native";
 
@@ -36,6 +36,10 @@ const CameraScreen = () => {
 
   const cameraRef = useRef<CameraView>(null);
 
+  console.log("============================================================")
+  console.log("isCameraReady", isCameraReady);
+  console.log("isCameraFocused", isCameraFocus);
+
   if (picture) {
     return (
       <View className="flex-1">
@@ -53,30 +57,34 @@ const CameraScreen = () => {
               setIsCameraReady(true);
             }}
             ref={cameraRef}
-            style={{ flex: 1 }}
+            style={{ flex: 1, justifyContent: "flex-end",  alignItems:"center"}}
             barcodeScannerSettings={{
               barcodeTypes: ["ean13", "qr"],
             }}
             onBarcodeScanned={(result) => {
               console.log(result);
-            }}
-          />
-          <View style={styles.cameraContainer}>
-          <Button
-            title="Foto nemen"
-            onPress={async () => {
-              if (isCameraReady) {
-                try {
-                  const pic = await cameraRef.current?.takePictureAsync();
-                  setPicture(pic);
-                  navigator.goBack();
-                } catch (error) {
-                  console.log(error);
-                }
-              }
-            }}
-          />
-          </View>
+            }}>
+
+            </CameraView>
+            <TouchableOpacity
+                onPress={async () => {
+                  if (isCameraReady) {
+                    try {
+                      console.log("Neemt foto en uit camerapagina");
+                      const pic = await cameraRef.current?.takePictureAsync();
+                      setPicture(pic);
+                      navigator.goBack();
+                    } catch (error) {
+                      console.log(error);
+                    }
+                  }
+                }}
+                style ={styles.outerClickContainer}
+              >
+              <View style={styles.innerClick}></View>
+
+              </TouchableOpacity>
+              
         </>
       )}
     </View>
@@ -86,22 +94,24 @@ const CameraScreen = () => {
 export default CameraScreen;
 
 const styles = StyleSheet.create({
-  dishContainer: {
-    flex: 1,
-    backgroundColor: "white",
-    padding: 20,
-  },
-  cameraContainer: {
+
+  outerClickContainer: {
     position: "absolute",
+    bottom:40,
+    alignSelf: "center",
+    alignItems: "center",
     justifyContent: "center",
-    // bottom: 20,
-    // right: 20,
-    backgroundColor: "white",
-    borderColor: "#ffa500",
-    borderWidth:25,
+    backgroundColor: "transparent",
+    borderColor: "#F7CC8B",
+    borderWidth:5,
     width: 80,
     height: 80,
     borderRadius: 40,
-    alignItems: "center",
   },
+  innerClick:{
+    backgroundColor: "#F7CC8B",
+    height: 40,
+    width: 40,
+    borderRadius: 20,
+  }
 });

@@ -148,7 +148,8 @@ const styles =  StyleSheet.create({
     position: "absolute",
     bottom: 20,
     right: 20,
-    backgroundColor: "green",
+    backgroundColor: "transparent",
+    borderColor: "#ffa500",
     width: 80,
     height: 80,
     borderRadius: 40,
@@ -156,7 +157,7 @@ const styles =  StyleSheet.create({
     alignItems: "center",
   },
   bottomButtonText: {
-    color: "white",
+    color: "#ffa500",
     fontSize: 18,
     fontWeight: "bold",
   },

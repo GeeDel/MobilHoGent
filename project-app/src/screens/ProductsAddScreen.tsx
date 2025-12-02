@@ -3,9 +3,6 @@ import { StyleSheet, Text, View,Image,  ActivityIndicator } from 'react-native';
 import { DishesStackNavProps } from '../navigation/navigationTypes';
 import { useStockWithDetails,useIngredientWithDetails } from '../api/data';
 import { usePoductsQuery } from '../api/data';
-import CameraComponent from '../components/CameraComponent';
-
-
 
 const ProductsAddScreen = () => {
 
@@ -25,7 +22,6 @@ const ProductsAddScreen = () => {
     <View>
       <Text>We gaan nieuwe producten in de stock opnemen.</Text>
       <Text style={styles.title}>{}</Text>
-      <CameraComponent></CameraComponent>
 
     </View>
   )

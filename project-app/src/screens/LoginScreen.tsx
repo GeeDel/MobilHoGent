@@ -8,6 +8,7 @@ import { SafeAreaView  } from 'react-native-safe-area-context';
 import { DishesStackNavProps } from '../navigation/navigationTypes';
 import AppTextInput from '../components/AppTextInput';
 import { Entypo , MaterialCommunityIcons} from "@expo/vector-icons";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 
 const loginValidationScherma = Yup.object().shape({
   email: Yup.string().email("Geef een geldig emailadres").required("Email is verplicht."),
@@ -34,7 +35,12 @@ const LoginScreen = () => {
   });
 // nog referenties instellen
   return (
-    <SafeAreaView style={styles.container}>
+    <KeyboardAwareScrollView 
+   //style= {styles.container}
+    // verticaal en horizontaal centreren moet in contentContainerClassName
+      contentContainerStyle = {styles.container}
+      bottomOffset={150}
+    >
       <Text style={styles.ownText}>Welkom</Text>
        {/* icon={(color) => <Entypo name="email"size={18} color={color}/>} */}
       
@@ -75,7 +81,7 @@ const LoginScreen = () => {
       </TouchableOpacity>
 
       <StatusBar style="auto" />
-    </SafeAreaView>
+    </KeyboardAwareScrollView>
   );
 }
 
@@ -86,8 +92,8 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "white",
-    justifyContent: "center", // verticaal centreren
-    alignItems: "center",     // horizontaal centreren
+    justifyContent: "center",
+    alignItems:"center",
     gap: 20,
   },
   inputTextContainer: {

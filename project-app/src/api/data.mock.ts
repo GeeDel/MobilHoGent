@@ -143,7 +143,7 @@ export const mockStock: StockItem[] = [
   {
     id: 3,
     productId: 2, 
-    quantity: 2000,
+    quantity: 9000,
     unit: "gram",
     expiryDate: getFutureDate(45),
     minStock: 1000

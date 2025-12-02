@@ -23,7 +23,6 @@ export const IngredientStockComparison: React.FC<IngredientStockComparisonProps>
     );
   }
   const enoughIngredients = dishWithDetails?.ingredientDetails?.every(ing => {
-  console.log("ingredient", ing.name);
     const totalStock = ing.stock
       ? ing.stock.reduce((sum, s) => sum + s.quantity, 0)
       : 0;
@@ -36,7 +35,7 @@ export const IngredientStockComparison: React.FC<IngredientStockComparisonProps>
         <View style={{ flexDirection: 'row', justifyContent:"flex-start", alignItems: 'center' }}>
           <Entypo name="cross" size={24} color="red" />
           <Text style={{ marginLeft: 8, color:"red", fontSize:12 }}>
-            Voor één ingrediënt onvoldoende voor {minQuantityDishes} gerechten.
+            Voor minstens één ingrediënt onvoldoende voor {minQuantityDishes} gerechten.
           </Text>
         </View>
       )}
