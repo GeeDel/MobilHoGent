@@ -37,7 +37,6 @@ const ProductsAddScreen = () => {
   const imageNameRef = useRef<TextInput>(null);
   const categorieNaamRef = useRef<TextInput>(null);
   const eenheidsRef = useRef<TextInput>(null);
-  const addButtonRef = useRef<Button>(null);
 
 
   if (isLoading || productIsLoading ) {
@@ -54,18 +53,19 @@ const ProductsAddScreen = () => {
     initialValues: { productNaam: "", afbeeldingsNaam: "" , productImage: null,
                           productCategorie:"" , eenheid: ""   },
     onSubmit: values => {
-          navigation.replace("dishesTab");
+          navigation.goBack;
         }
       });
 
   return (
-        <KeyboardAwareScrollView 
-       //style= {styles.container}
         // verticaal en horizontaal centreren moet in contentContainerClassName
+
+        <KeyboardAwareScrollView 
           contentContainerStyle = {styles.container}
           bottomOffset={150}
         >
             <Text style={styles.title}>Nieuw product toevoegen.</Text>
+            <View style={styles.inputContainer}>
             <AppTextInput
               icon={(color) => <AntDesign name="product"size={18} color={color}/>}
               placeholder="Geef naam van het product"
@@ -107,7 +107,18 @@ const ProductsAddScreen = () => {
               touched={touched.eenheid}
               returnKeyType="next"
             />
-              <FontAwesome name="file-picture-o" size={18} color={"#ffa500"} />
+            <View style={styles.textContainer}>
+                  <TouchableOpacity
+                    onPress={() => navigation.navigate("camera", {from: "productAdd"})} 
+                  >
+                  <Entypo name="camera" size={18} color={"#ffa500"} />
+              
+                </TouchableOpacity>
+                <Text style={styles.fakePlaceHoldertext}>
+                  Tik op de de camera voor de afbeelding.
+                </Text>
+            </View>
+            
               {/* <ImagePicker
                 ref={imagePickerRef}
               
@@ -118,7 +129,7 @@ const ProductsAddScreen = () => {
             <AppTextInput
               ref = {imageNameRef}
               icon={(color) => <FontAwesome name="picture-o" size={18} color={color}/>}
-              placeholder="Naam van de afbeelding"
+              placeholder="Afbeeldingsbestand"
               value={values.afbeeldingsNaam}
               onChangeText={handleChange("afbeeldingsNaam")}
               onBlur={handleBlur("afbeeldingsNaam")}
@@ -134,7 +145,8 @@ const ProductsAddScreen = () => {
             >
               <Text style={styles.buttonText}>Toevoegen</Text>
             </TouchableOpacity>
-            <StatusBar style="auto" />
+          </View>
+          <StatusBar style="auto" />
                             
         </KeyboardAwareScrollView>
 
@@ -147,32 +159,36 @@ export default ProductsAddScreen
 const styles = StyleSheet.create({
    container: {
     flex: 1,
+    justifyContent: "flex-start",
     backgroundColor: "white",
-    justifyContent: "center",
     alignItems:"center",
     gap: 20,
+
   },
-  inputTextContainer: {
+  inputContainer:{
+    width:"80%",
+    gap:20
+  },
+  textContainer: {
     flexDirection: "row",
     alignItems: "center",
-    height : 50,
-    borderWidth: 1,
+    gap: 12,
+    height: 50,
     borderColor: "#ffa500",
-
     borderRadius: 8,
-    width: "60%",
+    paddingHorizontal: 5,
   },
-  ownText: {
-    fontSize: 24,
-    marginBottom: 20,
-    color: "#ffa500",
+
+  fakePlaceHoldertext:{
+      color: "#FFDC94",
+      flexDirection: "row",
+      justifyContent: "flex-start"
   },
   touchable: {
     backgroundColor: "#ffa500",
     paddingVertical: 12,
     paddingHorizontal: 24,
     borderRadius: 8,
-    width: "60%",
   },
   itemImg: {
     width: 60,
@@ -184,17 +200,9 @@ const styles = StyleSheet.create({
     color: "#ffa500",
     marginBottom: 10,
   },
-  description: {
-    fontSize: 14,
-    lineHeight: 20,
-  },
-    buttonText: {
+  buttonText: {
     color: "white",
     fontSize: 18,
-  },
-  iconStyle: {
-    marginHorizontal: 10,
-    color: "#ffa500",
   },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
 

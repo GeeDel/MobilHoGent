@@ -2,19 +2,18 @@ import { StyleSheet, Text, View, Image} from 'react-native'
 import React from 'react'
 import { createStackNavigator } from "@react-navigation/stack";
 import { useNavigation } from "@react-navigation/native";
-import { useAppSelector, useAppDispatch } from "../hooks/reduxHooks";
+import {  useAppDispatch } from "../hooks/reduxHooks";
 import { DishesStackParamsList } from "./navigationTypes"; // '../src/navigation/navigationTypes';
 import LoginScreen from '../screens/LoginScreen';
-import DishesListScreen from '../screens/DishesListScreen';
 import DishesTabNavigator from './DishesTabNavigator';
 import DishDetailScreen from '../screens/DishDetailScreen';
 import IngredientAddScreen from '../screens/IngredientAddScreen';
 import StockAddScreen from '../screens/StockAddScreen';
 import DishAddScreen from '../screens/DishAddScreen';
-import ProductsListScreen from '../screens/ProductsListScreen';
 import ProductsAddScreen from '../screens/ProductsAddScreen';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { add } from '../store/user/slice';
+import CameraScreen from '../screens/CameraScreen';
+import ProductsListScreen from '../screens/ProductsListScreen';
 
 
 const DishesStack = createStackNavigator<DishesStackParamsList>();
@@ -70,8 +69,8 @@ const DishesStackNavigator = () => {
             <DishesStack.Screen name="dishAdd" component={DishAddScreen} /> 
             <DishesStack.Screen name="stockAdd" component={StockAddScreen} />
             <DishesStack.Screen name="ingredientAdd" component={IngredientAddScreen} />
-            <DishesStack.Screen name="productsList" component={ProductsListScreen} />
-            <DishesStack.Screen name= "tempOrders" component={StockAddScreen} />
+            <DishesStack.Screen name= "camera" component={CameraScreen} />
+            <DishesStack.Screen name= "productsList" component={ProductsListScreen} />
             <DishesStack.Screen name= "productAdd" component={ProductsAddScreen} />
 
 

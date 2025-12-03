@@ -1,7 +1,7 @@
 import React, {useRef, useState} from 'react'
 import {useFormik} from 'formik';
 import * as Yup from 'yup';
-import { StyleSheet, Text, TouchableOpacity, TextInput} from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, TextInput, View} from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useNavigation } from "@react-navigation/native";
 import { DishesStackNavProps } from '../navigation/navigationTypes';
@@ -42,43 +42,43 @@ const LoginScreen = () => {
     >
       <Text style={styles.ownText}>Welkom</Text>
        {/* icon={(color) => <Entypo name="email"size={18} color={color}/>} */}
-      
-    <AppTextInput
-      icon={(color) => <Entypo name="email"size={18} color={color}/>}
-      placeholder="Emailadres"
-      value={values.email}
-      onSubmitEditing={() => {
-          passwordInputRef.current?.focus();
-        }}
-      onChangeText={handleChange("email")}
-      onBlur={handleBlur("email")}
-      keyboardType="email-address"
-      error={errors.email}
-      touched={touched.email}
-      returnKeyType="next"
-    />
+      <View style={styles.inputContainer}>
+        <AppTextInput
+          icon={(color) => <Entypo name="email"size={18} color={color}/>}
+          placeholder="Emailadres"
+          value={values.email}
+          onSubmitEditing={() => {
+              passwordInputRef.current?.focus();
+            }}
+          onChangeText={handleChange("email")}
+          onBlur={handleBlur("email")}
+          keyboardType="email-address"
+          error={errors.email}
+          touched={touched.email}
+          returnKeyType="next"
+        />
 
-    <AppTextInput
-      ref={passwordInputRef}
-      icon={(color) => <Entypo name="user"size={18} color={color}/>}
-      placeholder="Paswoord"
-      value={values.password}
-      onChangeText={handleChange("password")}
-      onBlur={handleBlur("password")}
-      secureTextEntry
-      returnKeyType="done"
-      error={errors.password}
-      touched={touched.password}
-      submitBehavior="submit"
-      onSubmitEditing={() => handleSubmit()}
-    />
-      <TouchableOpacity
-        style={styles.touchable}
-        onPress={() => handleSubmit()}
-      >
-        <Text style={styles.buttonText}>Aanmelden</Text>
-      </TouchableOpacity>
-
+        <AppTextInput
+          ref={passwordInputRef}
+          icon={(color) => <Entypo name="user"size={18} color={color}/>}
+          placeholder="Paswoord"
+          value={values.password}
+          onChangeText={handleChange("password")}
+          onBlur={handleBlur("password")}
+          secureTextEntry
+          returnKeyType="done"
+          error={errors.password}
+          touched={touched.password}
+          submitBehavior="submit"
+          onSubmitEditing={() => handleSubmit()}
+        />
+          <TouchableOpacity
+            style={styles.touchable}
+            onPress={() => handleSubmit()}
+          >
+            <Text style={styles.buttonText}>Aanmelden</Text>
+          </TouchableOpacity>
+        </View>
       <StatusBar style="auto" />
     </KeyboardAwareScrollView>
   );
@@ -95,13 +95,16 @@ const styles = StyleSheet.create({
     alignItems:"center",
     gap: 20,
   },
+  inputContainer:{
+    width:"80%",
+    gap:20
+  },
   inputTextContainer: {
     flexDirection: "row",
     alignItems: "center",
     height : 50,
     borderWidth: 1,
     borderColor: "#ffa500",
-
     borderRadius: 8,
     width: "60%",
   },
@@ -115,7 +118,6 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 24,
     borderRadius: 8,
-    width: "60%",
   },
   buttonText: {
     color: "white",

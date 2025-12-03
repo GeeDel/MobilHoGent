@@ -10,11 +10,12 @@ export type DishesStackParamsList = {
   dishDetail: {dish: Dish},
   dishAdd: undefined,
   ingredientAdd: {dish: Dish},
-  stockAdd: { productId?: number; product?: StockItem | undefined },
-  productsList: undefined,
+  stockAdd: { productId?: number; product?: StockItem  },
   tempOrders: undefined,
-  productAdd:  { productId?: number},
   logout: undefined,
+  productsList: undefined,
+  productAdd:  { productId?: number},
+  camera: {from: "productAdd" | "dishAdd"};
 };
 
 export type DishesTabParamsList = {
@@ -29,7 +30,8 @@ export type DishesDrawerParamsList = {
   settings: undefined;
   productsList: undefined;
   profile: undefined;
-  camera: undefined;
+ // productAdd:  { productId?: number},
+ // camera: undefined;
   logout: undefined;
 };
 

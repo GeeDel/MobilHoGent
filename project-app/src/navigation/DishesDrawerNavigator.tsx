@@ -7,6 +7,7 @@ import UserProfileScreen from '../screens/UserProfileScreen';
 import SettingsScreen from '../screens/SettingsScreen';
 import LogOutScreen from '../screens/LogOutScreen';
 import ProductsListScreen from '../screens/ProductsListScreen';
+import ProductsAddScreen from '../screens/ProductsAddScreen';
 import CameraScreen from '../screens/CameraScreen';
 
 
@@ -25,7 +26,7 @@ const DishesDrawerNavigator = () => {
         },
         drawerActiveBackgroundColor: "#ffa500",
         drawerActiveTintColor: "white",
-        // headerShown best ingesteld per aparte drawercomponent
+        // headerShown is best ingesteld per aparte drawercomponent
         }}
     >
       <MyDrawer.Screen
@@ -60,14 +61,14 @@ const DishesDrawerNavigator = () => {
         }}
         component={UserProfileScreen}>
       </MyDrawer.Screen>
-      <MyDrawer.Screen
+      {/* <MyDrawer.Screen
         name= "camera"
         options={{
           title: "Camera",
           headerShown: false,
         }}
         component={CameraScreen}>
-      </MyDrawer.Screen>
+      </MyDrawer.Screen> */}
       <MyDrawer.Screen
         name= "logout"
         options={{
@@ -75,6 +76,10 @@ const DishesDrawerNavigator = () => {
         }}
         component={LogOutScreen}>
       </MyDrawer.Screen>
+
+      {/* <MyDrawer.Screen name= "productAdd" component={ProductsAddScreen} />
+      <MyDrawer.Screen name= "camera" component={CameraScreen} /> */}
+
     </ MyDrawer.Navigator>
 
   )

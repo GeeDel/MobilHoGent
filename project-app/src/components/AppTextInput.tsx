@@ -11,7 +11,7 @@ const AppTextInput = (props : TextInputProps & {
             autoCorrect?: boolean;           
           }) => {
 
-  const { icon, placeholder, placeholderTextColor="#FFDC94", error, touched, style, ref, ...rest} = props;
+  const { icon, placeholder, placeholderTextColor="#FFDC94", error, touched, style,  ref, ...rest} = props;
 
   const color = touched && error ? "red" : "#ffa500";
     return (
@@ -48,7 +48,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#ffa500",
     borderRadius: 8,
-    width: "60%",
     paddingHorizontal: 5,
   },
   textInput: {
