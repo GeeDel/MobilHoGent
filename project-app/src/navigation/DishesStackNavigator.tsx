@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View, Image} from 'react-native'
-import React from 'react'
+import React, {useState} from 'react'
 import { createStackNavigator } from "@react-navigation/stack";
 import { useNavigation } from "@react-navigation/native";
 import {  useAppDispatch } from "../hooks/reduxHooks";
@@ -14,18 +14,25 @@ import ProductsAddScreen from '../screens/ProductsAddScreen';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import CameraScreen from '../screens/CameraScreen';
 import ProductsListScreen from '../screens/ProductsListScreen';
-
+import { signOut} from "firebase/auth";
+import { auth } from "../config/firebase";
+import RegisterScreen from '../screens/RegisterScreen';
 
 const DishesStack = createStackNavigator<DishesStackParamsList>();
 
-
 // voorlopig
-const dispatch = useAppDispatch;
-const user = "Geert"//
-
 
 const DishesStackNavigator = () => {
-  const navigation = useNavigation();
+
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
+      // De auth state change wordt automatisch afgehandeld door App.tsx
+    } catch (error) {
+      console.error("Logout failed:", error);
+    }
+  };
+
   return (
         <DishesStack.Navigator
             screenOptions={{
@@ -49,21 +56,18 @@ const DishesStackNavigator = () => {
               },
               headerTintColor: "#fa9702",
               headerRight: () => (
-                user ? (
                   <MaterialCommunityIcons
                     name="logout"
                     size={24}
                     color="#ffa500"
                     style={{ marginRight: 15 }}
-                    onPress={() => navigation.navigate("login")}
-                  />) : null
+                    // onPress={() => navigation.navigate("login")}
+                    onPress={handleLogout}
+
+                  />
              ),
             }}>
-            <DishesStack.Screen
-              name="login"
-              component={LoginScreen}
-
-            />
+ 
             <DishesStack.Screen name="dishesTab" component={DishesTabNavigator} />
             <DishesStack.Screen name="dishDetail" component={DishDetailScreen} /> 
             <DishesStack.Screen name="dishAdd" component={DishAddScreen} /> 
@@ -72,6 +76,7 @@ const DishesStackNavigator = () => {
             <DishesStack.Screen name= "camera" component={CameraScreen} />
             <DishesStack.Screen name= "productsList" component={ProductsListScreen} />
             <DishesStack.Screen name= "productAdd" component={ProductsAddScreen} />
+            <DishesStack.Screen name="register" component={RegisterScreen}/>
 
 
           </DishesStack.Navigator>

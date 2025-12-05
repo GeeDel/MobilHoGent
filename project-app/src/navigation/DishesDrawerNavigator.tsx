@@ -5,10 +5,8 @@ import { DishesDrawerParamsList } from "../navigation/navigationTypes";
 import AboutScreen from '../screens/AboutScreen';
 import UserProfileScreen from '../screens/UserProfileScreen';
 import SettingsScreen from '../screens/SettingsScreen';
-import LogOutScreen from '../screens/LogOutScreen';
 import ProductsListScreen from '../screens/ProductsListScreen';
-import ProductsAddScreen from '../screens/ProductsAddScreen';
-import CameraScreen from '../screens/CameraScreen';
+
 
 
 const MyDrawer =  createDrawerNavigator<DishesDrawerParamsList>();
@@ -61,24 +59,7 @@ const DishesDrawerNavigator = () => {
         }}
         component={UserProfileScreen}>
       </MyDrawer.Screen>
-      {/* <MyDrawer.Screen
-        name= "camera"
-        options={{
-          title: "Camera",
-          headerShown: false,
-        }}
-        component={CameraScreen}>
-      </MyDrawer.Screen> */}
-      <MyDrawer.Screen
-        name= "logout"
-        options={{
-          title: "Afmelden"
-        }}
-        component={LogOutScreen}>
-      </MyDrawer.Screen>
 
-      {/* <MyDrawer.Screen name= "productAdd" component={ProductsAddScreen} />
-      <MyDrawer.Screen name= "camera" component={CameraScreen} /> */}
 
     </ MyDrawer.Navigator>
 

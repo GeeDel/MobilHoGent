@@ -8,6 +8,8 @@ import { DishesStackNavProps } from '../navigation/navigationTypes';
 import AppTextInput from '../components/AppTextInput';
 import { Entypo , MaterialCommunityIcons} from "@expo/vector-icons";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
+import { signInWithEmailAndPassword , sendPasswordResetEmail } from "firebase/auth";
+import { auth } from "../config/firebase";
 
 const loginValidationScherma = Yup.object().shape({
   email: Yup.string().email("Geef een geldig emailadres").required("Email is verplicht."),
@@ -16,21 +18,35 @@ const loginValidationScherma = Yup.object().shape({
       .required("Het paswoord is verplicht."),
   })
 
-// voorlopig
+const handleForgotPassword = () => {
+      try{
+          sendPasswordResetEmail(auth, "geert.deloof@edpnet.be");
+          alert("verzonden");
+      } catch (error) {
+          console.log(error);
+      }
+
+};
+
 
 const LoginScreen = () => {
-
-  const navigation =
-          useNavigation<DishesStackNavProps<"login">["navigation"]>();
+  
   const passwordInputRef = useRef<TextInput>(null);
 
   const { handleChange, handleSubmit, handleBlur, values, errors, touched } = useFormik({
     validationSchema: loginValidationScherma,
     initialValues: { email: "", password: "" },
-    onSubmit: values => {
-       //alert(`Email: ${values.email}, Password: ${values.password}`);
-       navigation.replace("dishesTab");
-    }
+    onSubmit: async (values) => {
+      try {
+        await signInWithEmailAndPassword(
+          auth,
+          values.email,
+          values.password
+        );
+      } catch (error) {
+            console.log("Login ERROR:", error);
+        }
+    },
   });
 // nog referenties instellen
   return (
@@ -70,14 +86,24 @@ const LoginScreen = () => {
           error={errors.password}
           touched={touched.password}
           submitBehavior="submit"
-          onSubmitEditing={() => handleSubmit()}
+          onSubmitEditing={() => 
+              { handleSubmit() }
+          }
         />
           <TouchableOpacity
             style={styles.touchable}
-            onPress={() => handleSubmit()}
+            onPress={() =>
+                { handleSubmit() }
+            }
           >
             <Text style={styles.buttonText}>Aanmelden</Text>
           </TouchableOpacity>
+          <TouchableOpacity 
+          style={styles.ownText}
+            onPress={ () => handleForgotPassword()}
+          >
+          <Text style={styles.ownText}>Wachtwoord vergeten?</Text>
+        </TouchableOpacity>
         </View>
       <StatusBar style="auto" />
     </KeyboardAwareScrollView>
@@ -109,7 +135,7 @@ const styles = StyleSheet.create({
     width: "60%",
   },
   ownText: {
-    fontSize: 24,
+    fontSize: 16,
     marginBottom: 20,
     color: "#ffa500",
   },

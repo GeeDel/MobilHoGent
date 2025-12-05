@@ -51,7 +51,6 @@ const DishesListScreen = () => {
             </View>
       </TouchableOpacity>
 
-
         )}
          ListEmptyComponent={
           <Text>Geen gerechten beschikbaar</Text>

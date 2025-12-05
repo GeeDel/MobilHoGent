@@ -4,7 +4,6 @@ import { StackScreenProps } from "@react-navigation/stack";
 import { Dish, StockItem} from "../api/dataTypes";
 
 export type DishesStackParamsList = {
-  login: undefined;
   dishesTab: undefined,
   dishesList: undefined,
   dishDetail: {dish: Dish},
@@ -12,11 +11,17 @@ export type DishesStackParamsList = {
   ingredientAdd: {dish: Dish},
   stockAdd: { productId?: number; product?: StockItem  },
   tempOrders: undefined,
+  register: undefined,
   logout: undefined,
   productsList: undefined,
   productAdd:  { productId?: number},
   camera: {from: "productAdd" | "dishAdd"};
 };
+
+export type AuthStackParamsList = {
+  login: undefined;
+};
+
 
 export type DishesTabParamsList = {
   gerechten: undefined;
@@ -35,6 +40,10 @@ export type DishesDrawerParamsList = {
   logout: undefined;
 };
 
+
+export type AuthStackNavProps<T extends keyof AuthStackParamsList> =
+  StackScreenProps<AuthStackParamsList, T>;
+
 export type DishesStackNavProps<T extends keyof DishesStackParamsList> =
   StackScreenProps<DishesStackParamsList, T>;
 
@@ -47,7 +56,9 @@ export type DishessDrawerNavProps<T extends keyof DishesDrawerParamsList> =
 declare global {
   namespace ReactNavigation {
     interface RootParamList
-      extends DishesStackParamsList,
+      extends 
+        AuthStackParamsList,
+        DishesStackParamsList,
         DishesTabParamsList,
         DishesDrawerParamsList {}
   }
