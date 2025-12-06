@@ -3,10 +3,8 @@ import {useFormik} from 'formik';
 import * as Yup from 'yup';
 import { StyleSheet, Text, TouchableOpacity, TextInput, View} from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import { useNavigation } from "@react-navigation/native";
-import { DishesStackNavProps } from '../navigation/navigationTypes';
 import AppTextInput from '../components/AppTextInput';
-import { Entypo , MaterialCommunityIcons} from "@expo/vector-icons";
+import { Entypo } from "@expo/vector-icons";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { signInWithEmailAndPassword , sendPasswordResetEmail } from "firebase/auth";
 import { auth } from "../config/firebase";
@@ -17,6 +15,7 @@ const loginValidationScherma = Yup.object().shape({
       .matches(/(?=.*[a-z])(?=.*[A-Z])\w+/, "Jouw paswoord moet minstens een hoofletter en kleine letter hebben.")
       .required("Het paswoord is verplicht."),
   })
+
 
 const handleForgotPassword = () => {
       try{
@@ -32,6 +31,7 @@ const handleForgotPassword = () => {
 const LoginScreen = () => {
   
   const passwordInputRef = useRef<TextInput>(null);
+  const [loginError, setLoginError] = useState(false);
 
   const { handleChange, handleSubmit, handleBlur, values, errors, touched } = useFormik({
     validationSchema: loginValidationScherma,
@@ -44,14 +44,14 @@ const LoginScreen = () => {
           values.password
         );
       } catch (error) {
-            console.log("Login ERROR:", error);
+            setLoginError(true);
         }
     },
   });
-// nog referenties instellen
+
+
   return (
     <KeyboardAwareScrollView 
-   //style= {styles.container}
     // verticaal en horizontaal centreren moet in contentContainerClassName
       contentContainerStyle = {styles.container}
       bottomOffset={150}
@@ -90,12 +90,18 @@ const LoginScreen = () => {
               { handleSubmit() }
           }
         />
-          <TouchableOpacity
-            style={styles.touchable}
-            onPress={() =>
-                { handleSubmit() }
-            }
-          >
+        { loginError &&  (
+          <View style={styles.errorTextContainer} >
+            <Text style={styles.errorText}>Deze gebruikersgegevens zijn niet gekend.</Text>
+          </View>
+        )
+        }
+        <TouchableOpacity
+          style={styles.touchable}
+          onPress={() =>
+              { handleSubmit() }
+          }
+        >
             <Text style={styles.buttonText}>Aanmelden</Text>
           </TouchableOpacity>
           <TouchableOpacity 
@@ -104,7 +110,7 @@ const LoginScreen = () => {
           >
           <Text style={styles.ownText}>Wachtwoord vergeten?</Text>
         </TouchableOpacity>
-        </View>
+      </View>
       <StatusBar style="auto" />
     </KeyboardAwareScrollView>
   );
@@ -134,6 +140,11 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     width: "60%",
   },
+  errorTextContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    height : 50,
+  },
   ownText: {
     fontSize: 16,
     marginBottom: 20,
@@ -152,6 +163,12 @@ const styles = StyleSheet.create({
   iconStyle: {
     marginHorizontal: 10,
     color: "#ffa500",
+  },
+  errorText: {
+    color: "red",
+    marginTop: 4,
+    fontSize: 12,
+    textAlign: "left",
   },
 });
 

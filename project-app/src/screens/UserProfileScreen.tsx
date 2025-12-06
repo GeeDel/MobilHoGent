@@ -1,5 +1,5 @@
-import React from 'react';
-import { getAuth, onAuthStateChanged } from "firebase/auth";
+import React, {useState} from 'react';
+import { getAuth, updateProfile } from "firebase/auth";
 import { signOut} from "firebase/auth";
 import { auth } from "../config/firebase";
 import {
@@ -14,8 +14,14 @@ import { SafeAreaView  } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native'; 
 import { DishesStackNavProps } from '../navigation/navigationTypes';
 
+const fbAuth = getAuth();
+const currentUser = fbAuth.currentUser;
+// voorlopig vast 
+const userImage = "https://cdn-icons-png.flaticon.com/512/51/51256.png";
 
-const currentUser = getAuth().currentUser;
+
+// https://static.thenounproject.com/png/4216248-200.png
+//   https://www.svgrepo.com/show/384670/account-avatar-profile-user.svg
 
 const handleLogout = async () => {
     try {
@@ -27,24 +33,61 @@ const handleLogout = async () => {
   };
 
 
+
 const UserProfileScreen = () => {
 
   const navigation = useNavigation<DishesStackNavProps<"dishesList">["navigation"]>();
 
   const register =  () => navigation.navigate("register");
 
+    const [isUpdateError, setIsUpdateError] = useState(false);
+  
+  const handleUpdate = async () => {
+    if(currentUser)
+    {
+        console.log("aangemeld", currentUser.email);
+          console.log(currentUser?.photoURL);
+
+          try {
+            await updateProfile(currentUser,
+              {
+                photoURL: userImage,
+              }
+            )
+    
+          } catch (error) {
+            setIsUpdateError(true);
+            console.log(error);
+          }
+
+    }
+              
+
+  }
+
   
   return (
     <SafeAreaView style={styles.container}>
       <Text style={styles.title}>Profiel</Text>
       <Text style={styles.subTitle}>Aangemeld met: {currentUser?.email}</Text>
-
       <View style={styles.userContainer}>
-        <Text style={styles.firstCol}>Gebruikersnaam</Text> (&&currentUser ? <Text style={styles.dimmed}>{currentUser?.displayName}</Text> : null  )
-        <Text style={styles.firstCol}>Email geverifieerd?</Text> (&&currentUser ? <Text style={styles.dimmed}>{currentUser?.emailVerified}</Text> : null  )
+        <Text style={styles.firstCol}>Gebruikersnaam</Text> (&&currentUser ? <Text style={styles.dimmed}>{currentUser?.displayName}</Text> : <Text> </Text> )
+        <Text style={styles.firstCol}>Email geverifieerd?</Text> (&&currentUser ? <Text style={styles.dimmed}>{currentUser?.emailVerified}</Text> : <Text></Text> )
       </View>
-
-
+        { isUpdateError &&  (
+          <View style={styles.errorTextContainer} >
+            <Text style={styles.errorText}>Fout bij het aanmaken.</Text>
+          </View>
+        )
+        }
+      <TouchableOpacity
+        style={styles.touchable}
+        onPress={() =>
+            { handleUpdate() }
+        }
+      >
+        <Text style={styles.buttonText}>Werk bij</Text>
+      </TouchableOpacity>
       
       <TouchableOpacity
         style={styles.touchable}
@@ -54,7 +97,7 @@ const UserProfileScreen = () => {
       >
         <Text style={styles.buttonText}>Afmelden</Text>
       </TouchableOpacity>
-                    <TouchableOpacity
+      <TouchableOpacity
         style={styles.touchable}
         onPress={() =>
          { register() }   
@@ -119,4 +162,78 @@ const styles = StyleSheet.create({
     color: "white",
     fontSize: 18,
   },
+    errorTextContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    height : 50,
+  },
+    errorText: {
+    color: "red",
+    marginTop: 4,
+    fontSize: 12,
+    textAlign: "left",
+  },
+
 })
+
+
+
+
+{/*
+  // later in je code
+await updateProfile(auth.currentUser!, { photoURL: "https://..." });
+await auth.currentUser?.reload();
+console.log(auth.currentUser?.photoURL);
+  
+  */}
+
+{/*
+  
+  import { getAuth, updateProfile } from "firebase/auth";
+
+const auth = getAuth();
+const currentUser = auth.currentUser;
+
+if (currentUser) {
+  try {
+    await updateProfile(currentUser, {
+      photoURL: userImage,
+    });
+  } catch (error) {
+    setIsUpdateError(true);
+    console.log(error);
+  }
+} else {
+  console.log("Geen gebruiker ingelogd");
+}
+
+
+  
+*/}
+
+
+
+{/*
+  
+  
+  import { getAuth, onAuthStateChanged, updateProfile } from "firebase/auth";
+
+const auth = getAuth();
+
+onAuthStateChanged(auth, async (user) => {
+  if (user) {
+    try {
+      await updateProfile(user, {
+        photoURL: userImage,
+      });
+    } catch (error) {
+      setIsUpdateError(true);
+      console.log(error);
+    }
+  }
+});
+
+  
+  
+  
+  */}

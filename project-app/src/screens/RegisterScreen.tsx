@@ -1,15 +1,166 @@
-import { StyleSheet, Text, View } from 'react-native'
-import React from 'react'
+import React, {useRef, useState} from 'react'
+import {useFormik} from 'formik';
+import * as Yup from 'yup';
+import { StyleSheet, Text, TouchableOpacity, TextInput, View} from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import AppTextInput from '../components/AppTextInput';
+import { Entypo } from "@expo/vector-icons";
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
+import { getAuth, createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
+import { auth } from "../config/firebase";
+import { getStorage, ref, uploadBytes } from 'firebase/storage';
+//import * as ImagePicker from 'expo-image-picker';
 
+const registerValidationSchema = Yup.object().shape({
+  email: Yup.string().email("Geef een geldig emailadres").required("Email is verplicht."),
+  password: Yup.string().min(8, "Minstens 8 karakters.")
+      .matches(/(?=.*[a-z])(?=.*[A-Z])\w+/, "Jouw paswoord moet minstens een hoofletter en kleine letter hebben.")
+      .required("Het paswoord is verplicht."),
+    confirmPassword: Yup.string()
+    .oneOf([Yup.ref("password")], "Wachtwoorden komen niet overeen")
+    .required("Bevestig je wachtwoord"), 
+  })
+
+// voorlopig vast 
+const userImage = "https://cdn-icons-png.flaticon.com/512/51/51256.png";
+
+
+// https://static.thenounproject.com/png/4216248-200.png
+//   https://www.svgrepo.com/show/384670/account-avatar-profile-user.svg
 const RegisterScreen = () => {
-  return (
-    <View>
-      <Text style={styles.title}>RegisterScreen</Text>
-    </View>
-  )
-}
 
-export default RegisterScreen
+  const passwordInputRef = useRef<TextInput>(null);
+  const confirmInputRef = useRef<TextInput>(null);
+  const displayNameRef = useRef<TextInput>(null);
+
+  const [isRegisterError, setIsRegisterError] = useState(false);
+
+
+  const { handleChange, handleSubmit, handleBlur, values, errors, touched } = useFormik({
+    initialValues: {
+      email: "",
+      password: "",
+      confirmPassword: "",
+      displayName: "",
+    },
+    validationSchema: registerValidationSchema,
+    onSubmit: async (values) => {
+      // Hier kun je de registratie logica implementeren
+      console.log("Registreer met:", values.email, values.password);
+      const auth = getAuth();
+      try {
+      
+        const createdUser = await createUserWithEmailAndPassword(auth, values.email, values.password);
+        const user = createdUser.user;
+        await updateProfile(user,
+          {
+            displayName: values.displayName,
+            photoURL: userImage,
+          }
+        )
+
+      } catch (error) {
+        setIsRegisterError(true);
+        console.log(error);
+      }
+    },
+  });
+
+
+
+return(
+<KeyboardAwareScrollView 
+    // verticaal en horizontaal centreren moet in contentContainerClassName
+      contentContainerStyle = {styles.container}
+      bottomOffset={150}
+    >
+      <Text style={styles.title}>Maak gebruiker aan</Text>
+      {/* icon={(color) => <Entypo name="email"size={18} color={color}/>} */}
+      <View style={styles.inputContainer}>
+        <AppTextInput
+          icon={(color) => <Entypo name="email"size={18} color={color}/>}
+          placeholder="Emailadres"
+          value={values.email}
+          onSubmitEditing={() => {
+              passwordInputRef.current?.focus();
+            }}
+          onChangeText={handleChange("email")}
+          onBlur={handleBlur("email")}
+          keyboardType="email-address"
+          error={errors.email}
+          touched={touched.email}
+          returnKeyType="next"
+        />
+
+        <AppTextInput
+          ref={passwordInputRef}
+          icon={(color) => <MaterialIcons name="password"size={18} color={color}/>}
+          placeholder="Paswoord"
+          value={values.password}
+          onChangeText={handleChange("password")}
+          onBlur={handleBlur("password")}
+          secureTextEntry
+          returnKeyType="next"
+          error={errors.password}
+          touched={touched.password}
+          onSubmitEditing={() => {
+              confirmInputRef.current?.focus();
+            }}
+        />
+        <AppTextInput
+          ref={confirmInputRef}
+          icon={(color) => <MaterialIcons name="password"size={18} color={color}/>}
+          placeholder="Bevestig paswoord"
+          value={values.confirmPassword}
+          onChangeText={handleChange("confirmPassword")}
+          onBlur={handleBlur("confirmPassword")}
+          secureTextEntry
+          returnKeyType="done"
+          error={errors.confirmPassword}
+          touched={touched.confirmPassword}
+          onSubmitEditing={() => {
+              displayNameRef.current?.focus();
+            }}
+        />
+        <AppTextInput
+        ref={displayNameRef}
+          icon={(color) => <Entypo name="user"size={18} color={color}/>}
+          placeholder="Geef je gebruikersnaam."
+          value={values.displayName}
+          onChangeText={handleChange("displayName")}
+          onBlur={handleBlur("displayName")}
+          keyboardType="email-address"
+          error={errors.displayName}
+          touched={touched.displayName}
+          returnKeyType="done"
+          submitBehavior="submit"
+          onSubmitEditing={() => 
+              { handleSubmit() }
+          }
+        />
+        { isRegisterError &&  (
+          <View style={styles.errorTextContainer} >
+            <Text style={styles.errorText}>Fout bij het aanmaken.</Text>
+          </View>
+        )
+        }
+        <TouchableOpacity
+          style={styles.touchable}
+          onPress={() =>
+              { handleSubmit() }
+          }
+        >
+            <Text style={styles.buttonText}>Aanmaken</Text>
+          </TouchableOpacity>
+
+      </View>
+      <StatusBar style="auto" />
+    </KeyboardAwareScrollView>
+    )
+};
+
+export default RegisterScreen;
 
 const styles = StyleSheet.create({
   container: {
@@ -18,6 +169,11 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems:"center",
     gap: 20,
+  },
+    title: {
+    fontSize: 25,
+    color: "#ffa500",
+    marginBottom: 10,
   },
   inputContainer:{
     width:"80%",
@@ -32,13 +188,13 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     width: "60%",
   },
-  title: {
-    fontSize: 25,
-    color: "#ffa500",
-    marginBottom: 10,
+  errorTextContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    height : 50,
   },
   ownText: {
-    fontSize: 24,
+    fontSize: 16,
     marginBottom: 20,
     color: "#ffa500",
   },
@@ -55,6 +211,12 @@ const styles = StyleSheet.create({
   iconStyle: {
     marginHorizontal: 10,
     color: "#ffa500",
+  },
+  errorText: {
+    color: "red",
+    marginTop: 4,
+    fontSize: 12,
+    textAlign: "left",
   },
 });
 
