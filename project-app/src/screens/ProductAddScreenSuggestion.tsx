@@ -39,8 +39,6 @@ const CameraScreen = ({ navigation }) => {
 
   const handleSubmit = () => {
     // Logic to handle the form submission
-    console.log('Text Input:', textInput);
-    console.log('Photo URI:', photo);
     // Optionally, navigate back or to another screen after submission
     navigation.goBack();
   };

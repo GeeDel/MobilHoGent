@@ -44,8 +44,8 @@ export default function App() {
         <ActivityIndicator size="large" />
       </View>
   }
-
-  console.log("Current user:", user);  return (
+ 
+ return (
     <Provider store={store}>
       <PersistGate persistor={persistor}>
         <KeyboardProvider>

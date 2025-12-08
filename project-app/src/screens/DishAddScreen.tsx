@@ -20,12 +20,11 @@ const DishAddScreen = () => {
             useNavigation<DishesStackNavProps<"dishesList">["navigation"]>();
 
   return (
-        // verticaal en horizontaal centreren moet in contentContainerClassName
-
       <KeyboardAwareScrollView 
+      // verticaal en horizontaal centreren moet in contentContainerClassName
         contentContainerStyle = {styles.container}
         bottomOffset={150}
-      >
+      > 
         <Text style={styles.title}>Nieuw gerecht toevoegen.</Text>
         <View style={styles.inputContainer}>
           <AppTextInput

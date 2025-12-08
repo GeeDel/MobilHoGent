@@ -45,7 +45,6 @@ const UserProfileScreen = () => {
   const handleUpdate = async () => {
     if(currentUser)
     {
-        console.log("aangemeld", currentUser.email);
           console.log(currentUser?.photoURL);
 
           try {

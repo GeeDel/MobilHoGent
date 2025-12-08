@@ -1,4 +1,4 @@
-import React, { useState , useEffect} from "react";
+import React, { useState , useEffect, useRef} from "react";
 import {
   StyleSheet,
   Text,
@@ -47,42 +47,40 @@ const DishDetailScreen = () => {
   const [editedImageUri, setEditedImageUri] = useState(dish.image);
   // const [editedIngredients, setEditedIngredients] = useState<IngredientDetail[]>(dishWithDetails?.ingredientDetails || []);
   // Volgende vermijdt te veel renders....
-  const [editedIngredients, setEditedIngredients] = useState<IngredientDetail[]>(dishWithDetails?.ingredientDetails ?? [] );
-
-  {/* fout: te veel renders
-      useEffect(() => {
-    if (dishWithDetails?.ingredientDetails) {
-      setEditedIngredients(dishWithDetails.ingredientDetails);
-    }
-  }, [dishWithDetails]);
-    
-  */}
-  // oplossing met guard
-// useEffect(() => {
-//   if (dishWithDetails?.ingredientDetails) {
-//     setEditedIngredients(prev => {
-//       const newData = dishWithDetails.ingredientDetails;
-
-//       // Vergelijk oude en nieuwe inhoud
-//       const same =
-//         JSON.stringify(prev) === JSON.stringify(newData);
-
-//       // Als ze hetzelfde zijn → hou de oude state
-//       // Als ze verschillen → update
-//       return same ? prev : newData;
-//     });
-//   }
-// }, [dishWithDetails]);
-
-  // modal state
-  const [modalVisible, setModalVisible] = useState(false);
-  // isNew propertie voor de ingrediënten
+  const [editedIngredients, setEditedIngredients] = useState<IngredientDetail[]>(() => {
+    // Initial state gebaseerd op dishWithDetails
+    return dishWithDetails?.ingredientDetails?.map(ing => ({
+      ...ing,
+      isNew: false
+    })) || [];
+  });
+   // 2. Update als dishId verandert (navigatie naar ander gerecht)
   useEffect(() => {
     if (dishWithDetails?.ingredientDetails) {
+      setEditedIngredients(
+        dishWithDetails.ingredientDetails.map(ing => ({
+          ...ing,
+          isNew: false
+        }))
+      );
+    } else {
+      setEditedIngredients([]); // Reset als geen ingrediënten
+    }
+  }, [dish.id]);
+  // modal state
+  const [modalVisible, setModalVisible] = useState(false);
+
+    //oneindige lus voorkomen....
+    const hasInitialized = useRef(false);
+    useEffect(() => {
+    // Alleen bij eerste keer laden, of als dishWithDetails echt verandert
+    if (dishWithDetails?.ingredientDetails && !hasInitialized.current) {
       setEditedIngredients(dishWithDetails.ingredientDetails.map(ing => ({
         ...ing,
-        isNew: false // Markeer bestaande als niet nieuw
+        isNew: false
       })));
+      hasInitialized.current = true;
+      console.log("Initial ingredients loaded");
     }
   }, [dishWithDetails]);
   //
@@ -95,7 +93,6 @@ const DishDetailScreen = () => {
   const pickImage = async () => {
     const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: "images",});    // ImagePicker.MediaTypeOptions.Images }
     if (!result.canceled) {
-      console.log(result.assets[0].uri);
       setEditedImageUri(result.assets[0].uri);
     }
   };
@@ -357,9 +354,11 @@ const DishDetailScreen = () => {
         onClose={() => setModalVisible(false)}
         allProducts={products || []} // lijst van alle beschikbare producten
         selectedIngredients={editedIngredients}
-        onConfirm={(newSelection) => setEditedIngredients(newSelection)}
-      />
+        onConfirm={(newSelection) => {
+          console.log("Detail onConfirm", editedIngredients);
 
+          setEditedIngredients(newSelection)}}
+      />
       {/* Toevoegknop */}
       { editMode ? (
 

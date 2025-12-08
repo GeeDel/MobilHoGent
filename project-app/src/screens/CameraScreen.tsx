@@ -36,10 +36,6 @@ const CameraScreen = () => {
 
   const cameraRef = useRef<CameraView>(null);
 
-  console.log("============================================================")
-  console.log("isCameraReady", isCameraReady);
-  console.log("isCameraFocused", isCameraFocus);
-
   if (picture) {
     return (
       <View className="flex-1">
@@ -70,7 +66,6 @@ const CameraScreen = () => {
                 onPress={async () => {
                   if (isCameraReady) {
                     try {
-                      console.log("Neemt foto en uit camerapagina");
                       const pic = await cameraRef.current?.takePictureAsync();
                       setPicture(pic);
                       navigator.goBack();
