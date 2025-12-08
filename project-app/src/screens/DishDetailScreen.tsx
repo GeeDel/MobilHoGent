@@ -48,13 +48,13 @@ const DishDetailScreen = () => {
   // const [editedIngredients, setEditedIngredients] = useState<IngredientDetail[]>(dishWithDetails?.ingredientDetails || []);
   // Volgende vermijdt te veel renders....
   const [editedIngredients, setEditedIngredients] = useState<IngredientDetail[]>(() => {
-    // Initial state gebaseerd op dishWithDetails
+    // Initial state gebaseerd op dishWithDetails met een nieuwe property
     return dishWithDetails?.ingredientDetails?.map(ing => ({
       ...ing,
       isNew: false
     })) || [];
   });
-   // 2. Update als dishId verandert (navigatie naar ander gerecht)
+   // Update als dishId verandert (navigatie naar ander gerecht)
   useEffect(() => {
     if (dishWithDetails?.ingredientDetails) {
       setEditedIngredients(
@@ -70,8 +70,8 @@ const DishDetailScreen = () => {
   // modal state
   const [modalVisible, setModalVisible] = useState(false);
 
-    //oneindige lus voorkomen....
-    const hasInitialized = useRef(false);
+  //oneindige lus voorkomen....
+  const hasInitialized = useRef(false);
     useEffect(() => {
     // Alleen bij eerste keer laden, of als dishWithDetails echt verandert
     if (dishWithDetails?.ingredientDetails && !hasInitialized.current) {
@@ -115,27 +115,27 @@ const DishDetailScreen = () => {
     setEditMode(false);
   };
 
-    const handleSaveIngredients = () => {
-    // Hier zou je de API call doen om de ingrediënten op te slaan
-    const newIngredients = editedIngredients.filter(ing => ing.isNew);
-    const existingIngredients = editedIngredients.filter(ing => !ing.isNew);
+  //   const handleSaveIngredients = () => {
+  //   // Hier zou je de API call doen om de ingrediënten op te slaan
+  //   const newIngredients = editedIngredients.filter(ing => ing.isNew);
+  //   const existingIngredients = editedIngredients.filter(ing => !ing.isNew);
     
-    console.log('Nieuwe ingrediënten:', newIngredients);
-    console.log('Bestaande ingrediënten:', existingIngredients);
+  //   console.log('Nieuwe ingrediënten:', newIngredients);
+  //   console.log('Bestaande ingrediënten:', existingIngredients);
     
-    // Voor nieuwe ingrediënten: standaard hoeveelheid instellen of user laten invullen
-    alert( `${newIngredients.length} nieuwe ingrediënten toegevoegd: pas de hoeveelheden aan`);
-  };
+  //   // Voor nieuwe ingrediënten: standaard hoeveelheid instellen of user laten invullen
+  //   alert( `${newIngredients.length} nieuwe ingrediënten toegevoegd: pas de hoeveelheden aan`);
+  // };
 
-  const handleQuantityEdit = (ingredientId: number, newQuantity: number) => {
-    setEditedIngredients(prev => 
-      prev.map(ing => 
-        ing.id === ingredientId 
-          ? { ...ing, requiredQuantity: newQuantity }
-          : ing
-      )
-    );
-  };
+  // const handleQuantityEdit = (ingredientId: number, newQuantity: number) => {
+  //   setEditedIngredients(prev => 
+  //     prev.map(ing => 
+  //       ing.id === ingredientId 
+  //         ? { ...ing, requiredQuantity: newQuantity }
+  //         : ing
+  //     )
+  //   );
+  // };
 
 
   if (isLoading) {
@@ -162,22 +162,20 @@ const DishDetailScreen = () => {
                 </TouchableOpacity>
               )}
             >
-              {/* <TouchableOpacity
-                style={styles.itemContainer}
-                onPress={() => {
-                  console.log("Ingrediënt bewerken:", item.name);
+            <View style={{flexDirection:"row", justifyContent:"flex-start", alignItems:"center", gap: 8}}>
+              <Image style={styles.itemImg} source={{ uri: item.image }} />
+              
+              {editMode && item.isNew && (
+                <MaterialIcons name="fiber-new" size={28} color="yellow" />
+              )}
 
-                }}
-              >  */}
-                <Image style={styles.itemImg} source={{ uri: item.image }} />
+              <Text style={[styles.description, {width: '25%'}]}> {item.name} </Text>
 
-                <View style={{ flex: 1, marginLeft: 10 }}>
-                  <Text style={styles.description}> {item.name} </Text>
-
-                
-                  { editMode ? (
+              {editMode ? (
+                <View style={{flexDirection:"row", alignItems: "center", width: '45%'}}>
+                  <View style={{flex: 1}}>
                     <AppTextInput
-                      icon = { (color)  => <MaterialCommunityIcons name="food-variant" size={18} color={color}/>} 
+                      icon={(color) => <MaterialCommunityIcons name="food-variant" size={18} color={color}/>}
                       placeholder=""
                       value={String(item.requiredQuantity)}
                       keyboardType="numeric"
@@ -187,19 +185,25 @@ const DishDetailScreen = () => {
                         );
                         setEditedIngredients(updated);
                       }}
-                    >
-                    </AppTextInput>
-                  ) : (
-                      <Text style={styles.stockInfo}>
-                        Nodig: {item.requiredQuantity} {item.unit}
-                        {item.isNew && ' ✨'}
-                      </Text>
-                  )
-                  }
+                      onSubmitEditing={() => {
+                        setEditedIngredients(prev => 
+                          prev.map(i => i.id === item.id ? {...i, isNew: false} : i)
+                        );
+                      }}
+                    />
+                  </View>
+                  <Text style={{minWidth: 40}}>{item.unit}</Text>
+                </View>
+              ) : (
+                <Text style={[styles.stockInfo, {width: '45%', textAlign: 'right'}]}>
+                  Nodig: {item.requiredQuantity} {item.unit}
+                </Text>
+              )}
+            </View>
 
                   {/* Toon stock informatie voor dit ingredient*/}
                   <Text style={styles.stockInfo}>
-                        Voorraad: {( totalStock < (item.requiredQuantity * 2)) &&         
+                        Voorraad: {( totalStock < (item.requiredQuantity * minQuantityDishes)) &&         
                     <Entypo name="cross" size={24} color="red" />   }
                   </Text>
 
@@ -217,15 +221,6 @@ const DishDetailScreen = () => {
                     )}
                     ></FlatList>
 
-      {/* 
-                {item.stock?.map((stockItem) => (
-                  <View key={stockItem.id} style={{ marginLeft: 10 }}>
-                    <Text style={styles.stockInfo}>
-                      • {stockItem.quantity} {stockItem.unit} (vervalt: {stockItem.expiryDate})
-                    </Text>
-                  </View>
-                ))} 
-      */}
                 <TouchableOpacity
                   onPress={() => {
                     if (tempOrders.some((f) => f.id === item.id)) {
@@ -265,7 +260,6 @@ const DishDetailScreen = () => {
                       </View>
                     </View>
                   )}
-                </View>
               {/* </TouchableOpacity> */}
             </Swipeable>
           );
@@ -294,7 +288,7 @@ const DishDetailScreen = () => {
         >
           {editMode ? (
             <AppTextInput
-
+              icon = { (color)  => <MaterialCommunityIcons name="rename" size={18} color={color}/>} 
               value={editedName}
               onChangeText={setEditedName}
             />
@@ -303,9 +297,9 @@ const DishDetailScreen = () => {
           )}
           <Image style={styles.dishImg}  source={{ uri: editedImageUri || dishWithDetails?.image }}  />
           {editMode && (
-            <TouchableOpacity style={styles.imageButton} onPress={pickImage}>
-                <Text style={styles.imageButtonText}>Wijzig afbeelding</Text>
-            </TouchableOpacity>
+            <TouchableOpacity style={[styles.circleButton, {padding: 0, marginTop: -25, alignSelf:"flex-end"}]} onPress={pickImage}>
+              <MaterialIcons name="change-circle" size={36} color="green" /> 
+           </TouchableOpacity>
             )}
         </TouchableOpacity>
       </Swipeable>
@@ -331,7 +325,6 @@ const DishDetailScreen = () => {
       <Text style={styles.subTitle}>Ingrediënten</Text>
       {dishWithDetails?.ingredientDetails && editedIngredients.length > 0 ? (
         <FlatList
-          //data={dishWithDetails.ingredientDetails as IngredientDetail[]}
           data= {editedIngredients}
           keyExtractor={(item) => item.id?.toString() || Math.random().toString()}
           renderItem={renderIngredient}
@@ -355,56 +348,49 @@ const DishDetailScreen = () => {
         allProducts={products || []} // lijst van alle beschikbare producten
         selectedIngredients={editedIngredients}
         onConfirm={(newSelection) => {
-          console.log("Detail onConfirm", editedIngredients);
-
           setEditedIngredients(newSelection)}}
       />
-      {/* Toevoegknop */}
-      { editMode ? (
-
-        <View style={styles.footerButtons}>
+      {/* Toevoegknop / Bewaar / Annuleer*/}
+      {editMode ? (
+        <View style={styles.circleFooterButtons}>
+          {/* Opslaan (links) */}
           <TouchableOpacity 
-            style={styles.footerLeftButton}
+            style={[styles.circleButton, styles.saveButton]}
             onPress={handleSave}
           >
             <MaterialCommunityIcons 
               name="content-save-all-outline" 
-              size={32} 
+              size={28} 
               color="white" 
             />
           </TouchableOpacity>
+          
+          {/* Annuleren (midden) */}
           <TouchableOpacity 
-            style={styles.footerCenterButton}
+            style={[styles.circleButton, styles.cancelButton]}
             onPress={handleCancel}
           >
             <MaterialIcons 
               name="cancel" 
-              size={28} 
+              size={26} 
               color="white" 
             />
-            <Text style={styles.footerButtonText}>Annuleren</Text>
           </TouchableOpacity>
-        <TouchableOpacity
-        style={styles.bottomRightButton}
-        onPress={() => setModalVisible(true)
-         // navigation.navigate("ingredientAdd", { dish: dish});
-
-        }
-        
-      >
-            <Entypo name="add-to-list" size={24} color="white" />
+          
+          {/* Toevoegen (rechts) */}
+          <TouchableOpacity
+            style={[styles.circleButton, styles.addButton]}
+            onPress={() => setModalVisible(true)}
+          >
+            <Entypo name="add-to-list" size={22} color="white" />
           </TouchableOpacity>
-      </View>
-      
+        </View>
       ) :(
 
       <TouchableOpacity
         style={styles.bottomRightButton}
         onPress={() => 
-        { setEditMode(true)
-         // navigation.navigate("ingredientAdd", { dish: dish});
-        }}
-        
+        { setEditMode(true)  }}   
       >
         <FontAwesome6 name="pen" size={24} color="white" />
       </TouchableOpacity>
@@ -446,6 +432,7 @@ const styles = StyleSheet.create({
     width: 60,
     height: 60,
     borderRadius: 15,
+    marginRight:4,
   },
   imageButton: {
     marginTop: 10,
@@ -474,6 +461,7 @@ const styles = StyleSheet.create({
   description: {
     fontSize: 14,
     lineHeight: 20,
+    marginRight:4,
   },
   quantityInput: { 
     borderWidth: 1,
@@ -491,6 +479,41 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
+circleFooterButtons: {
+  position: 'absolute',
+  bottom: 30,
+  left: 0,
+  right: 0,
+  flexDirection: 'row',
+  justifyContent: 'space-around',
+  alignItems: 'center',
+  paddingHorizontal: 20,
+},
+
+circleButton: {
+  width: 70,
+  height: 70,
+  borderRadius: 35,
+  justifyContent: 'center',
+  alignItems: 'center',
+  shadowColor: '#000',
+  shadowOffset: { width: 0, height: 2 },
+  shadowOpacity: 0.3,
+  shadowRadius: 4,
+  elevation: 5,
+},
+
+saveButton: {
+  backgroundColor: '#4CAF50',
+},
+
+cancelButton: {
+  backgroundColor: '#F44336',
+},
+
+addButton: {
+  backgroundColor: '#2196F3',
+},
   footerButtons: {
     position: 'absolute',
     bottom: 0,
@@ -608,3 +631,51 @@ const styles = StyleSheet.create({
     color: "#ffa500",
   },
 });
+
+
+
+{/*
+  Flexibele layout met <flex-1>
+  <View style={{ flexDirection: "row", justifyContent: "flex-start", alignItems: "center", width: "100%" }}>
+  <Image style={[styles.itemImg, { marginRight: 8 }]} source={{ uri: item.image }} />
+
+  {editMode && item.isNew && (
+    <MaterialIcons name="fiber-new" size={28} color="yellow" style={{ marginRight: 8 }} />
+  )}
+
+  <Text style={[styles.description, { flex: 1, marginRight: 8 }]}>{item.name}</Text>
+
+  {editMode ? (
+    <View style={{ flexDirection: "row", alignItems: "center", flex: 1 }}>
+      <AppTextInput
+        style={{ flex: 1, marginRight: 8 }}
+        icon={(color) => (
+          <MaterialCommunityIcons name="food-variant" size={18} color={color} />
+        )}
+        placeholder=""
+        value={String(item.requiredQuantity)}
+        keyboardType="numeric"
+        onChangeText={(val) => {
+          const updated = editedIngredients.map((i) =>
+            i.id === item.id ? { ...i, requiredQuantity: Number(val) } : i
+          );
+          setEditedIngredients(updated);
+        }}
+        onSubmitEditing={() =>
+          setEditedIngredients((prev) =>
+            prev.map((i) =>
+              i.id === item.id ? { ...i, isNew: false } : i
+            )
+          )
+        }
+      />
+      <Text style={{ minWidth: 40 }}>{item.unit}</Text>
+    </View>
+  ) : (
+    <Text style={[styles.stockInfo, { flex: 1, textAlign: "right" }]}>
+      Nodig: {item.requiredQuantity} {item.unit}
+    </Text>
+  )}
+</View>
+</flex-1>
+*/}
