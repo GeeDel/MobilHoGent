@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState , useEffect} from "react";
 import {
   StyleSheet,
   Text,
@@ -6,33 +6,140 @@ import {
   Image,
   TouchableOpacity,
   ActivityIndicator,
+  Modal
 } from "react-native";
 import Swipeable from "react-native-gesture-handler/ReanimatedSwipeable";
+import * as ImagePicker from "expo-image-picker";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { DishesStackNavProps } from "../navigation/navigationTypes";
 import { FlatList } from "react-native-gesture-handler";
-import { useDishWithDetails } from "../api/data";
+import { useDishWithDetails, usePoductsQuery } from "../api/data";
+import { useUpdateDishMutation } from "../api/data";
 import { IngredientDetail } from "../api/dataTypes";
 import { useAppDispatch, useAppSelector } from "../hooks/reduxHooks";
 import { add, remove } from "../store/tempOrders/slice";
+import IngredientModal from "../components/IngredientModal";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import Feather from '@expo/vector-icons/Feather';
 import Entypo from '@expo/vector-icons/Entypo';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
+import AppTextInput from "../components/AppTextInput";
 
 
 const DishDetailScreen = () => {
   const { params: { dish },
   } = useRoute<DishesStackNavProps<"dishDetail">["route"]>();
+
+
   const navigation = useNavigation<DishesStackNavProps<"dishDetail">["navigation"]>();
   const { dish: dishWithDetails, isLoading } = useDishWithDetails(dish.id);
+  const { data: products, isError } = usePoductsQuery();
+  const updateDishMutation = useUpdateDishMutation();
   const minQuantityDishes = useAppSelector<number>((storeState) => storeState.minQuote.value);
 
+// modusbeheer
+  const [editMode, setEditMode] = useState(false);
 
+  // lokale edit states
+  const [editedName, setEditedName] = useState(dish.name);
+  const [editedImageUri, setEditedImageUri] = useState(dish.image);
+  // const [editedIngredients, setEditedIngredients] = useState<IngredientDetail[]>(dishWithDetails?.ingredientDetails || []);
+  // Volgende vermijdt te veel renders....
+  const [editedIngredients, setEditedIngredients] = useState<IngredientDetail[]>(dishWithDetails?.ingredientDetails ?? [] );
+
+  {/* fout: te veel renders
+      useEffect(() => {
+    if (dishWithDetails?.ingredientDetails) {
+      setEditedIngredients(dishWithDetails.ingredientDetails);
+    }
+  }, [dishWithDetails]);
+    
+  */}
+  // oplossing met guard
+// useEffect(() => {
+//   if (dishWithDetails?.ingredientDetails) {
+//     setEditedIngredients(prev => {
+//       const newData = dishWithDetails.ingredientDetails;
+
+//       // Vergelijk oude en nieuwe inhoud
+//       const same =
+//         JSON.stringify(prev) === JSON.stringify(newData);
+
+//       // Als ze hetzelfde zijn → hou de oude state
+//       // Als ze verschillen → update
+//       return same ? prev : newData;
+//     });
+//   }
+// }, [dishWithDetails]);
+
+  // modal state
+  const [modalVisible, setModalVisible] = useState(false);
+  // isNew propertie voor de ingrediënten
+  useEffect(() => {
+    if (dishWithDetails?.ingredientDetails) {
+      setEditedIngredients(dishWithDetails.ingredientDetails.map(ing => ({
+        ...ing,
+        isNew: false // Markeer bestaande als niet nieuw
+      })));
+    }
+  }, [dishWithDetails]);
+  //
   const [confirmDishDelete, setConfirmDishDelete] = useState(false);
   const [confirmDeleteIngredientId, setConfirmDeleteIngredientId] = useState<number | null>(null);
 
   const dispatch = useAppDispatch();
   const tempOrders = useAppSelector((storeState) => storeState.tempOrders);
+
+  const pickImage = async () => {
+    const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: "images",});    // ImagePicker.MediaTypeOptions.Images }
+    if (!result.canceled) {
+      console.log(result.assets[0].uri);
+      setEditedImageUri(result.assets[0].uri);
+    }
+  };
+
+
+  const handleSave = () => {
+    updateDishMutation.mutate({
+      id: dish.id,
+      name: editedName,
+      image: editedImageUri,
+      ingredients: editedIngredients.map(i => ({ id: i.id, quantity: i.requiredQuantity }))
+    });
+    setEditMode(false);
+  };
+
+  const handleCancel = () => {
+    setEditedName(dish.name);
+    setEditedImageUri(dish.image);
+    setEditedIngredients(dishWithDetails?.ingredientDetails || []);
+    setEditMode(false);
+  };
+
+    const handleSaveIngredients = () => {
+    // Hier zou je de API call doen om de ingrediënten op te slaan
+    const newIngredients = editedIngredients.filter(ing => ing.isNew);
+    const existingIngredients = editedIngredients.filter(ing => !ing.isNew);
+    
+    console.log('Nieuwe ingrediënten:', newIngredients);
+    console.log('Bestaande ingrediënten:', existingIngredients);
+    
+    // Voor nieuwe ingrediënten: standaard hoeveelheid instellen of user laten invullen
+    alert( `${newIngredients.length} nieuwe ingrediënten toegevoegd: pas de hoeveelheden aan`);
+  };
+
+  const handleQuantityEdit = (ingredientId: number, newQuantity: number) => {
+    setEditedIngredients(prev => 
+      prev.map(ing => 
+        ing.id === ingredientId 
+          ? { ...ing, requiredQuantity: newQuantity }
+          : ing
+      )
+    );
+  };
+
 
   if (isLoading) {
     return (
@@ -44,110 +151,128 @@ const DishDetailScreen = () => {
   }
     // Render één ingrediënt
     const renderIngredient = ({ item }: { item: IngredientDetail }) => {
-    const isConfirmingDelete = confirmDeleteIngredientId === item.id;
-    const totalStock = item.stock?.reduce((total, stockItem) => total + stockItem.quantity, 0) || 0;
-    
-    return (
-      <Swipeable
-        renderRightActions={() => (
-          <TouchableOpacity
-            style={styles.swipeDelete}
-            onPress={() => setConfirmDeleteIngredientId(item.id || null)}
-          >
-            <Ionicons name="trash-bin-outline" size={24} color="white" />
-          </TouchableOpacity>
-        )}
-      >
-        <TouchableOpacity
-          style={styles.itemContainer}
-          onPress={() => {
-            console.log("Ingrediënt bewerken:", item.name);
-
-          }}
-        >
-          <Image style={styles.itemImg} source={{ uri: item.image }} />
-          <View style={{ flex: 1, marginLeft: 10 }}>
-            <Text style={styles.description}>
+          const isConfirmingDelete = confirmDeleteIngredientId === item.id;
+          const totalStock = item.stock?.reduce((total, stockItem) => total + stockItem.quantity, 0) || 0;
           
+          return (
+            <Swipeable
+              renderRightActions={() => (
+                <TouchableOpacity
+                  style={styles.swipeDelete}
+                  onPress={() => setConfirmDeleteIngredientId(item.id || null)}
+                >
+                  <Ionicons name="trash-bin-outline" size={24} color="white" />
+                </TouchableOpacity>
+              )}
+            >
+              {/* <TouchableOpacity
+                style={styles.itemContainer}
+                onPress={() => {
+                  console.log("Ingrediënt bewerken:", item.name);
 
-              {item.name} - {item.requiredQuantity} {item.unit}
-              {(totalStock < (item.requiredQuantity * minQuantityDishes)) &&    <Entypo name="cross" size={24} color="red" /> }
-            </Text>
-            {/* Toon stock informatie voor dit ingredient*/}
-            <Text style={styles.stockInfo}>
-                   Voorraad: {( totalStock < (item.requiredQuantity * 2)) &&         
-               <Entypo name="cross" size={24} color="red" />
-                              }
+                }}
+              >  */}
+                <Image style={styles.itemImg} source={{ uri: item.image }} />
 
-             </Text>
+                <View style={{ flex: 1, marginLeft: 10 }}>
+                  <Text style={styles.description}> {item.name} </Text>
 
-           {/* Details per aankoop */}
-            <FlatList
-              data={item.stock}
-              keyExtractor={(stockItem) => stockItem.id.toString()}
-              renderItem={({ item: stockItem }) => (
-                <View key={stockItem.id} style={{ marginLeft: 10 }}>
+                
+                  { editMode ? (
+                    <AppTextInput
+                      icon = { (color)  => <MaterialCommunityIcons name="food-variant" size={18} color={color}/>} 
+                      placeholder=""
+                      value={String(item.requiredQuantity)}
+                      keyboardType="numeric"
+                      onChangeText={(val) => {
+                        const updated = editedIngredients.map(i =>
+                          i.id === item.id ? { ...i, requiredQuantity: Number(val) } : i
+                        );
+                        setEditedIngredients(updated);
+                      }}
+                    >
+                    </AppTextInput>
+                  ) : (
+                      <Text style={styles.stockInfo}>
+                        Nodig: {item.requiredQuantity} {item.unit}
+                        {item.isNew && ' ✨'}
+                      </Text>
+                  )
+                  }
+
+                  {/* Toon stock informatie voor dit ingredient*/}
                   <Text style={styles.stockInfo}>
-                 • {stockItem.quantity} {stockItem.unit} (vervalt: {stockItem.expiryDate})
-                  {/*   {stockItem.batchNumber && ` - batch ${stockItem.batchNumber}`}   */}
+                        Voorraad: {( totalStock < (item.requiredQuantity * 2)) &&         
+                    <Entypo name="cross" size={24} color="red" />   }
                   </Text>
-                </View>
-               )}
-              ></FlatList>
 
-{/* 
-           {item.stock?.map((stockItem) => (
-            <View key={stockItem.id} style={{ marginLeft: 10 }}>
-              <Text style={styles.stockInfo}>
-                • {stockItem.quantity} {stockItem.unit} (vervalt: {stockItem.expiryDate})
-              </Text>
-            </View>
-          ))} 
-*/}
-          <TouchableOpacity
-            onPress={() => {
-              if (tempOrders.some((f) => f.id === item.id)) {
-                dispatch(remove(item.id));
-              } else {
-                dispatch(add(item));
-              }
-            }}
-            style={[
-              styles.orderButton, 
-              tempOrders.some((f) => f.id === item.id) ? styles.orderOn : styles.orderOff
-            ]}
-          >
-            <Feather 
-              style={tempOrders.some((f) => f.id === item.id) ? styles.orderOn : styles.orderOff} 
-              name="book-open" 
-            />
-          </TouchableOpacity>
-          
+                {/* Details per aankoop */}
+                  <FlatList
+                    data={item.stock}
+                    keyExtractor={(stockItem) => stockItem.id.toString()}
+                    renderItem={({ item: stockItem }) => (
+                      <View key={stockItem.id} style={{ marginLeft: 10 }}>
+                        <Text style={styles.stockInfo}>
+                      • {stockItem.quantity} {stockItem.unit} (vervalt: {stockItem.expiryDate})
+                        {/*   {stockItem.batchNumber && ` - batch ${stockItem.batchNumber}`}   */}
+                        </Text>
+                      </View>
+                    )}
+                    ></FlatList>
 
-            {isConfirmingDelete && (
-              <View style={styles.confirmBox}>
-                <Text>Wil je dit ingrediënt verwijderen?</Text>
-                <View style={styles.confirmRow}>
-                  <TouchableOpacity
-                    onPress={() => {
-                    setConfirmDeleteIngredientId(null);}
+      {/* 
+                {item.stock?.map((stockItem) => (
+                  <View key={stockItem.id} style={{ marginLeft: 10 }}>
+                    <Text style={styles.stockInfo}>
+                      • {stockItem.quantity} {stockItem.unit} (vervalt: {stockItem.expiryDate})
+                    </Text>
+                  </View>
+                ))} 
+      */}
+                <TouchableOpacity
+                  onPress={() => {
+                    if (tempOrders.some((f) => f.id === item.id)) {
+                      dispatch(remove(item.id));
+                    } else {
+                      dispatch(add(item));
                     }
-                  >
-                    <Text style={styles.confirmYes}>Ja</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity onPress={() => {
-                    setConfirmDeleteIngredientId(null);}
-                  }>
-                    <Text style={styles.confirmNo}>Nee</Text>
-                  </TouchableOpacity>
+                  }}
+                  style={[
+                    styles.orderButton, 
+                    tempOrders.some((f) => f.id === item.id) ? styles.orderOn : styles.orderOff
+                  ]}
+                >
+                  <Feather 
+                    style={tempOrders.some((f) => f.id === item.id) ? styles.orderOn : styles.orderOff} 
+                    name="book-open" 
+                  />
+                </TouchableOpacity>
+                
+
+                  {isConfirmingDelete && (
+                    <View style={styles.confirmBox}>
+                      <Text>Wil je dit ingrediënt verwijderen?</Text>
+                      <View style={styles.confirmRow}>
+                        <TouchableOpacity
+                          onPress={() => {
+                          setConfirmDeleteIngredientId(null);}
+                          }
+                        >
+                          <Text style={styles.confirmYes}>Ja</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity onPress={() => {
+                          setConfirmDeleteIngredientId(null);}
+                        }>
+                          <Text style={styles.confirmNo}>Nee</Text>
+                        </TouchableOpacity>
+                      </View>
+                    </View>
+                  )}
                 </View>
-              </View>
-            )}
-          </View>
-        </TouchableOpacity>
-      </Swipeable>
-    );
-  };
+              {/* </TouchableOpacity> */}
+            </Swipeable>
+          );
+      };
 
   return (
     <View style={styles.dishContainer}>
@@ -170,8 +295,21 @@ const DishDetailScreen = () => {
               console.log("Gerecht lang geduwd:", dish.name);
           }}
         >
-          <Text style={styles.title}>{dish.name}</Text>
-          <Image style={styles.dishImg} source={{ uri: dish.image }} />
+          {editMode ? (
+            <AppTextInput
+
+              value={editedName}
+              onChangeText={setEditedName}
+            />
+          ) : (
+            <Text style={styles.title}>{editedName}</Text>
+          )}
+          <Image style={styles.dishImg}  source={{ uri: editedImageUri || dishWithDetails?.image }}  />
+          {editMode && (
+            <TouchableOpacity style={styles.imageButton} onPress={pickImage}>
+                <Text style={styles.imageButtonText}>Wijzig afbeelding</Text>
+            </TouchableOpacity>
+            )}
         </TouchableOpacity>
       </Swipeable>
 
@@ -194,9 +332,10 @@ const DishDetailScreen = () => {
         </View>
       )}
       <Text style={styles.subTitle}>Ingrediënten</Text>
-      {dishWithDetails?.ingredientDetails && dishWithDetails.ingredientDetails.length > 0 ? (
+      {dishWithDetails?.ingredientDetails && editedIngredients.length > 0 ? (
         <FlatList
-          data={dishWithDetails.ingredientDetails as IngredientDetail[]}
+          //data={dishWithDetails.ingredientDetails as IngredientDetail[]}
+          data= {editedIngredients}
           keyExtractor={(item) => item.id?.toString() || Math.random().toString()}
           renderItem={renderIngredient}
         />
@@ -212,29 +351,69 @@ const DishDetailScreen = () => {
           Dit is de bereiding.
         </Text>
 
-      {/* Toevoegknop */}
-      <TouchableOpacity
-        style={styles.bottomButton}
-        onPress={() => 
-        {
-          const newIngredient: IngredientDetail = {
-            id: 99,
-            name: "Komkommer",
-            path: "",
-            unit: "gram",
-            image: "https://www.themealdb.com/images/ingredients/cucumber.png",
-            category: "extra",
-            requiredQuantity: 100,
-            requiredUnit: "g",
-          };
-          console.log("Ingrediënt toevoegen", newIngredient);
-          navigation.navigate("ingredientAdd", { dish: dish});
+      {/* Modal voor ingrediënt toevoegen */}
+      <IngredientModal
+        visible={modalVisible}
+        onClose={() => setModalVisible(false)}
+        allProducts={products || []} // lijst van alle beschikbare producten
+        selectedIngredients={editedIngredients}
+        onConfirm={(newSelection) => setEditedIngredients(newSelection)}
+      />
 
+      {/* Toevoegknop */}
+      { editMode ? (
+
+        <View style={styles.footerButtons}>
+          <TouchableOpacity 
+            style={styles.footerLeftButton}
+            onPress={handleSave}
+          >
+            <MaterialCommunityIcons 
+              name="content-save-all-outline" 
+              size={32} 
+              color="white" 
+            />
+          </TouchableOpacity>
+          <TouchableOpacity 
+            style={styles.footerCenterButton}
+            onPress={handleCancel}
+          >
+            <MaterialIcons 
+              name="cancel" 
+              size={28} 
+              color="white" 
+            />
+            <Text style={styles.footerButtonText}>Annuleren</Text>
+          </TouchableOpacity>
+        <TouchableOpacity
+        style={styles.bottomRightButton}
+        onPress={() => setModalVisible(true)
+         // navigation.navigate("ingredientAdd", { dish: dish});
+
+        }
+        
+      >
+            <Entypo name="add-to-list" size={24} color="white" />
+          </TouchableOpacity>
+      </View>
+      
+      ) :(
+
+      <TouchableOpacity
+        style={styles.bottomRightButton}
+        onPress={() => 
+        { setEditMode(true)
+         // navigation.navigate("ingredientAdd", { dish: dish});
         }}
         
       >
-        <Text style={styles.bottomButtonText}>+</Text>
+        <FontAwesome6 name="pen" size={24} color="white" />
       </TouchableOpacity>
+        
+      )
+      }
+
+
     </View>
   );
 };
@@ -260,11 +439,28 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
   },
+  modalContainer: { 
+    flex: 1,
+    padding: 20
+  },
   itemImg: {
     width: 60,
     height: 60,
     borderRadius: 15,
   },
+  imageButton: {
+    marginTop: 10,
+    paddingVertical: 8,
+    paddingHorizontal: 16,
+    backgroundColor: '#4CAF50',
+    borderRadius: 20,
+  },
+    imageButtonText: {
+    color: 'white',
+    fontWeight: 'bold',
+    fontSize: 14,
+  },
+
   title: {
     fontSize: 25,
     color: "#ffa500",
@@ -280,7 +476,12 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 20,
   },
-  bottomButton: {
+  quantityInput: { 
+    borderWidth: 1,
+    padding: 4,
+    width: 60
+  },
+  bottomRightButton: {
     position: "absolute",
     bottom: 20,
     right: 20,
@@ -291,6 +492,65 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
+  footerButtons: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    paddingVertical: 15,
+    backgroundColor: 'white',
+    borderTopWidth: 1,
+    borderTopColor: '#e0e0e0',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: -2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 3,
+    elevation: 5,
+  },
+  footerLeftButton: {
+    alignSelf: "flex-start",
+    backgroundColor: "green",
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  footerCenterButton: {
+    flex: 1,
+    alignItems: 'center',
+    backgroundColor: '#F44336',
+    paddingVertical: 12,
+    marginHorizontal: 5,
+    borderRadius: 10,
+  },
+  
+  footerRightButton: {
+    flex: 1,
+    alignItems: 'center',
+    backgroundColor: '#2196F3',
+    paddingVertical: 12,
+    marginHorizontal: 5,
+    borderRadius: 10,
+  },
+    footerCircleButton: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  footerButtonText: {
+    color: 'white',
+    fontSize: 12,
+    marginTop: 4,
+    fontWeight: '500',
+  },
+
   bottomButtonText: {
     color: "white",
     fontSize: 18,

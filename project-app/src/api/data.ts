@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation } from '@tanstack/react-query';
 import { Dish, Product, StockItem, StockDetail, DishWithDetails, IngredientDetail } from "./dataTypes";
 import { mockDishes, mockProducts, mockStock } from './data.mock';
 
@@ -102,6 +102,7 @@ export const useStockWithDetails = () => {
   };
 };
 
+
 // gebruik ingredient details voor een specifiek ingredient
 export const useIngredientWithDetails = (ingredientId: number) => {
   const { data: ingredients, isLoading: ingredientsLoading } = usePoductsQuery();
@@ -118,4 +119,26 @@ export const useIngredientWithDetails = (ingredientId: number) => {
     isLoading: ingredientsLoading || stockLoading,
     error: null
   };
+};
+
+
+
+
+// Voorlopige mutation hook
+// voorlopig een mock API-functie
+const updateDishApi = async (dishUpdate: {
+  id: number;
+  name: string;
+  image: string;
+  ingredients: { id: number; quantity: number }[];
+}) => {
+  console.log("Mock updateDishApi called:", dishUpdate);
+  // hier zou normaal een fetch/axios call komen
+  return dishUpdate;
+};
+
+export const useUpdateDishMutation = () => {
+  return useMutation({
+    mutationFn: updateDishApi,
+  });
 };

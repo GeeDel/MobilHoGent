@@ -38,6 +38,8 @@ export interface IngredientDetail extends Product {
   stock?: StockItem[];
   requiredQuantity: number;
   requiredUnit: string; 
+  // voor Ingrediêntenmodal
+  isNew:boolean,
 }
 
 // Samengevoegd
