@@ -25,7 +25,15 @@ import Entypo from '@expo/vector-icons/Entypo';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
-import AppTextInput from "../components/AppTextInput";
+import {useFormik} from 'formik';
+import * as Yup from 'yup';
+import AppTextInput from '../components/AppTextInput';
+
+const loginValidationScherma = Yup.object().shape({
+  name: Yup.string().min(2,"Minstens 2 karakters").required("Het gerecht moet een naam hebben."),
+  unit: Yup.number().min(1,"Minstens 1").required("Invoer verplicht."),
+})
+
 
 
 const DishDetailScreen = () => {

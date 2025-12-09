@@ -1,10 +1,8 @@
-import React, {useState} from 'react';
-import { getAuth, updateProfile } from "firebase/auth";
-import { signOut} from "firebase/auth";
-import { auth } from "../config/firebase";
+import React, {useState} from "react";
 import {
   StyleSheet,
   Text,
+  TextInput,
   View,
   Image,
   TouchableOpacity,
@@ -13,15 +11,26 @@ import {
 import { SafeAreaView  } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native'; 
 import { DishesStackNavProps } from '../navigation/navigationTypes';
+import {useFormik} from 'formik';
+import * as Yup from 'yup';
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
+import AppTextInput from '../components/AppTextInput';
+import { Entypo } from "@expo/vector-icons";
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
+import { signOut, updateProfile } from "firebase/auth";
+import { auth } from "../config/firebase";
 
-const fbAuth = getAuth();
-const currentUser = fbAuth.currentUser;
-// voorlopig vast 
-const userImage = "https://cdn-icons-png.flaticon.com/512/51/51256.png";
-
-
-// https://static.thenounproject.com/png/4216248-200.png
-//   https://www.svgrepo.com/show/384670/account-avatar-profile-user.svg
+const loginValidationScherma = Yup.object().shape({
+  name: Yup.string().min(2).required("Email is verplicht."),
+  email: Yup.string().email("Geef een geldig emailadres").required("Email is verplicht."),
+  password: Yup.string().min(8, "Minstens 8 karakters.")
+      .matches(/(?=.*[a-z])(?=.*[A-Z])\w+/, "Jouw paswoord moet minstens een hoofletter en kleine letter hebben.")
+      .required("Het paswoord is verplicht."),
+  photoUrl: Yup.string().required("Het product moet een afbeelding hebben"),
+  
+});
 
 const handleLogout = async () => {
     try {
@@ -34,132 +43,226 @@ const handleLogout = async () => {
 
 
 
+
+const defaultUserImage = "https://cdn-icons-png.flaticon.com/512/51/51256.png";
+
+
 const UserProfileScreen = () => {
 
-  const navigation = useNavigation<DishesStackNavProps<"dishesList">["navigation"]>();
-
-  const register =  () => navigation.navigate("register");
-
-    const [isUpdateError, setIsUpdateError] = useState(false);
+    const currentUser = auth.currentUser;
+    const navigation = useNavigation<DishesStackNavProps<"dishesList">["navigation"]>();
+ 
+   const register =  () => navigation.navigate("register");
+   const [isUpdateError, setIsUpdateError] = useState(false);
+   const [isEditMode, setIsEditMode]= useState(false);
+   const [input, setInput] = useState(
+     {
+       displayName: currentUser?.displayName,
+       email: currentUser?.email,
+       photoUrl: currentUser?.photoURL,
+     }
+   );   
+      const { handleChange, handleSubmit, handleBlur, values, errors, touched } = useFormik({
+        validationSchema: loginValidationScherma,
+        initialValues: { email: currentUser?.email, displayName: currentUser?.displayName, imageUri: currentUser?.photoURL},
+        onSubmit:  (values) =>  { 
+                console.log("onSubmit", input);
   
-  const handleUpdate = async () => {
-    if(currentUser)
-    {
-          console.log(currentUser?.photoURL);
+          setInput( i  => ({ ...i,
+          displayName: values.displayName, 
+          email: values.email,
+          photoUrl: values.imageUri
+        }
+        ));
+      }
+        ,
+      });
 
-          try {
-            await updateProfile(currentUser,
-              {
-                photoURL: userImage,
+        const handleUpdate = async (values: any) => {
+          console.log("handleUpdate")
+          if(currentUser)
+          {
+                    setInput( i  => ({ ...i,
+              displayName: values.displayName, 
+              email: values.email,
+              photoUrl: values.imageUri
+            }
+            ));
+            const newUser = {
+                      displayName: values.displayName, 
+              email: values.email,
+              photoUrl: values.imageUri
+            }
+                console.log("if currentUser", currentUser);
+                console.log("=============================================");
+                console.log("input", input);
+                console.log("new user", newUser);
+      
+              try {
+                await updateProfile(currentUser, newUser )
+              } catch (error) {
+                setIsUpdateError(true);
+                console.log(error);
               }
-            )
-    
-          } catch (error) {
-            setIsUpdateError(true);
-            console.log(error);
+            }
           }
 
-    }
-              
 
-  }
+    return (
+        <SafeAreaView style={{flex:1, backgroundColor:"white"}}>
+        <KeyboardAwareScrollView 
+        // verticaal en horizontaal centreren moet in contentContainerClassName
+        contentContainerStyle = {styles.container}
+        bottomOffset={150}
+        > 
+            <View style={styles.row}>
+                <Image
+                        source= {{uri:currentUser?.photoURL || defaultUserImage}}
+                        style= {styles.dishImg}
+                />
+                <Text style={styles.subTitle}>Aangemeld met:{currentUser?.displayName ? currentUser.displayName : currentUser?.email }</Text>
+            </View>
+            <View style={styles.row}>
+               { isEditMode && (
+                  <TouchableOpacity
+                    onPress={() => navigation.navigate("camera", {from: "productAdd"})} 
+                  >
+                    <Entypo name="camera" size={32} color={"#ffa500"} />
+                    <Text style={styles.fakePlaceHoldertext}>
+                      Tik op de de camera om foto te maken.
+                    </Text>     
+                  </TouchableOpacity>
+               )}
+            </View>
+            <View style={styles.row}>
+              {
+                isEditMode ? (
+                <AppTextInput
+                    icon={(color) => <MaterialCommunityIcons name="rename"size={18} color={color}/>}
+                    placeholder={currentUser?.displayName ?? "Naam"}
+                    value={values.displayName ?? ""}
 
-  
-  return (
-    <SafeAreaView style={styles.container}>
-      <Text style={styles.title}>Profiel</Text>
-      <Text style={styles.subTitle}>Aangemeld met: {currentUser?.email}</Text>
-      <View style={styles.userContainer}>
-        <Text style={styles.firstCol}>Gebruikersnaam</Text> (&&currentUser ? <Text style={styles.dimmed}>{currentUser?.displayName}</Text> : <Text> </Text> )
-        <Text style={styles.firstCol}>Email geverifieerd?</Text> (&&currentUser ? <Text style={styles.dimmed}>{currentUser?.emailVerified}</Text> : <Text></Text> )
-      </View>
-        { isUpdateError &&  (
-          <View style={styles.errorTextContainer} >
-            <Text style={styles.errorText}>Fout bij het aanmaken.</Text>
-          </View>
-        )
-        }
-      <TouchableOpacity
-        style={styles.touchable}
-        onPress={() =>
-            { handleUpdate() }
-        }
-      >
-        <Text style={styles.buttonText}>Werk bij</Text>
-      </TouchableOpacity>
-      
-      <TouchableOpacity
-        style={styles.touchable}
-        onPress={() =>
-            { handleLogout() }
-        }
-      >
-        <Text style={styles.buttonText}>Afmelden</Text>
-      </TouchableOpacity>
-      <TouchableOpacity
-        style={styles.touchable}
-        onPress={() =>
-         { register() }   
-        }
-      >
-        <Text style={styles.buttonText}>Nieuwe gebruiker</Text>
-      </TouchableOpacity>
-    </SafeAreaView>
-  )
+                    onChangeText={handleChange("displayName")}
+                    onBlur={handleBlur("displayName")}
+                    keyboardType="default"
+                    error={errors.displayName}
+                    touched={touched.displayName}
+                    returnKeyType="next"
+                    submitBehavior='submit'
+                    onSubmitEditing={() => handleSubmit()}
+                />
+                ):(
+                  <Text style={styles.fakePlaceHoldertext}>Gebruiker: {values.displayName}</Text>
+                )
+              }
+
+            </View>
+            <View style={styles.row}>
+              { isEditMode? (
+                <AppTextInput
+                  icon={(color) => <Entypo name="email"size={18} color={color}/>}
+                  placeholder={currentUser?.email ?? "Emailadres"}
+                  value={values.email ?? ""}
+                  onChangeText={handleChange("email")}
+                  onBlur={handleBlur("email")}
+                  keyboardType="email-address"
+                  error={errors.email}
+                  touched={touched.email}
+                  submitBehavior='submit'
+                  onSubmitEditing={() => handleSubmit()}
+                /> 
+              ) : (
+                  <Text style={styles.fakePlaceHoldertext}>E-mail  : {values.email}</Text>
+
+              )}
+            </View>
+            <View style={styles.row}>
+                <Text style={styles.fakePlaceHoldertext}> Email geverifieerd: {currentUser?.emailVerified ? "Ja" : "Nee" }</Text>
+            </View>
+            { isUpdateError &&  (
+              <View style={styles.errorTextContainer} >
+                <Text style={styles.errorText}>Fout bij het aanmaken.</Text>
+              </View>   ) 
+            }
+            <View style={styles.editRow}>
+            { isEditMode ? (
+                <TouchableOpacity
+                  style={{ backgroundColor: "green"}}
+                  onPress={() => {
+                      setIsEditMode(false);
+                    handleUpdate(values);
+                    }
+                  }
+                >
+                <MaterialCommunityIcons 
+                  name="content-save-all-outline" 
+                  size={52} 
+                  color="white" 
+                />
+              </TouchableOpacity> 
+            )
+            :( 
+                <TouchableOpacity
+                        style={styles.button}
+                        onPress={() => { setIsEditMode(true)  }}   
+                >
+                    <FontAwesome6 name="pen" size={55} color="white" />
+                </TouchableOpacity>
+            )
+            }
+
+
+            </View>
+        </KeyboardAwareScrollView>
+        <View style={styles.footer}>
+            <TouchableOpacity
+                style={styles.touchable}
+                onPress={() =>
+                    { handleLogout() }
+                }
+            >
+                <Text style={styles.buttonText}>Afmelden</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+                style={styles.touchable}
+                onPress={() =>
+                { register() }   
+                }
+            >
+               <Text style={styles.buttonText}>Nieuwe gebruiker</Text>
+             </TouchableOpacity>
+        </View>
+        </SafeAreaView>
+    )
 }
 
-export default UserProfileScreen
+export default UserProfileScreen;
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
+container: {
     backgroundColor: "white",
-    justifyContent: "center",
-    alignItems:"center",
-    gap: 20,
-  },
-  userContainer: {
-    backgroundColor: "white",
-    borderRadius: 10,
-    marginBottom: 16,
-    padding: 16,
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  title: {
-    fontSize: 25,
-    color: "#ffa500",
-    marginBottom: 10,
-  },
-  subTitle: {
-    fontSize: 18,
-    color: "#ffa500",
-    marginVertical: 10,
-  },
-  firstCol:{
-      width: 200,
+    justifyContent: "flex-start",
+    alignItems:"flex-start",
 
-  },
-  dimmed:{
-    fontSize:18,
-    fontStyle: "italic",
-    color: "#FFDC94",
-    marginVertical: 10,
-  },
-  dishImg: {
-    width: "100%",
-    height: 120,
-    borderRadius: 15,
-  },
-  touchable: {
-    backgroundColor: "#ffa500",
-    paddingVertical: 12,
-    paddingHorizontal: 24,
-    borderRadius: 8,
-  },
-    buttonText: {
-    color: "white",
+},
+subTitle: {
     fontSize: 18,
+    color: "#ffa500",
+    marginVertical: 10,
+},
+dishImg: {
+    height: 60,
+    width: 60,
+    borderRadius: 30,
+    color: "#ffa500",
+    marginRight:10,
+},
+
+fakePlaceHoldertext:{
+      color: "#FFDC94",
+      flexDirection: "row",
+      justifyContent: "flex-start",
+      marginLeft:10
   },
     errorTextContainer: {
     flexDirection: "row",
@@ -172,67 +275,50 @@ const styles = StyleSheet.create({
     fontSize: 12,
     textAlign: "left",
   },
+  buttonText: {
+    color: "white",
+    fontSize: 18,
+  },
+  touchable: {
+    backgroundColor: "#ffa500",
+    paddingVertical: 12,
+    paddingHorizontal: 24,
+    borderRadius: 8,
+    flex:1
+  },
+scrollContent: {
+  paddingTop: 20,
+  paddingBottom: 200,    // voorkomt dat laatste rij onder knoppen verdwijnt
+  backgroundColor: "white",
+},
 
-})
-
-
-
-
-{/*
-  // later in je code
-await updateProfile(auth.currentUser!, { photoURL: "https://..." });
-await auth.currentUser?.reload();
-console.log(auth.currentUser?.photoURL);
-  
-  */}
-
-{/*
-  
-  import { getAuth, updateProfile } from "firebase/auth";
-
-const auth = getAuth();
-const currentUser = auth.currentUser;
-
-if (currentUser) {
-  try {
-    await updateProfile(currentUser, {
-      photoURL: userImage,
-    });
-  } catch (error) {
-    setIsUpdateError(true);
-    console.log(error);
-  }
-} else {
-  console.log("Geen gebruiker ingelogd");
-}
+row: {
+  flexDirection: "row",
+  alignItems: "center",
+  marginHorizontal: 20,
+  marginVertical: 10,
+},
+editRow: {
+  flexDirection: "row",
+  alignItems: "center",
+  marginHorizontal: 20,
+  marginVertical: 10,
+},
 
 
-  
-*/}
-
-
-
-{/*
-  
-  
-  import { getAuth, onAuthStateChanged, updateProfile } from "firebase/auth";
-
-const auth = getAuth();
-
-onAuthStateChanged(auth, async (user) => {
-  if (user) {
-    try {
-      await updateProfile(user, {
-        photoURL: userImage,
-      });
-    } catch (error) {
-      setIsUpdateError(true);
-      console.log(error);
-    }
-  }
+footer: {
+  flexDirection: "row",
+  justifyContent: "space-evenly",
+  alignItems: "center",
+  padding: 20,
+  backgroundColor: "white",
+},
+button: {
+    backgroundColor: "green",
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    justifyContent: "center",
+    alignContent: "center",
+  },
 });
-
-  
-  
-  
-  */}

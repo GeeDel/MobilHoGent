@@ -140,15 +140,14 @@ const styles =  StyleSheet.create({
   },
   buttonText: {
     color: "white",
-    fontSize: 24,
+    fontSize: 48,
     fontWeight: "bold",
   },
   bottomButton: {
     position: "absolute",
     bottom: 20,
     right: 20,
-    backgroundColor: "transparent",
-    borderColor: "#ffa500",
+    backgroundColor: "green",
     width: 80,
     height: 80,
     borderRadius: 40,

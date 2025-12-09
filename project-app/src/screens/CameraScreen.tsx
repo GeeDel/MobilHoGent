@@ -13,7 +13,7 @@ import { useNavigation } from "@react-navigation/native";
 
 import {
   CameraCapturedPicture,
-  
+  CameraType,
   CameraView,
   useCameraPermissions,
 } from "expo-camera";
