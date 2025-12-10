@@ -2,6 +2,7 @@ import React, {useRef, useState} from 'react'
 import {useFormik} from 'formik';
 import * as Yup from 'yup';
 import { StyleSheet, Text, TouchableOpacity, TextInput, View} from 'react-native';
+import { DishesStackNavProps } from '../navigation/navigationTypes';
 import { StatusBar } from 'expo-status-bar';
 import AppTextInput from '../components/AppTextInput';
 import { Entypo } from "@expo/vector-icons";
@@ -11,6 +12,7 @@ import { getAuth, createUserWithEmailAndPassword, updateProfile } from "firebase
 import { auth } from "../config/firebase";
 import { getStorage, ref, uploadBytes } from 'firebase/storage';
 //import * as ImagePicker from 'expo-image-picker';
+import { useNavigation } from '@react-navigation/native'; 
 
 const registerValidationSchema = Yup.object().shape({
   email: Yup.string().email("Geef een geldig emailadres").required("Email is verplicht."),
@@ -30,6 +32,8 @@ const userImage = "https://cdn-icons-png.flaticon.com/512/51/51256.png";
 //   https://www.svgrepo.com/show/384670/account-avatar-profile-user.svg
 const RegisterScreen = () => {
 
+  const navigation = useNavigation<DishesStackNavProps<"dishesList">["navigation"]>();
+  
   const passwordInputRef = useRef<TextInput>(null);
   const confirmInputRef = useRef<TextInput>(null);
   const displayNameRef = useRef<TextInput>(null);
@@ -92,7 +96,14 @@ return(
           touched={touched.email}
           returnKeyType="next"
         />
-
+        <TouchableOpacity
+          onPress={() => navigation.navigate("camera", {from: "productAdd"})} 
+        >
+          <Entypo name="camera" size={32} color={"#ffa500"} />
+          <Text style={styles.text}>
+            Tik op de de camera om foto te maken.
+          </Text>     
+        </TouchableOpacity>
         <AppTextInput
           ref={passwordInputRef}
           icon={(color) => <MaterialIcons name="password"size={18} color={color}/>}

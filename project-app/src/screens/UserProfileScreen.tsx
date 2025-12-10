@@ -43,7 +43,6 @@ const handleLogout = async () => {
 
 
 
-
 const defaultUserImage = "https://cdn-icons-png.flaticon.com/512/51/51256.png";
 
 
@@ -55,57 +54,38 @@ const UserProfileScreen = () => {
    const register =  () => navigation.navigate("register");
    const [isUpdateError, setIsUpdateError] = useState(false);
    const [isEditMode, setIsEditMode]= useState(false);
-   const [input, setInput] = useState(
-     {
-       displayName: currentUser?.displayName,
-       email: currentUser?.email,
-       photoUrl: currentUser?.photoURL,
-     }
-   );   
-      const { handleChange, handleSubmit, handleBlur, values, errors, touched } = useFormik({
-        validationSchema: loginValidationScherma,
-        initialValues: { email: currentUser?.email, displayName: currentUser?.displayName, imageUri: currentUser?.photoURL},
-        onSubmit:  (values) =>  { 
-                console.log("onSubmit", input);
-  
-          setInput( i  => ({ ...i,
-          displayName: values.displayName, 
-          email: values.email,
-          photoUrl: values.imageUri
-        }
-        ));
-      }
-        ,
-      });
+  //  const [input, setInput] = useState(
+  //    {
+  //      displayName: currentUser?.displayName,
+  //      email: currentUser?.email,
+  //      photoUrl: currentUser?.photoURL,
+  //    }
+  //  );   
 
-        const handleUpdate = async (values: any) => {
-          console.log("handleUpdate")
-          if(currentUser)
-          {
-                    setInput( i  => ({ ...i,
-              displayName: values.displayName, 
-              email: values.email,
-              photoUrl: values.imageUri
-            }
-            ));
-            const newUser = {
-                      displayName: values.displayName, 
-              email: values.email,
-              photoUrl: values.imageUri
-            }
-                console.log("if currentUser", currentUser);
-                console.log("=============================================");
-                console.log("input", input);
-                console.log("new user", newUser);
-      
-              try {
-                await updateProfile(currentUser, newUser )
-              } catch (error) {
-                setIsUpdateError(true);
-                console.log(error);
-              }
-            }
-          }
+  const handleUpdate = async (values: any) => {
+    if(currentUser)
+    {
+
+      const updatedUser = {
+                displayName: values.displayName, 
+        email: values.email,
+        photoUrl: values.imageUri
+      }
+          console.log("user to update user", updatedUser);
+
+        try {
+          await updateProfile(currentUser, updatedUser )
+        } catch (error) {
+          setIsUpdateError(true);
+          console.log(error);
+        }
+      }
+    }
+    const { handleChange, handleSubmit, handleBlur, values, errors, touched } = useFormik({
+      validationSchema: loginValidationScherma,
+      initialValues: { email: currentUser?.email, displayName: currentUser?.displayName, imageUri: currentUser?.photoURL},
+      onSubmit:  (values) =>  {   },
+    });
 
 
     return (
@@ -120,15 +100,15 @@ const UserProfileScreen = () => {
                         source= {{uri:currentUser?.photoURL || defaultUserImage}}
                         style= {styles.dishImg}
                 />
-                <Text style={styles.subTitle}>Aangemeld met:{currentUser?.displayName ? currentUser.displayName : currentUser?.email }</Text>
+
             </View>
             <View style={styles.row}>
                { isEditMode && (
                   <TouchableOpacity
-                    onPress={() => navigation.navigate("camera", {from: "productAdd"})} 
+                    onPress={() => navigation.navigate("camera", {cameType:"front",from: "productAdd"})} 
                   >
                     <Entypo name="camera" size={32} color={"#ffa500"} />
-                    <Text style={styles.fakePlaceHoldertext}>
+                    <Text style={styles.text}>
                       Tik op de de camera om foto te maken.
                     </Text>     
                   </TouchableOpacity>
@@ -152,7 +132,7 @@ const UserProfileScreen = () => {
                     onSubmitEditing={() => handleSubmit()}
                 />
                 ):(
-                  <Text style={styles.fakePlaceHoldertext}>Gebruiker: {values.displayName}</Text>
+                  <Text style={styles.text}>Gebruiker: {values.displayName}</Text>
                 )
               }
 
@@ -172,12 +152,12 @@ const UserProfileScreen = () => {
                   onSubmitEditing={() => handleSubmit()}
                 /> 
               ) : (
-                  <Text style={styles.fakePlaceHoldertext}>E-mail  : {values.email}</Text>
+                  <Text style={styles.text}>E-mail  : {values.email}</Text>
 
               )}
             </View>
             <View style={styles.row}>
-                <Text style={styles.fakePlaceHoldertext}> Email geverifieerd: {currentUser?.emailVerified ? "Ja" : "Nee" }</Text>
+                <Text style={styles.text}> Email geverifieerd: {currentUser?.emailVerified ? "Ja" : "Nee" }</Text>
             </View>
             { isUpdateError &&  (
               <View style={styles.errorTextContainer} >
@@ -186,8 +166,9 @@ const UserProfileScreen = () => {
             }
             <View style={styles.editRow}>
             { isEditMode ? (
+              <View style={styles.row}>
                 <TouchableOpacity
-                  style={{ backgroundColor: "green"}}
+                  style={[styles.circleButton, styles.saveButton]}
                   onPress={() => {
                       setIsEditMode(false);
                     handleUpdate(values);
@@ -196,40 +177,59 @@ const UserProfileScreen = () => {
                 >
                 <MaterialCommunityIcons 
                   name="content-save-all-outline" 
-                  size={52} 
+                  size={45} 
                   color="white" 
                 />
               </TouchableOpacity> 
+              <TouchableOpacity 
+        style={[styles.circleButton, styles.cancelButton]}
+                onPress={() =>setIsEditMode(false)}
+              >
+                <MaterialIcons 
+                  name="cancel" 
+                  size={26} 
+                  color="white" 
+                />
+          </TouchableOpacity>
+            </View>
+              
             )
             :( 
                 <TouchableOpacity
-                        style={styles.button}
+                        style={[styles.circleButton, styles.saveButton]}
                         onPress={() => { setIsEditMode(true)  }}   
                 >
-                    <FontAwesome6 name="pen" size={55} color="white" />
+                    <FontAwesome6 name="pen" size={24} color="white" />
                 </TouchableOpacity>
             )
             }
 
 
             </View>
-        </KeyboardAwareScrollView>
-        <View style={styles.footer}>
             <TouchableOpacity
-                style={styles.touchable}
+                style={styles.row}
                 onPress={() =>
                     { handleLogout() }
                 }
-            >
-                <Text style={styles.buttonText}>Afmelden</Text>
+               >
+              <MaterialCommunityIcons
+                    name="logout"
+                    size={24}
+                    color="#ffa500"
+                    style={{ marginRight: 15 }}
+              />
+              <Text style={styles.text}>Afmelden</Text>
             </TouchableOpacity>
+        </KeyboardAwareScrollView>
+        <View style={styles.footer}>
+
             <TouchableOpacity
-                style={styles.touchable}
+                style={[styles.circleButton,{backgroundColor:"#ffa500"}]}
                 onPress={() =>
                 { register() }   
                 }
             >
-               <Text style={styles.buttonText}>Nieuwe gebruiker</Text>
+              <Entypo name="add-user" size={24} color="white" />
              </TouchableOpacity>
         </View>
         </SafeAreaView>
@@ -258,18 +258,18 @@ dishImg: {
     marginRight:10,
 },
 
-fakePlaceHoldertext:{
-      color: "#FFDC94",
+text:{
+      color: "#ffa500",
       flexDirection: "row",
       justifyContent: "flex-start",
       marginLeft:10
   },
-    errorTextContainer: {
+  errorTextContainer: {
     flexDirection: "row",
     alignItems: "center",
     height : 50,
   },
-    errorText: {
+  errorText: {
     color: "red",
     marginTop: 4,
     fontSize: 12,
@@ -297,6 +297,7 @@ row: {
   alignItems: "center",
   marginHorizontal: 20,
   marginVertical: 10,
+  gap:4,
 },
 editRow: {
   flexDirection: "row",
@@ -308,17 +309,40 @@ editRow: {
 
 footer: {
   flexDirection: "row",
-  justifyContent: "space-evenly",
-  alignItems: "center",
+  justifyContent: "flex-start",
   padding: 20,
   backgroundColor: "white",
 },
-button: {
+editButton: {
+    // position: "absolute",
+    // right: 20,
     backgroundColor: "green",
     width: 80,
     height: 80,
     borderRadius: 40,
     justifyContent: "center",
     alignContent: "center",
+    margin:10,
   },
+  circleButton: {
+  width: 70,
+  height: 70,
+  borderRadius: 35,
+  justifyContent: 'center',
+  alignItems: 'center',
+  shadowColor: '#000',
+  shadowOffset: { width: 0, height: 2 },
+  shadowOpacity: 0.3,
+  shadowRadius: 4,
+  elevation: 5,
+},
+
+saveButton: {
+  backgroundColor: '#4CAF50',
+},
+
+cancelButton: {
+  backgroundColor: '#F44336',
+},
+
 });

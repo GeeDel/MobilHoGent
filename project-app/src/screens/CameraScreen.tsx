@@ -1,16 +1,7 @@
-{/*  
-  
-› Opening on iOS...
-✔ Xcode must be fully installed before you can continue. If this message is still occurring after installing Xcode,
- you may need to finish the installation of the developer tools by running: `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`.
-
-  */}
-
-
 import { View, Text, Button, Image, StyleSheet, TouchableOpacity } from "react-native";
 import React, { useEffect, useRef, useState } from "react";
-import { useNavigation } from "@react-navigation/native";
-
+import { useNavigation , useRoute} from "@react-navigation/native";
+import { DishesStackNavProps } from "../navigation/navigationTypes";
 import {
   CameraCapturedPicture,
   CameraType,
@@ -20,6 +11,10 @@ import {
 import { useIsFocused } from "@react-navigation/native";
 
 const CameraScreen = () => {
+ // const { params: {camType = "rear", from }} = useRoute<DishesStackNavProps><"camera">["route"]>();
+ const { params: { cameType = "back", from } } = useRoute<DishesStackNavProps<"camera">["route"]>();
+
+
   const [isCameraReady, setIsCameraReady] = useState(false);
   const [picture, setPicture] = useState<CameraCapturedPicture>();
 
@@ -27,6 +22,7 @@ const CameraScreen = () => {
   const navigator = useNavigation();
 
   const isCameraFocus = useIsFocused();
+  const type = cameType;
 
   useEffect(() => {
     if (status?.canAskAgain) {
@@ -49,6 +45,7 @@ const CameraScreen = () => {
       {isCameraFocus && (
         <>
           <CameraView
+            facing={type as CameraType} 
             onCameraReady={() => {
               setIsCameraReady(true);
             }}
@@ -59,9 +56,11 @@ const CameraScreen = () => {
             }}
             onBarcodeScanned={(result) => {
               console.log(result);
-            }}>
+            }
 
-            </CameraView>
+            }>
+
+          </CameraView>
             <TouchableOpacity
                 onPress={async () => {
                   if (isCameraReady) {

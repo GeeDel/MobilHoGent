@@ -138,11 +138,7 @@ const styles =  StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-  buttonText: {
-    color: "white",
-    fontSize: 48,
-    fontWeight: "bold",
-  },
+
   bottomButton: {
     position: "absolute",
     bottom: 20,
@@ -155,8 +151,8 @@ const styles =  StyleSheet.create({
     alignItems: "center",
   },
   bottomButtonText: {
-    color: "#ffa500",
-    fontSize: 18,
+    color: "white",
+    fontSize: 30,
     fontWeight: "bold",
   },
 

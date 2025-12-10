@@ -220,7 +220,7 @@ const styles = StyleSheet.create({
   },
   bottomButtonText: {
     color: "white",
-    fontSize: 18,
+    fontSize: 30,
     fontWeight: "bold",
   },
   center: { 
