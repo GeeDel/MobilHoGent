@@ -13,7 +13,7 @@ import * as ImagePicker from "expo-image-picker";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { DishesStackNavProps } from "../navigation/navigationTypes";
 import { FlatList } from "react-native-gesture-handler";
-import { useDishWithDetails, usePoductsQuery } from "../api/data";
+import { useDishWithDetails, useProductsQuery } from "../api/data";
 import { useUpdateDishMutation } from "../api/data";
 import { IngredientDetail } from "../api/dataTypes";
 import { useAppDispatch, useAppSelector } from "../hooks/reduxHooks";
@@ -43,7 +43,7 @@ const DishDetailScreen = () => {
 
   const navigation = useNavigation<DishesStackNavProps<"dishDetail">["navigation"]>();
   const { dish: dishWithDetails, isLoading } = useDishWithDetails(dish.id);
-  const { data: products, isError } = usePoductsQuery();
+  const { data: products, isError } = useProductsQuery();
   const updateDishMutation = useUpdateDishMutation();
   const minQuantityDishes = useAppSelector<number>((storeState) => storeState.minQuote.value);
 

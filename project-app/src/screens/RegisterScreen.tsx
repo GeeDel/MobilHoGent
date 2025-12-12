@@ -204,7 +204,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     height : 50,
   },
-  ownText: {
+  text: {
     fontSize: 16,
     marginBottom: 20,
     color: "#ffa500",

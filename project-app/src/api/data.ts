@@ -1,7 +1,13 @@
-import { useMemo } from 'react';
-import { useQuery, useMutation } from '@tanstack/react-query';
+import { useMemo, useEffect, useState } from 'react';
+import { useQuery, useMutation , useQueryClient} from '@tanstack/react-query';
 import { Dish, Product, StockItem, StockDetail, DishWithDetails, IngredientDetail } from "./dataTypes";
 import { mockDishes, mockProducts, mockStock } from './data.mock';
+import {collection, getDocs, onSnapshot, Unsubscribe,  query} from "firebase/firestore";
+import { useCollectionQuery } from '@tanstack-query-firebase/react/firestore';
+
+import {db} from "../config/firebase"
+
+//const queryClient = useQueryClient();
 
 const fetchMockDishes = async (): Promise<Dish[]> => {
   return new Promise((resolve) => {
@@ -9,11 +15,12 @@ const fetchMockDishes = async (): Promise<Dish[]> => {
   });
 };
 
-const fetchMockProducts = async (): Promise<Product[]> => {
-  return new Promise((resolve) => {
-    setTimeout(() => resolve(mockProducts), 300);
-  });
-};
+// oorspronkelijk
+// const fetchMockProducts = async (): Promise<Product[]> => {
+//   return new Promise((resolve) => {
+//     setTimeout(() => resolve(mockProducts), 300);
+//   });
+// };
 
 const fetchMockStock = async (): Promise<StockItem[]> => {
   return new Promise((resolve) => {
@@ -31,13 +38,91 @@ export const useDishesQuery = (options?: { enabled?: boolean }) => {
   });
 };
 
-export const usePoductsQuery = () => {
-  return useQuery<Product[], Error>({
+const fetchProducts = async (): Promise<Product[]> => {
+  const fibaQuery = query(collection(db, "products"));
+  const qs = await getDocs(fibaQuery);
+  return qs.docs.map((doc) => ({
+    id: doc.data().id,
+    ...doc.data(),
+  })) as Product[];
+};
+
+// export const useProductsQuery = () => {
+
+//   const [snapProducts, setSnapProducts] = useState<Product[]>([]);
+//   const [isProductsLoading, setIsProductsLoading] = useState(true);
+
+//     const queryResult = useQuery<Product[], Error>({
+//       queryKey: ["products"],
+//       queryFn: fetchProducts,
+//       staleTime: 1000 * 60 * 5,
+//     });
+
+//     useEffect( () => {
+//          let unsubscribe : Unsubscribe;
+//         ( 
+//           (async () => {
+//             try{
+//               const prodQ = query(collection(db,"products"));
+//               unsubscribe = onSnapshot( prodQ, (snap) => {
+//                   const prods = snap.docs.map(
+//                     (p) =>({id:p.data().id,...p.data} as Product) 
+//                   );
+//                   setSnapProducts(prods);
+//                   queryClient.setQueryData(["products"], prods);
+
+//               }
+//               )
+//             } catch (error) {
+//               console.log(error);
+//             }
+//             finally{
+//               setIsProductsLoading(false);
+//             }
+//           }
+//         ));
+//     return () => {
+//       if (unsubscribe) unsubscribe();
+//     };
+
+//     }
+//    //   
+//     ),[queryClient];
+//     return { ...queryResult, snapProducts, isProductsLoading };
+
+// }
+
+
+export const useProductsQuery = () => {
+  const [snapProducts, setSnapProducts] = useState<Product[]>([]);
+  const [isProductsLoading, setIsProductsLoading] = useState(true);
+  const queryClient = useQueryClient();
+
+  // basis fetch (eenmalig, bv. voor SSR of initial load)
+  const queryResult = useQuery<Product[], Error>({
     queryKey: ["products"],
-    queryFn: fetchMockProducts,
+    queryFn: fetchProducts,
     staleTime: 1000 * 60 * 5,
   });
+
+  useEffect(() => {
+    const prodQ = query(collection(db, "products"));
+
+    const unsubscribe = onSnapshot(prodQ, (snap) => {
+      const prods = snap.docs.map(
+        (p) => ({ id: p.data().id, ...p.data() } as Product) // let op: gebruik p.id ipv p.data().id
+      );
+      setSnapProducts(prods);
+      queryClient.setQueryData(["products"], prods);
+      setIsProductsLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, [queryClient]);
+
+  return { ...queryResult, snapProducts, isProductsLoading };
 };
+
 
 export const useStockQuery = () => {
   return useQuery<StockItem[], Error>({
@@ -49,7 +134,7 @@ export const useStockQuery = () => {
 
 export const useDishWithDetails = (dishId: number) => {
   const { data: dishes, isLoading: dishesLoading } = useDishesQuery();
-  const { data: products, isLoading: productIsLoading } = usePoductsQuery();
+  const { data: products, isProductsLoading: isProductsLoading } = useProductsQuery();
   const { data: stock, isLoading: stockLoading } = useStockQuery();
 
   const dishWithDetails = useMemo(() => {
@@ -76,10 +161,10 @@ export const useDishWithDetails = (dishId: number) => {
   // Ook de return value stabiliseren met useMemo
   const result = useMemo(() => ({
     dish: dishWithDetails,
-    isLoading: dishesLoading || productIsLoading || stockLoading,
+    isLoading: dishesLoading || isProductsLoading || stockLoading,
     error: null,
     refetch: () => {}
-  }), [dishWithDetails, dishesLoading, productIsLoading, stockLoading]);
+  }), [dishWithDetails, dishesLoading, isProductsLoading, stockLoading]);
 
   return result;
 };
@@ -87,7 +172,7 @@ export const useDishWithDetails = (dishId: number) => {
 // Verbeterde hook voor stock met details
 export const useStockWithDetails = () => {
   const { data: stock, isLoading: stockLoading } = useStockQuery();
-  const { data: products, isLoading: productsLoading } = usePoductsQuery();
+  const { data: products, isLoading: productsLoading } = useProductsQuery();
 
   // Gebruik useMemo om onnodige herberekeningen te voorkomen
   const stockWithDetails = useMemo(() => {
@@ -115,7 +200,7 @@ export const useStockWithDetails = () => {
 
 // gebruik ingredient details voor een specifiek ingredient
 export const useIngredientWithDetails = (ingredientId: number) => {
-  const { data: ingredients, isLoading: ingredientsLoading } = usePoductsQuery();
+  const { data: ingredients, isLoading: ingredientsLoading } = useProductsQuery();
   const { data: stock, isLoading: stockLoading } = useStockQuery();
 
   // Memoriseer de berekening

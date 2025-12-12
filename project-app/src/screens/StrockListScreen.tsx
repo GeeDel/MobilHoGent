@@ -58,7 +58,7 @@ const StockListScreen = () => {
                   <Image 
                     style={styles.ingredientImg}
                     source={{ uri: item.Stockproduct?.image }}
-                    defaultSource={require('../../assets/ingredient-placeholder.png')}
+                    defaultSource={require('../../assets/images/product-placeholder.png')}
                   />
                   <View style={styles.textContainer}>
                     <Text style={styles.title}>

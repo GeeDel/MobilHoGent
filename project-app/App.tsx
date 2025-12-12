@@ -44,7 +44,6 @@ export default function App() {
         <ActivityIndicator size="large" />
       </View>
   }
- 
  return (
     <Provider store={store}>
       <PersistGate persistor={persistor}>

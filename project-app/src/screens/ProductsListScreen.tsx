@@ -3,22 +3,25 @@ import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, Text, View, FlatList, Image, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { SafeAreaView  } from 'react-native-safe-area-context';
 import Swipeable from "react-native-gesture-handler/ReanimatedSwipeable";
-import { usePoductsQuery } from "../api/data";
+import { useProductsQuery } from "../api/data";
 import { useNavigation } from "@react-navigation/native";
 import { DishesStackNavProps } from '../navigation/navigationTypes';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
 
+
+
 const ProductsListScreen = () => {
-  // Gebruik useIngredientsQuery direct
-  const { data: products, isLoading, isError } = usePoductsQuery();
+
+const {data: products, isProductsLoading, isError} = useProductsQuery();
+  //
     
   const navigation = useNavigation<DishesStackNavProps<"productsList">["navigation"]>();
   
   const [confirmDeleteIngredientId, setConfirmDeleteIngredientId] = useState<number | null>(null);
 
   // Loading states
-  if (isLoading && !products) return <View style={styles.center}><ActivityIndicator /></View>;
+  if (isProductsLoading && !products) return <View style={styles.center}><ActivityIndicator /></View>;
   if (isError && !products) return <View style={styles.center}><Text>Fout bij ophalen ingrediënten</Text></View>;
 
 
@@ -51,7 +54,7 @@ const ProductsListScreen = () => {
             <Image 
               style={styles.ingredientImg}
               source={{uri: item.image}}
-              defaultSource={require('../../assets/ingredient-placeholder.png')}
+              defaultSource={require('../../assets/images/product-placeholder.png')}
             />
             <View style={styles.textContainer}>
                 <Text style={styles.title}>

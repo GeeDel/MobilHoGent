@@ -3,7 +3,7 @@ import {useFormik} from 'formik';
 import * as Yup from 'yup';
 import { StatusBar } from 'expo-status-bar';
 import { useNavigation } from "@react-navigation/native";
-import { usePoductsQuery } from '../api/data';
+import { useProductsQuery } from '../api/data';
 import { useStockWithDetails,useIngredientWithDetails } from '../api/data';
 
 import { StyleSheet, Text, View,Image,  TextInput, ActivityIndicator, TouchableOpacity, TouchableOpacityProps, Button } from 'react-native';
@@ -30,7 +30,7 @@ const loginValidationScherma = Yup.object().shape({
 const ProductsAddScreen = () => {
 
   const { stock: StockDetail, isLoading } = useStockWithDetails();
-  const { data: producten, isLoading: productIsLoading } = usePoductsQuery();
+  const { data: producten, isLoading: productIsLoading } = useProductsQuery();
   const navigation =
             useNavigation<DishesStackNavProps<"dishesList">["navigation"]>();
   const imagePickerRef = useRef<TextInput>(null);
