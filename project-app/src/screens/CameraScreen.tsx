@@ -1,4 +1,6 @@
 import { View, Text, Button, Image, StyleSheet, TouchableOpacity } from "react-native";
+import { StatusBar } from "expo-status-bar";
+
 import React, { useEffect, useRef, useState } from "react";
 import { useNavigation , useRoute} from "@react-navigation/native";
 import { DishesStackNavProps } from "../navigation/navigationTypes";
@@ -81,6 +83,7 @@ const CameraScreen = () => {
               
         </>
       )}
+    <StatusBar style="auto" />
     </View>
   );
 };

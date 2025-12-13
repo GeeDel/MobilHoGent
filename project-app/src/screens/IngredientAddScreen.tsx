@@ -1,4 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
 import React from 'react';
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { DishesStackNavProps } from "../navigation/navigationTypes";
@@ -12,6 +13,8 @@ const IngredientAddScreen = () => {
   return (
     <View>
       <Text>Ingedient toevoegen voor {dish.name} met al {dish.ingredients.length} ingediënten</Text>
+      <StatusBar style="auto" />
+
     </View>
   )
 }

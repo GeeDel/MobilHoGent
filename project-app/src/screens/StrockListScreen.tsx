@@ -65,8 +65,8 @@ const StockListScreen = () => {
                       {item.Stockproduct?.name}
                     </Text>
                     <View style={styles.quantityRow}>
-                      <Text style={styles.quantity}>.
-                        {item.quantity} {item.unit}
+                      <Text style={styles.quantity}>
+                        {item.quantity} {item.Stockproduct.unit}
                       </Text>
                       <View style={[styles.stockStatus, { backgroundColor: stockStatus.color }]}>
                         <Text style={styles.stockStatusText}>{stockStatus.text}</Text>
@@ -79,7 +79,7 @@ const StockListScreen = () => {
                       Vervaldatum: {formatDate(item.expiryDate)}
                     </Text>
                     <Text style={styles.minStock}>
-                      Minimum voorraad: {item.minStock} {item.unit}
+                      Minimum voorraad: {item.minStock} {item.Stockproduct.unit}
                     </Text>
                   </View>
                 </View>

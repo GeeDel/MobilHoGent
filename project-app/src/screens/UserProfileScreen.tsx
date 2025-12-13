@@ -7,7 +7,9 @@ import {
   Image,
   TouchableOpacity,
   ActivityIndicator,
+  
 } from "react-native";
+import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView  } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native'; 
 import { DishesStackNavProps } from '../navigation/navigationTypes';
@@ -232,6 +234,7 @@ const UserProfileScreen = () => {
               <Entypo name="add-user" size={24} color="white" />
              </TouchableOpacity>
         </View>
+        <StatusBar style="auto" />
         </SafeAreaView>
     )
 }

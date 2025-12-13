@@ -8,6 +8,7 @@ import {
   ActivityIndicator,
   Modal
 } from "react-native";
+import { StatusBar } from "expo-status-bar";
 import Swipeable from "react-native-gesture-handler/ReanimatedSwipeable";
 import * as ImagePicker from "expo-image-picker";
 import { useNavigation, useRoute } from "@react-navigation/native";
@@ -46,7 +47,6 @@ const DishDetailScreen = () => {
   const { data: products, isError } = useProductsQuery();
   const updateDishMutation = useUpdateDishMutation();
   const minQuantityDishes = useAppSelector<number>((storeState) => storeState.minQuote.value);
-
 // modusbeheer
   const [editMode, setEditMode] = useState(false);
 
@@ -56,6 +56,7 @@ const DishDetailScreen = () => {
   // const [editedIngredients, setEditedIngredients] = useState<IngredientDetail[]>(dishWithDetails?.ingredientDetails || []);
   // Volgende vermijdt te veel renders....
   const [editedIngredients, setEditedIngredients] = useState<IngredientDetail[]>(() => {
+
     // Initial state gebaseerd op dishWithDetails met een nieuwe property
     return dishWithDetails?.ingredientDetails?.map(ing => ({
       ...ing,
@@ -75,6 +76,13 @@ const DishDetailScreen = () => {
       setEditedIngredients([]); // Reset als geen ingrediënten
     }
   }, [dish.id]);
+
+  // console.log("gerecht", dishWithDetails);
+  // console.log("======================================================================");
+  // console.log("ingrediënten", editedIngredients);
+
+
+
   // modal state
   const [modalVisible, setModalVisible] = useState(false);
 
@@ -82,13 +90,14 @@ const DishDetailScreen = () => {
   const hasInitialized = useRef(false);
     useEffect(() => {
     // Alleen bij eerste keer laden, of als dishWithDetails echt verandert
+      console.log("wordt herberekend in useDishWithDetails");
+  console.log("****************************************");
     if (dishWithDetails?.ingredientDetails && !hasInitialized.current) {
       setEditedIngredients(dishWithDetails.ingredientDetails.map(ing => ({
         ...ing,
         isNew: false
       })));
       hasInitialized.current = true;
-      console.log("Initial ingredients loaded");
     }
   }, [dishWithDetails]);
   //
@@ -158,9 +167,10 @@ const DishDetailScreen = () => {
     const renderIngredient = ({ item }: { item: IngredientDetail }) => {
           const isConfirmingDelete = confirmDeleteIngredientId === item.id;
           const totalStock = item.stock?.reduce((total, stockItem) => total + stockItem.quantity, 0) || 0;
-          
+     console.log("item", item) ;    
           return (
             <Swipeable
+              containerStyle={styles.itemContainer}
               renderRightActions={() => (
                 <TouchableOpacity
                   style={styles.swipeDelete}
@@ -222,7 +232,7 @@ const DishDetailScreen = () => {
                     renderItem={({ item: stockItem }) => (
                       <View key={stockItem.id} style={{ marginLeft: 10 }}>
                         <Text style={styles.stockInfo}>
-                      • {stockItem.quantity} {stockItem.unit} (vervalt: {stockItem.expiryDate})
+                      • {stockItem.quantity}  {item.unit} (vervalt: {stockItem.expiryDate})
                         {/*   {stockItem.batchNumber && ` - batch ${stockItem.batchNumber}`}   */}
                         </Text>
                       </View>
@@ -244,6 +254,7 @@ const DishDetailScreen = () => {
                 >
                   <Feather 
                     style={tempOrders.some((f) => f.id === item.id) ? styles.orderOn : styles.orderOff} 
+                    size={20}
                     name="book-open" 
                   />
                 </TouchableOpacity>
@@ -406,6 +417,7 @@ const DishDetailScreen = () => {
       )
       }
 
+      <StatusBar style="auto" />
 
     </View>
   );
@@ -425,7 +437,7 @@ const styles = StyleSheet.create({
     borderRadius: 15,
   },
   itemContainer: {
-    backgroundColor: "white",
+    backgroundColor: "#FAF4E3",
     borderRadius: 10,
     marginBottom: 16,
     padding: 16,
@@ -635,7 +647,7 @@ addButton: {
     color: "white",
   },
   orderOff:{
-    backgroundColor: "white",
+    backgroundColor: "#FAF4E3",
     color: "#ffa500",
   },
 });

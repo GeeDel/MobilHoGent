@@ -15,7 +15,7 @@ const DishesListScreen = () => {
 
 
   const isFocused = useIsFocused(); 
-  const { data: dishes =[], isLoading, isError } = useDishesQuery( {enabled: isFocused} );
+  const { data: dishes =[], isLoading, isError } = useDishesQuery(  );   // vroeger {enabled: isFocused}
   if (!isFocused) return null;
   const navigation = useNavigation<DishesStackNavProps<"dishesList">["navigation"]>();
 
@@ -67,6 +67,7 @@ const DishesListScreen = () => {
         <Text style={styles.bottomButtonText}>+</Text>
       </TouchableOpacity>
       <StatusBar style="auto" />
+
     </SafeAreaView>
   )
 }
@@ -77,19 +78,19 @@ const styles =  StyleSheet.create({
   dishContainer: {
     flex: 1,
     backgroundColor: 'white',
-    padding: 20,
+    padding: 10,
+    gap:15
   },
   itemContainer:{
-    backgroundColor: 'white',
+    backgroundColor: '#FAF4E3',
     borderRadius: 10,
     shadowColor: '#ffa500',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 5,
-    elevation: 3,
-    //width: "100%",
-    marginBottom: 16,
-    padding: 16,
+    shadowOffset: { width: 15, height: 2 },
+    shadowOpacity: 0.3,
+    shadowRadius: 25,
+    elevation: 10,
+    marginBottom: 30,
+  
   },
   foodImg: {
     width: '100%',

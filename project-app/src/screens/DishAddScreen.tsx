@@ -1,4 +1,5 @@
 import { StyleSheet, Text, View, TouchableOpacity } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
 import { useNavigation } from '@react-navigation/native';
 import React from 'react';
 import formik from 'formik';
@@ -53,6 +54,7 @@ const DishAddScreen = () => {
         </TouchableOpacity>
 
       </View>
+      <StatusBar style="auto" />
     </KeyboardAwareScrollView>
 
   )

@@ -7,12 +7,13 @@ import {
   TouchableOpacity,
   Image,
 } from "react-native";
-import Swipeable from "react-native-gesture-handler/ReanimatedSwipeable";
+import { StatusBar } from "expo-status-bar";
 import { useAppDispatch, useAppSelector } from "../hooks/reduxHooks";
 import { remove } from "../store/tempOrders/slice";
 import { useNavigation } from "@react-navigation/native";
 import { DishesStackNavProps } from "../navigation/navigationTypes";
 import {StockItem} from "../api/dataTypes";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 const TempOrdersScreen = () => {
 
@@ -22,8 +23,8 @@ const TempOrdersScreen = () => {
   const navigation = useNavigation<DishesStackNavProps<"tempOrders">["navigation"]>();
 
   return (
+    <SafeAreaView   style={styles.container}>
       <FlatList
-        style={styles.container}
         data={tempOrders}
         numColumns={2}
         renderItem={({ item }) => {
@@ -47,7 +48,9 @@ const TempOrdersScreen = () => {
           </View>
           );
         }}
-      />
+      />      
+      <StatusBar style="auto"/>
+      </SafeAreaView>
   );
 };
 

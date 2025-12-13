@@ -1,6 +1,7 @@
 import React from 'react';
 import { useRoute } from "@react-navigation/native";
 import { StyleSheet, Text, View,Image,  ActivityIndicator, TouchableOpacity } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
 import { DishesStackNavProps } from '../navigation/navigationTypes';
 import { useStockWithDetails,useIngredientWithDetails, useDishWithDetails, useDishesQuery } from '../api/data';
 import { useProductsQuery ,  useStockQuery} from '../api/data';
@@ -13,29 +14,8 @@ import { Dish, Product, StockItem, StockDetail, DishWithDetails, IngredientDetai
 
   //
 
-const seedData = async () => {
 
 
-  try {
-        // dishes
-        if (dishes){
-        for (const dish of dishes) {
-          await addDoc(collection(db, "dishes"), dish);
-        }
-        }
-
-        // stock
-        if(stock)
-        {
-        for (const stockItem of stock) {
-          await addDoc(collection(db, "stock"), stockItem);
-        }
-      }
-        console.log("Mockdata toegevoegd!");
-      } catch (err) {
-        console.error("Error seeding data", err);
-      }
-};
 
 const StockAddScreen = () => {
 // tijdelijk
@@ -44,7 +24,6 @@ const StockAddScreen = () => {
   const { data: stock, isLoading: stockLoading } = useStockQuery();
 
 
-//
     // Gebruik useRoute om de parameters te lezen
   const route = useRoute<DishesStackNavProps<"productAdd">["route"]>();
   const { productId } = route.params || {};
@@ -71,11 +50,7 @@ const StockAddScreen = () => {
       <Image source={{ uri: productIngredient?.image }} style={styles.itemImg} />
       <Text style={styles.description}>Huidige hoeveelheid in voorraad: {productDetail?.quantity} {productDetail?.unit}</Text> 
       <Text style={styles.description}>Minimale voorraad: {productDetail?.minStock} {productDetail?.unit}</Text>
-
-      <TouchableOpacity
-         onPress=  {() => seedData()} >
-        <Text style={{backgroundColor:"red"}}>Start</Text>
-      </TouchableOpacity>
+      <StatusBar style="auto" />
 
 
     </View>

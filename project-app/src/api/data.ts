@@ -9,11 +9,11 @@ import {db} from "../config/firebase"
 
 //const queryClient = useQueryClient();
 
-const fetchMockDishes = async (): Promise<Dish[]> => {
-  return new Promise((resolve) => {
-    setTimeout(() => resolve(mockDishes), 500);
-  });
-};
+// const fetchMockDishes = async (): Promise<Dish[]> => {
+//   return new Promise((resolve) => {
+//     setTimeout(() => resolve(mockDishes), 500);
+//   });
+// };
 
 // oorspronkelijk
 // const fetchMockProducts = async (): Promise<Product[]> => {
@@ -22,21 +22,21 @@ const fetchMockDishes = async (): Promise<Dish[]> => {
 //   });
 // };
 
-const fetchMockStock = async (): Promise<StockItem[]> => {
-  return new Promise((resolve) => {
-    setTimeout(() => resolve(mockStock), 400);
-  });
+// const fetchMockStock = async (): Promise<StockItem[]> => {
+//   return new Promise((resolve) => {
+//     setTimeout(() => resolve(mockStock), 400);
+//   });
+// };
+
+const fetchDishes = async (): Promise<Dish[]> => {
+  const fibaQuery = query(collection(db, "dishes"));
+  const qs = await getDocs(fibaQuery);
+  return qs.docs.map((doc) => ({
+    id: doc.data().id,
+    ...doc.data(),
+  })) as Dish[];
 };
 
-// parameter ivm controle isFocused en afhankelijk daarvan enabled
-export const useDishesQuery = (options?: { enabled?: boolean }) => {
-  return useQuery<Dish[], Error>({
-    queryKey: ["dishes"],
-    queryFn: fetchMockDishes,
-    staleTime: 1000 * 60 * 5,
-    ... options,
-  });
-};
 
 const fetchProducts = async (): Promise<Product[]> => {
   const fibaQuery = query(collection(db, "products"));
@@ -45,6 +45,15 @@ const fetchProducts = async (): Promise<Product[]> => {
     id: doc.data().id,
     ...doc.data(),
   })) as Product[];
+};
+
+const fetchStockItems = async (): Promise<StockItem[]> => {
+  const fibaQuery = query(collection(db, "stock"));
+  const qs = await getDocs(fibaQuery);
+  return qs.docs.map((doc) => ({
+    id: doc.data().id,
+    ...doc.data(),
+  })) as StockItem[];
 };
 
 // export const useProductsQuery = () => {
@@ -123,14 +132,87 @@ export const useProductsQuery = () => {
   return { ...queryResult, snapProducts, isProductsLoading };
 };
 
-
+// met mockData
+// export const useStockQuery = () => {
+//   return useQuery<StockItem[], Error>({
+//     queryKey: ["stock"],
+//     queryFn: fetchMockStock,
+//     staleTime: 1000 * 60 * 2,
+//   });
+// };
 export const useStockQuery = () => {
-  return useQuery<StockItem[], Error>({
+  const [snapStockItems, setSnapStockItems] = useState<StockItem[]>([]);
+  const [isStockLoading, setIsStockLoading] = useState(true);
+  const queryClient = useQueryClient();
+
+  // basis fetch (eenmalig, bv. voor SSR of initial load)
+  const queryResult = useQuery<StockItem[], Error>({
     queryKey: ["stock"],
-    queryFn: fetchMockStock,
-    staleTime: 1000 * 60 * 2,
+    queryFn: fetchStockItems,
+    staleTime: 1000 * 60 * 5,
   });
+
+  useEffect(() => {
+    const sisQ = query(collection(db, "stock"));
+
+    const unsubscribe = onSnapshot(sisQ, (snap) => {
+      const sis = snap.docs.map(
+        (i) => ({ id: i.data().id, ...i.data() } as StockItem) // let op: gebruik p.id ipv p.data().id
+      );
+      setSnapStockItems(sis);
+      queryClient.setQueryData(["stock"], sis);
+      setIsStockLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, [queryClient]);
+
+  return { ...queryResult, snapStockItems, isStockLoading };
+
 };
+
+// met mockdata
+// parameter ivm controle isFocused en afhankelijk daarvan enabled
+// export const useDishesQuery = (options?: { enabled?: boolean }) => {
+//   return useQuery<Dish[], Error>({
+//     queryKey: ["dishes"],
+//     queryFn: fetchMockDishes,
+//     staleTime: 1000 * 60 * 5,
+//     ... options,
+//   });
+// };
+
+export const useDishesQuery = () => {
+  const [snapDisches, setSnapDishes] = useState<Dish[]>([]);
+  const [isDishesLoading, setIsDishesLoading] = useState(true);
+  const queryClient = useQueryClient();
+
+  // basis fetch (eenmalig, bv. voor SSR of initial load)
+  const queryResult = useQuery<Dish[], Error>({
+    queryKey: ["dishes"],
+    queryFn: fetchDishes,
+    staleTime: 1000 * 60 * 5,
+  });
+
+  useEffect(() => {
+    const sisQ = query(collection(db, "dishes"));
+
+    const unsubscribe = onSnapshot(sisQ, (snap) => {
+      const sn = snap.docs.map(
+        (i) => ({ id: i.data().id, ...i.data() } as Dish) // let op: gebruik p.id ipv p.data().id
+      );
+      setSnapDishes(sn);
+      queryClient.setQueryData(["dishes"], sn);
+      setIsDishesLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, [queryClient]);
+
+  return { ...queryResult, snapDisches, isDishesLoading };
+
+};
+
 
 export const useDishWithDetails = (dishId: number) => {
   const { data: dishes, isLoading: dishesLoading } = useDishesQuery();
@@ -147,12 +229,22 @@ export const useDishWithDetails = (dishId: number) => {
       ingredientDetails: dish.ingredients.map(dishIngredient => {
         const product = products.find(ing => ing.id === dishIngredient.ingredientId);
         const stockItems = stock.filter(st => st.productId === dishIngredient.ingredientId);
-        
+      
+// console.log("product", product);
+// console.log("stock", stock),
+
+// console.log({...product!,
+//           stock: stockItems.length > 0 ? stockItems : undefined,
+//           requiredQuantity: dishIngredient.quantity,
+//           requiredUnit: product?.unit});
+console.log("****************************************")
+console.log("wordt herberekend in useDishWithDetails");
+console.log("------------------------------------------");
+
         return {
-          ...product!,
+          ...product,
           stock: stockItems.length > 0 ? stockItems : undefined,
           requiredQuantity: dishIngredient.quantity,
-          requiredUnit: dishIngredient.unit
         } as IngredientDetail;
       }).filter(ing => ing.id !== undefined)
     } as DishWithDetails;
@@ -198,33 +290,36 @@ export const useStockWithDetails = () => {
 };
 
 
-// gebruik ingredient details voor een specifiek ingredient
-export const useIngredientWithDetails = (ingredientId: number) => {
-  const { data: ingredients, isLoading: ingredientsLoading } = useProductsQuery();
-  const { data: stock, isLoading: stockLoading } = useStockQuery();
+// // gebruik ingredient details voor een specifiek ingredient
+// export const useIngredientWithDetails = (ingredientId: number) => {
+//   const { data: ingredients, isLoading: ingredientsLoading } = useProductsQuery();
+//   const { data: stock, isLoading: stockLoading } = useStockQuery();
 
-  // Memoriseer de berekening
-  const ingredientWithDetails = useMemo(() => {
-    const ingredient = ingredients?.find(ing => ing.id === ingredientId);
+//   // Memoriseer de berekening
+//   const ingredientWithDetails = useMemo(() => {
+//     const ingredient = ingredients?.find(ing => ing.id === ingredientId);
     
-    if (!ingredient) return null;
+//     if (!ingredient) return null;
     
-    const stockItems = stock?.filter(st => st.productId === ingredientId) || [];
-    
-    return {
-      ...ingredient,
-      stock: stockItems.length > 0 ? stockItems : undefined
-    };
-  }, [ingredients, stock, ingredientId]); // ingredientId toevoegen aan dependencies
+//     const stockItems = stock?.filter(st => st.productId === ingredientId) || [];
+//             console.log("usequeryIngredient",ingredient);
+//             const createdStockItem = {...ingredient, stock: stockItems};
+//         console.log("resultaat", createdStockItem);
 
-  // Stabiliseer de return waarde
-  return useMemo(() => ({
-    ingredient: ingredientWithDetails,
-    isLoading: ingredientsLoading || stockLoading,
-    error: null
-  }), [ingredientWithDetails, ingredientsLoading, stockLoading]);
-};
 
+//     return {
+//       ...ingredient,
+//       stock: stockItems.length > 0 ? stockItems : undefined
+//     };
+//   }, [ingredients, stock, ingredientId]); // ingredientId toevoegen aan dependencies
+
+//   // Stabiliseer de return waarde
+//   return useMemo(() => ({
+//     ingredient: ingredientWithDetails,
+//     isLoading: ingredientsLoading || stockLoading,
+//     error: null
+//   }), [ingredientWithDetails, ingredientsLoading, stockLoading]);
+// };
 
 
 // Voorlopige mutation hook

@@ -70,7 +70,7 @@ export const mockProducts: Product[] = [
   {
     id: 8, 
     name: "Kip",
-    path: "vlees/gehakt",
+    path: "vlees/kip",
     unit: "gram",
     image: "https://www.themealdb.com/images/media/meals/wruvqv1511880994.jpg",
     category: "Vlees"
