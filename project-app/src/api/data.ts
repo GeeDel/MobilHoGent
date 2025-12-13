@@ -213,11 +213,13 @@ export const useDishesQuery = () => {
 
 };
 
-
+// tijdelijk
+let teller= 1;
+///
 export const useDishWithDetails = (dishId: number) => {
-  const { data: dishes, isLoading: dishesLoading } = useDishesQuery();
+  const { data: dishes, isLoading: isDishesLoading } = useDishesQuery();
   const { data: products, isProductsLoading: isProductsLoading } = useProductsQuery();
-  const { data: stock, isLoading: stockLoading } = useStockQuery();
+  const { data: stock, isLoading: isStockLoading } = useStockQuery();
 
   const dishWithDetails = useMemo(() => {
     const dish = dishes?.find(d => d.id === dishId);
@@ -230,17 +232,6 @@ export const useDishWithDetails = (dishId: number) => {
         const product = products.find(ing => ing.id === dishIngredient.ingredientId);
         const stockItems = stock.filter(st => st.productId === dishIngredient.ingredientId);
       
-// console.log("product", product);
-// console.log("stock", stock),
-
-// console.log({...product!,
-//           stock: stockItems.length > 0 ? stockItems : undefined,
-//           requiredQuantity: dishIngredient.quantity,
-//           requiredUnit: product?.unit});
-console.log("****************************************")
-console.log("wordt herberekend in useDishWithDetails");
-console.log("------------------------------------------");
-
         return {
           ...product,
           stock: stockItems.length > 0 ? stockItems : undefined,
@@ -253,11 +244,13 @@ console.log("------------------------------------------");
   // Ook de return value stabiliseren met useMemo
   const result = useMemo(() => ({
     dish: dishWithDetails,
-    isLoading: dishesLoading || isProductsLoading || stockLoading,
+    isLoading: isDishesLoading || isProductsLoading || isStockLoading,
     error: null,
     refetch: () => {}
-  }), [dishWithDetails, dishesLoading, isProductsLoading, stockLoading]);
-
+  }), [dishWithDetails,  isDishesLoading, isProductsLoading, isStockLoading]);
+// tijdelijk
+teller += 1;
+//
   return result;
 };
 

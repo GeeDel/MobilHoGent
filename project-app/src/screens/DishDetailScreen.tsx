@@ -53,54 +53,35 @@ const DishDetailScreen = () => {
   // lokale edit states
   const [editedName, setEditedName] = useState(dish.name);
   const [editedImageUri, setEditedImageUri] = useState(dish.image);
-  // const [editedIngredients, setEditedIngredients] = useState<IngredientDetail[]>(dishWithDetails?.ingredientDetails || []);
-  // Volgende vermijdt te veel renders....
-  const [editedIngredients, setEditedIngredients] = useState<IngredientDetail[]>(() => {
-
-    // Initial state gebaseerd op dishWithDetails met een nieuwe property
-    return dishWithDetails?.ingredientDetails?.map(ing => ({
-      ...ing,
-      isNew: false
-    })) || [];
-  });
-   // Update als dishId verandert (navigatie naar ander gerecht)
-  useEffect(() => {
-    if (dishWithDetails?.ingredientDetails) {
-      setEditedIngredients(
-        dishWithDetails.ingredientDetails.map(ing => ({
-          ...ing,
-          isNew: false
-        }))
-      );
-    } else {
-      setEditedIngredients([]); // Reset als geen ingrediënten
-    }
-  }, [dish.id]);
-
-  // console.log("gerecht", dishWithDetails);
-  // console.log("======================================================================");
-  // console.log("ingrediënten", editedIngredients);
 
 
+  //  modal state
+ const [modalVisible, setModalVisible] = useState(false);
+ //
+const [editedIngredients, setEditedIngredients] = useState<IngredientDetail[]>([]);
 
-  // modal state
-  const [modalVisible, setModalVisible] = useState(false);
+useEffect(() => {
 
-  //oneindige lus voorkomen....
-  const hasInitialized = useRef(false);
-    useEffect(() => {
-    // Alleen bij eerste keer laden, of als dishWithDetails echt verandert
-      console.log("wordt herberekend in useDishWithDetails");
-  console.log("****************************************");
-    if (dishWithDetails?.ingredientDetails && !hasInitialized.current) {
-      setEditedIngredients(dishWithDetails.ingredientDetails.map(ing => ({
-        ...ing,
-        isNew: false
-      })));
-      hasInitialized.current = true;
-    }
-  }, [dishWithDetails]);
-  //
+const serverIngredients = dishWithDetails?.ingredientDetails ?? [];
+
+setEditedIngredients(prev =>
+  serverIngredients.map(serverIng => {
+    const localIng = prev.find(p => p.id === serverIng.id);
+    return {
+      ...serverIng,
+      name: localIng?.isNew ? localIng?.name : serverIng.name,
+      quantity: localIng?.isNew ? localIng?.requiredQuantity : serverIng.requiredQuantity,
+      isNew: localIng?.isNew ?? false,
+      unit: serverIng.unit,
+    };
+  })
+);
+setEditedName(dish?.name);
+setEditedImageUri(dish?.image);
+}, [dish, dishWithDetails, dishWithDetails?.ingredientDetails]);
+
+
+console.log(dishWithDetails);
   const [confirmDishDelete, setConfirmDishDelete] = useState(false);
   const [confirmDeleteIngredientId, setConfirmDeleteIngredientId] = useState<number | null>(null);
 
@@ -167,7 +148,7 @@ const DishDetailScreen = () => {
     const renderIngredient = ({ item }: { item: IngredientDetail }) => {
           const isConfirmingDelete = confirmDeleteIngredientId === item.id;
           const totalStock = item.stock?.reduce((total, stockItem) => total + stockItem.quantity, 0) || 0;
-     console.log("item", item) ;    
+   
           return (
             <Swipeable
               containerStyle={styles.itemContainer}
@@ -437,8 +418,8 @@ const styles = StyleSheet.create({
     borderRadius: 15,
   },
   itemContainer: {
-    backgroundColor: "#FAF4E3",
-    borderRadius: 10,
+    backgroundColor: "#FCF9E6",
+    borderRadius: 20,
     marginBottom: 16,
     padding: 16,
     flexDirection: "row",

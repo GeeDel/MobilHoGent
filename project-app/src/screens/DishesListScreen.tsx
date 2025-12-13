@@ -82,7 +82,7 @@ const styles =  StyleSheet.create({
     gap:15
   },
   itemContainer:{
-    backgroundColor: '#FAF4E3',
+    backgroundColor: "#FCF9E6",
     borderRadius: 10,
     shadowColor: '#ffa500',
     shadowOffset: { width: 15, height: 2 },
