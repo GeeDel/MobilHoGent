@@ -33,7 +33,8 @@ const fetchDishes = async (): Promise<Dish[]> => {
   const qs = await getDocs(fibaQuery);
   return qs.docs.map((doc) => ({
     id: doc.data().id,
-    ...doc.data(),
+    ...doc.data()
+    ,
   })) as Dish[];
 };
 
@@ -121,6 +122,8 @@ export const useProductsQuery = () => {
       const prods = snap.docs.map(
         (p) => ({ id: p.data().id, ...p.data() } as Product) // let op: gebruik p.id ipv p.data().id
       );
+     prods?.sort((p,q) => { return p.name.toUpperCase() <= q.name.toUpperCase() ? -1 : 1 });
+      
       setSnapProducts(prods);
       queryClient.setQueryData(["products"], prods);
       setIsProductsLoading(false);
@@ -199,8 +202,10 @@ export const useDishesQuery = () => {
 
     const unsubscribe = onSnapshot(sisQ, (snap) => {
       const sn = snap.docs.map(
-        (i) => ({ id: i.data().id, ...i.data() } as Dish) // let op: gebruik p.id ipv p.data().id
+        (i) => ({ id: i.data().id, ...i.data() } as Dish) // let op: verschil in gebruik p.id en p.data().id
       );
+      sn.sort((p,q) => { return p.name.toUpperCase() <= q.name.toUpperCase() ? -1 : 1 })
+
       setSnapDishes(sn);
       queryClient.setQueryData(["dishes"], sn);
       setIsDishesLoading(false);
@@ -213,9 +218,7 @@ export const useDishesQuery = () => {
 
 };
 
-// tijdelijk
-let teller= 1;
-///
+
 export const useDishWithDetails = (dishId: number) => {
   const { data: dishes, isLoading: isDishesLoading } = useDishesQuery();
   const { data: products, isProductsLoading: isProductsLoading } = useProductsQuery();
@@ -238,6 +241,7 @@ export const useDishWithDetails = (dishId: number) => {
           requiredQuantity: dishIngredient.quantity,
         } as IngredientDetail;
       }).filter(ing => ing.id !== undefined)
+      .sort((p,q) => { return p.name.toUpperCase() <= q.name.toUpperCase() ? -1 : 1 })
     } as DishWithDetails;
   }, [dishes, products, stock, dishId]);
 
@@ -248,13 +252,10 @@ export const useDishWithDetails = (dishId: number) => {
     error: null,
     refetch: () => {}
   }), [dishWithDetails,  isDishesLoading, isProductsLoading, isStockLoading]);
-// tijdelijk
-teller += 1;
-//
   return result;
 };
 
-// Verbeterde hook voor stock met details
+// hook voor stock met details
 export const useStockWithDetails = () => {
   const { data: stock, isLoading: stockLoading } = useStockQuery();
   const { data: products, isLoading: productsLoading } = useProductsQuery();
@@ -271,7 +272,9 @@ export const useStockWithDetails = () => {
           ...stockItem,
           Stockproduct: product
         };
-      });
+      })
+      .sort((p,q) => { return p.Stockproduct.name.toUpperCase() <= q.Stockproduct.name.toUpperCase() ? -1 : 1 })
+;
   }, [stock, products]); // Alleen herberekenen als stock of products veranderen
 
   // Stabiliseer ook de return waarde

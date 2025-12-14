@@ -8,6 +8,23 @@ import {
   ActivityIndicator,
   Modal
 } from "react-native";
+import {
+  addDoc,
+  collection,
+  deleteDoc,
+  doc,
+  FieldValue,
+  getDocs,
+  onSnapshot,
+  orderBy,
+  query,
+  serverTimestamp,
+  setDoc,
+  Unsubscribe,
+  where,
+} from "firebase/firestore";
+import { useAppDispatch, useAppSelector } from "../hooks/reduxHooks";
+import { add, remove } from "../store/tempOrders/slice";
 import { StatusBar } from "expo-status-bar";
 import Swipeable from "react-native-gesture-handler/ReanimatedSwipeable";
 import * as ImagePicker from "expo-image-picker";
@@ -17,8 +34,7 @@ import { FlatList } from "react-native-gesture-handler";
 import { useDishWithDetails, useProductsQuery } from "../api/data";
 import { useUpdateDishMutation } from "../api/data";
 import { IngredientDetail } from "../api/dataTypes";
-import { useAppDispatch, useAppSelector } from "../hooks/reduxHooks";
-import { add, remove } from "../store/tempOrders/slice";
+
 import IngredientModal from "../components/IngredientModal";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import Feather from '@expo/vector-icons/Feather';
@@ -49,39 +65,46 @@ const DishDetailScreen = () => {
   const minQuantityDishes = useAppSelector<number>((storeState) => storeState.minQuote.value);
 // modusbeheer
   const [editMode, setEditMode] = useState(false);
-
-  // lokale edit states
+  const [serverUpdate, setServerUpdate] = useState(true);
+  // edit states
   const [editedName, setEditedName] = useState(dish.name);
   const [editedImageUri, setEditedImageUri] = useState(dish.image);
-
-
-  //  modal state
+  const [editedIngredients, setEditedIngredients] = useState<IngredientDetail[]>([]);
+    //  modal state
  const [modalVisible, setModalVisible] = useState(false);
  //
-const [editedIngredients, setEditedIngredients] = useState<IngredientDetail[]>([]);
+useEffect(() => {
+  if (dishWithDetails ) {
+    if( !editMode){
+      setEditedName( dishWithDetails.name);
+      setEditedImageUri(dishWithDetails.image);      
+    } else{
+      // aanduiding dat servergegeven in de tssentijd zijn gewijzigd
+
+    }
+  }
+}, [dishWithDetails])
+
+//
 
 useEffect(() => {
+  const serverIngredients = dishWithDetails?.ingredientDetails ?? [];
 
-const serverIngredients = dishWithDetails?.ingredientDetails ?? [];
-
-setEditedIngredients(prev =>
-  serverIngredients.map(serverIng => {
-    const localIng = prev.find(p => p.id === serverIng.id);
-    return {
-      ...serverIng,
-      name: localIng?.isNew ? localIng?.name : serverIng.name,
-      quantity: localIng?.isNew ? localIng?.requiredQuantity : serverIng.requiredQuantity,
-      isNew: localIng?.isNew ?? false,
-      unit: serverIng.unit,
-    };
-  })
+  setEditedIngredients(prev =>
+    serverIngredients.map(serverIng => {
+      const localIng = prev.find(p => p.id === serverIng.id);
+      return {
+        ...serverIng,
+        name: localIng?.isNew && !editMode ? localIng?.name : serverIng.name,
+        quantity: localIng?.isNew && !editMode ? localIng?.requiredQuantity : serverIng.requiredQuantity,
+        isNew: localIng?.isNew ?? false,
+        unit: serverIng.unit,
+      };
+    })
 );
-setEditedName(dish?.name);
-setEditedImageUri(dish?.image);
-}, [dish, dishWithDetails, dishWithDetails?.ingredientDetails]);
+}, [dishWithDetails?.ingredientDetails]);
 
 
-console.log(dishWithDetails);
   const [confirmDishDelete, setConfirmDishDelete] = useState(false);
   const [confirmDeleteIngredientId, setConfirmDeleteIngredientId] = useState<number | null>(null);
 
