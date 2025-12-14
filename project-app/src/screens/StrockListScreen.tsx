@@ -160,6 +160,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   title: {
+    fontFamily: "AppFont",
     fontSize: 18,
     color: '#333',
     fontWeight: 'bold',
@@ -172,36 +173,43 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   quantity: {
+    fontFamily: "AppFont",
     fontSize: 16,
     color: '#666',
     fontWeight: '600',
   },
   stockStatus: {
+    fontFamily: "AppFont",
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 12,
   },
   stockStatusText: {
+    fontFamily: "AppFont",
     color: 'white',
     fontSize: 10,
     fontWeight: 'bold',
   },
   category: {
+    fontFamily: "AppFont",
     fontSize: 14,
     color: '#888',
     fontStyle: 'italic',
     marginBottom: 4,
   },
   expiryDate: {
+    fontFamily: "AppFont",
     fontSize: 12,
     color: '#666',
     marginBottom: 2,
   },
   minStock: {
+    fontFamily: "AppFont",
     fontSize: 12,
     color: '#999',
   },
   emptyText: {
+    fontFamily: "AppFont",
     textAlign: 'center',
     fontSize: 16,
     color: '#666',
@@ -219,6 +227,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   bottomButtonText: {
+    fontFamily: "AppFont",
     color: "white",
     fontSize: 30,
     fontWeight: "bold",

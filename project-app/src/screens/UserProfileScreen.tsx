@@ -249,6 +249,7 @@ container: {
 
 },
 subTitle: {
+    fontFamily: "Appfont",
     fontSize: 18,
     color: "#ffa500",
     marginVertical: 10,
@@ -262,17 +263,21 @@ dishImg: {
 },
 
 text:{
+      fontFamily: "Appfont",
+      fontSize:14,
       color: "#ffa500",
       flexDirection: "row",
       justifyContent: "flex-start",
       marginLeft:10
   },
   errorTextContainer: {
+    fontFamily: "Appfont",
     flexDirection: "row",
     alignItems: "center",
     height : 50,
   },
   errorText: {
+    fontFamily: "Appfont",
     color: "red",
     marginTop: 4,
     fontSize: 12,

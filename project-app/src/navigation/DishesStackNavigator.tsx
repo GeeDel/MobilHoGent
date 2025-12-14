@@ -43,8 +43,8 @@ const DishesStackNavigator = () => {
               //     </Text>
               //   </View>
               // ),
-
-            headerTitle: () => (
+            
+            headerTitle: (style) => (
               <Image
                 style={styles.logo}
                 source={require("../../assets/Organisation/logo.png")}
@@ -54,18 +54,18 @@ const DishesStackNavigator = () => {
             headerStyle: {
                 backgroundColor: "white",
               },
-              headerTintColor: "#fa9702",
-              headerRight: () => (
-                  <MaterialCommunityIcons
-                    name="logout"
-                    size={24}
-                    color="#ffa500"
-                    style={{ marginRight: 15 }}
-                    // onPress={() => navigation.navigate("login")}
-                    onPress={handleLogout}
+            headerTintColor: "#fa9702",
+            headerRight: () => (
+                <MaterialCommunityIcons
+                  name="logout"
+                  size={34}
+                  color="#ffa500"
+                  style={{ marginRight: 15 }}
+                  // onPress={() => navigation.navigate("login")}
+                  onPress={handleLogout}
 
-                  />
-             ),
+                />
+            ),
             }}>
  
             <DishesStack.Screen name="dishesTab" component={DishesTabNavigator} />
@@ -103,24 +103,10 @@ const styles =  StyleSheet.create({
     height:125
   },
   title: {
+    fontFamily: "AppFont",
     fontSize: 20,
     color: '#ffa500',
     marginBottom: 10,
-  },
-  description: {
-    fontSize: 14,
-    color: '#666',
-    lineHeight: 20,
-    padding: 3,
-  },
-  foodButtons: {
-    position: 'absolute',
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    alignItems: 'flex-end',
-    gap: 10,
-    bottom: 5,
-    right: 5,
   },
    center: { flex: 1, alignItems: "center", justifyContent: "center" },
 });

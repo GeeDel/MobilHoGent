@@ -128,6 +128,7 @@ const styles = StyleSheet.create({
     width: 275,
   },
   text:{
+    fontFamily: "AppFont",
     color: "white",
     fontSize: 28
   }

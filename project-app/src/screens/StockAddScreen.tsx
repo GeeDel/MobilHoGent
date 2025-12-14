@@ -67,11 +67,13 @@ const styles = StyleSheet.create({
     borderRadius: 15,
   },
   title: {
+    fontFamily: "AppFont",
     fontSize: 25,
     color: "#ffa500",
     marginBottom: 10,
   },
   description: {
+    fontFamily: "AppFont",
     fontSize: 14,
     lineHeight: 20,
   },

@@ -86,6 +86,7 @@ const styles = StyleSheet.create({
     marginRight: 10,
   },
   itemText: {
+    fontFamily: "AppFont",
     fontWeight: 'bold',
     textAlign: 'left',
   },

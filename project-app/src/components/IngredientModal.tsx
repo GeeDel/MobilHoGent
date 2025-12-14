@@ -110,14 +110,14 @@ export default IngredientModal;
 
 const styles = StyleSheet.create({
   modalContainer: { flex: 1, backgroundColor: "white", padding: 20 , width: "60%"},
-  subTitle: { fontSize: 18, fontStyle: "italic", color: "#ffa500", marginVertical: 10 },
-  searchInput: { borderWidth: 1, borderColor: "#ccc", padding: 8, marginBottom: 10 },
-  toggleText: { color: "#ffa500", marginBottom: 10 },
+  subTitle: {     fontFamily: "AppFont", fontSize: 18, fontStyle: "italic", color: "#ffa500", marginVertical: 10 },
+  searchInput: {     fontFamily: "AppFont",borderWidth: 1, borderColor: "#ccc", padding: 8, marginBottom: 10 },
+  toggleText: {     fontFamily: "AppFont", color: "#ffa500", marginBottom: 10 },
   itemContainer: { flexDirection: "row", alignItems: "center", padding: 10, marginBottom: 8 },
   selectedItem: { backgroundColor: "#ffe5b4", borderRadius: 8 },
   itemImg: { width: 40, height: 40, borderRadius: 10, marginRight: 10 },
-  description: { fontSize: 14 },
+  description: {     fontFamily: "AppFont",fontSize: 14 },
   confirmRow: { flexDirection: "row", gap: 12, marginTop: 20 },
-  confirmYes: { color: "green", fontWeight: "bold" },
-  confirmNo: { color: "red", fontWeight: "bold" },
+  confirmYes: {     fontFamily: "AppFont", color: "green", fontWeight: "bold" },
+  confirmNo: {     fontFamily: "AppFont",color: "red", fontWeight: "bold" },
 });

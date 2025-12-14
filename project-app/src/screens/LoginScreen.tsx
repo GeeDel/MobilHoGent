@@ -146,6 +146,7 @@ const styles = StyleSheet.create({
     height : 50,
   },
   ownText: {
+    fontFamily: "AppFont",
     fontSize: 16,
     marginBottom: 20,
     color: "#ffa500",
@@ -165,6 +166,7 @@ const styles = StyleSheet.create({
     color: "#ffa500",
   },
   errorText: {
+    fontFamily: "AppFont",
     color: "red",
     marginTop: 4,
     fontSize: 12,

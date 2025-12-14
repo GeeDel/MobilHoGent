@@ -17,12 +17,19 @@ import * as SplashScreen from "expo-splash-screen";
 import { onAuthStateChanged, User } from "firebase/auth";
 import { auth } from "./src/config/firebase";
 
+import { useFonts } from "expo-font";
+
 const queryClient = new QueryClient();
 
 export default function App() {
 
   const [user, setUser] = useState<User | null>(null);
   const [isAuthLoading, setIsAuthLoading] = useState(true);
+  const [fontLoaded, fontError] = useFonts({
+   // Bitcount: require("./assets/fonts/Bitcount.ttf"),
+     AppFont: require("./assets/fonts/MouldyCheeseRegular-WyMWG.ttf")
+  });
+
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
@@ -32,11 +39,7 @@ export default function App() {
     return () => unsubscribe();  // hier veranderd er stond unsubscribe
   }, []);
 
-  useEffect(() => {
-    if (!isAuthLoading) {
-      SplashScreen.hideAsync();
-    }
-  }, [isAuthLoading]);
+
 
   if (isAuthLoading) {
     // hier stond return null;
@@ -44,6 +47,14 @@ export default function App() {
         <ActivityIndicator size="large" />
       </View>
   }
+  
+  useEffect(() => {
+    if (!isAuthLoading) {
+      SplashScreen.hideAsync();
+    }
+  }, [isAuthLoading]);
+
+
  return (
     <Provider store={store}>
       <PersistGate persistor={persistor}>

@@ -140,37 +140,40 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   title: {
+    fontFamily: "AppFont",
     fontSize: 20,
     color: '#ffa500', 
     fontWeight: 'bold',
     marginBottom: 4,
   },
   subtitle: {
+    fontFamily: "AppFont",
     fontSize: 16,
     color: '#ffa500', 
     fontWeight: 'bold',
     marginBottom: 4,
   },
-  category: {
+  category: { 
+    fontFamily: "AppFont",
     fontSize: 14,
     color: '#666',
     fontStyle: 'italic',
   },
   details: {
+    fontFamily: "AppFont",
     borderTopWidth: 1,
     borderTopColor: '#f0f0f0',
     paddingTop: 12,
   },
   unit: {
+    fontFamily: "AppFont",
     fontSize: 14,
     color: '#333',
     marginBottom: 4,
   },
-  path: {
-    fontSize: 12,
-    color: '#888',
-  },
+
   emptyText: {
+    fontFamily: "AppFont",
     textAlign: 'center',
     fontSize: 16,
     color: '#666',

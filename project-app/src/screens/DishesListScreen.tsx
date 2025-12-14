@@ -25,7 +25,6 @@ const DishesListScreen = () => {
   if (isLoading && !dishes) return <View style={styles.center}><ActivityIndicator /></View>;
   if (isError && !dishes) return <View style={styles.center}><Text>Fout bij ophalen</Text></View>;
 
-
   return (
     <SafeAreaView style={styles.dishContainer}>
       <FlatList
@@ -102,21 +101,17 @@ const styles =  StyleSheet.create({
     shadowRadius: 5,
   },
   title: {
+    fontFamily: "AppFont",
     fontSize: 25,
     color: '#ffa500',
     marginBottom: 10,
   },
   subTitle: {
+    fontFamily: "AppFont",
     fontSize: 18,
     fontStyle: "italic",
     color: '#ffa500',
     marginBottom: 10,
-  },
-  description: {
-    fontSize: 14,
-    color: '',
-    lineHeight: 20,
-    padding: 3,
   },
   buttonRow: {
     flexDirection: "row",

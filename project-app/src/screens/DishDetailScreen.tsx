@@ -1,4 +1,11 @@
-import React, { useState , useEffect, useRef} from "react";
+{/*
+  "Controleer of dishToUpdate bij setDoc nog steeds alle velden bevat die mijn Dish type verwacht (zoals ingredients).
+   Toon mij in de console vóór de update wat er exact in dishToUpdate zit, en vergelijk dat met wat er in Firestore staat na de update.
+   Als velden ontbreken, hoe kan ik zorgen dat setDoc met {merge:true} enkel de gewijzigde velden overschrijft en de rest behoudt?"
+*/}
+
+
+import React, { useState , useEffect} from "react";
 import {
   StyleSheet,
   Text,
@@ -13,6 +20,7 @@ import {
   collection,
   deleteDoc,
   doc,
+  documentId,
   FieldValue,
   getDocs,
   onSnapshot,
@@ -34,6 +42,7 @@ import { FlatList } from "react-native-gesture-handler";
 import { useDishWithDetails, useProductsQuery } from "../api/data";
 import { useUpdateDishMutation } from "../api/data";
 import { IngredientDetail } from "../api/dataTypes";
+import { db } from "../config/firebase";
 
 import IngredientModal from "../components/IngredientModal";
 import Ionicons from "@expo/vector-icons/Ionicons";
@@ -41,14 +50,19 @@ import Feather from '@expo/vector-icons/Feather';
 import Entypo from '@expo/vector-icons/Entypo';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import AntDesign from '@expo/vector-icons/AntDesign';
 import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
 import {useFormik} from 'formik';
 import * as Yup from 'yup';
 import AppTextInput from '../components/AppTextInput';
 
-const loginValidationScherma = Yup.object().shape({
+const detailValidationScherma = Yup.object().shape({
   name: Yup.string().min(2,"Minstens 2 karakters").required("Het gerecht moet een naam hebben."),
-  unit: Yup.number().min(1,"Minstens 1").required("Invoer verplicht."),
+  ingredients: Yup.array().of(
+    Yup.object({
+      requiredQuantity: Yup.number().positive('Aantal moet positief zijn').required('Hoeveelheid is verplicht'),
+    })
+  ).min(1, 'Er moet ten minste één ingrediënt zijn'),
 })
 
 
@@ -65,7 +79,8 @@ const DishDetailScreen = () => {
   const minQuantityDishes = useAppSelector<number>((storeState) => storeState.minQuote.value);
 // modusbeheer
   const [editMode, setEditMode] = useState(false);
-  const [serverUpdate, setServerUpdate] = useState(true);
+const [serverError, setServerError] = useState(false);
+
   // edit states
   const [editedName, setEditedName] = useState(dish.name);
   const [editedImageUri, setEditedImageUri] = useState(dish.image);
@@ -73,6 +88,10 @@ const DishDetailScreen = () => {
     //  modal state
  const [modalVisible, setModalVisible] = useState(false);
  //
+  
+
+
+
 useEffect(() => {
   if (dishWithDetails ) {
     if( !editMode){
@@ -103,7 +122,6 @@ useEffect(() => {
     })
 );
 }, [dishWithDetails?.ingredientDetails]);
-
 
   const [confirmDishDelete, setConfirmDishDelete] = useState(false);
   const [confirmDeleteIngredientId, setConfirmDeleteIngredientId] = useState<number | null>(null);
@@ -136,28 +154,37 @@ useEffect(() => {
     setEditMode(false);
   };
 
-  //   const handleSaveIngredients = () => {
-  //   // Hier zou je de API call doen om de ingrediënten op te slaan
-  //   const newIngredients = editedIngredients.filter(ing => ing.isNew);
-  //   const existingIngredients = editedIngredients.filter(ing => !ing.isNew);
-    
-  //   console.log('Nieuwe ingrediënten:', newIngredients);
-  //   console.log('Bestaande ingrediënten:', existingIngredients);
-    
-  //   // Voor nieuwe ingrediënten: standaard hoeveelheid instellen of user laten invullen
-  //   alert( `${newIngredients.length} nieuwe ingrediënten toegevoegd: pas de hoeveelheden aan`);
-  // };
 
-  // const handleQuantityEdit = (ingredientId: number, newQuantity: number) => {
-  //   setEditedIngredients(prev => 
-  //     prev.map(ing => 
-  //       ing.id === ingredientId 
-  //         ? { ...ing, requiredQuantity: newQuantity }
-  //         : ing
-  //     )
-  //   );
-  // };
+console.log("dwd", dishWithDetails);
 
+
+const handleUpdate = async () => {
+
+ console.log("start handleUpdate");
+  const dishToUpdate = {
+    name: editedName,
+    image: editedImageUri,
+    ingredients: editedIngredients
+  };
+  
+  try{
+    const docRef = doc(db, `dishes`, dish.docId);  
+console.log("docId", dish.docId);
+console.log("---------------------------------");
+console.log(dishToUpdate);
+  //  await setDoc(docRef, dishToUpdate, {merge:true});
+    setServerError(false);
+    setEditMode(false);
+  } catch (error) {
+      console.log(error);
+      setServerError(true);
+  };
+};
+    const { setFieldValue, handleChange, handleBlur, handleSubmit, values, errors, touched } = useFormik({
+      validationSchema: detailValidationScherma,
+      initialValues: { name: dish.name , image:editedImageUri,  ingredients: dishWithDetails?.ingredientDetails},
+      onSubmit: () => { setEditedName(values.name)},
+      });
 
   if (isLoading) {
     return (
@@ -201,16 +228,20 @@ useEffect(() => {
                       placeholder=""
                       value={String(item.requiredQuantity)}
                       keyboardType="numeric"
-                      onChangeText={(val) => {
-                        const updated = editedIngredients.map(i =>
+                      onChangeText={(val: string) => {
+                        const updated = values.ingredients?.map(i =>
                           i.id === item.id ? { ...i, requiredQuantity: Number(val) } : i
-                        );
+                        ) || [];
                         setEditedIngredients(updated);
+                        setFieldValue('ingredients', updated);
                       }}
                       onSubmitEditing={() => {
-                        setEditedIngredients(prev => 
-                          prev.map(i => i.id === item.id ? {...i, isNew: false} : i)
-                        );
+                        const updated = values.ingredients?.map(i =>
+                          i.id === item.id ? { ...i, isNew: false } : i
+                        ) || [];
+                        setFieldValue('ingredients', updated) ;
+                        setEditedIngredients(updated);
+
                       }}
                     />
                   </View>
@@ -288,8 +319,21 @@ useEffect(() => {
           );
       };
 
+
+
   return (
     <View style={styles.dishContainer}>
+  
+      { (serverError) && (
+          <TouchableOpacity style={styles.errorTextContainer}
+            onPress={() => setServerError(false)} 
+          >
+              <Text>Serverfout</Text>
+              <AntDesign name="close" size={24} color="white" style={{position:"absolute", right:5, top:5}} />
+          </TouchableOpacity>
+      )
+      }
+
       <Swipeable
         renderRightActions={() => (
           <TouchableOpacity
@@ -312,8 +356,14 @@ useEffect(() => {
           {editMode ? (
             <AppTextInput
               icon = { (color)  => <MaterialCommunityIcons name="rename" size={18} color={color}/>} 
-              value={editedName}
-              onChangeText={setEditedName}
+              value={values.name ?? ""}
+              onSubmitEditing={() => { handleSubmit}}
+              onChangeText={handleChange("name")}
+              onBlur={handleBlur("name")}
+              keyboardType="default"
+              error={errors.name}
+              touched={touched.name}
+              returnKeyType="next"
             />
           ) : (
             <Text style={styles.title}>{editedName}</Text>
@@ -346,19 +396,22 @@ useEffect(() => {
         </View>
       )}
       <Text style={styles.subTitle}>Ingrediënten</Text>
+      <View style={styles.confirmRow}>
+        <Entypo name="cross" size={24} color="red"/>
+        <Text style={styles.text}>= onvoldoende voor {minQuantityDishes} gerechten.</Text>
+      </View>
       {dishWithDetails?.ingredientDetails && editedIngredients.length > 0 ? (
         <FlatList
           data= {editedIngredients}
           keyExtractor={(item) => item.id?.toString() || Math.random().toString()}
-          renderItem={renderIngredient}
+          renderItem={ renderIngredient}
+          //renderItem={renderIngredient}
         />
+  
       ) : (
         <Text style={styles.noIngredients}>Geen ingrediënten gevonden</Text>
       )}
-      <View style={styles.confirmRow}>
-        <Entypo name="cross" size={24} color="red"/>
-        <Text>: onvoldoende voor {minQuantityDishes} gerechten.</Text>
-      </View>
+
       <Text style={styles.subTitle}>Bereiding</Text>
         <Text style={styles.description}>
           Dit is de bereiding.
@@ -368,7 +421,7 @@ useEffect(() => {
       <IngredientModal
         visible={modalVisible}
         onClose={() => setModalVisible(false)}
-        allProducts={products || []} // lijst van alle beschikbare producten
+        allProducts={products || []} // typering producten of leeg 
         selectedIngredients={editedIngredients}
         onConfirm={(newSelection) => {
           setEditedIngredients(newSelection)}}
@@ -379,7 +432,7 @@ useEffect(() => {
           {/* Opslaan (links) */}
           <TouchableOpacity 
             style={[styles.circleButton, styles.saveButton]}
-            onPress={handleSave}
+            onPress={handleUpdate}
           >
             <MaterialCommunityIcons 
               name="content-save-all-outline" 
@@ -466,28 +519,41 @@ const styles = StyleSheet.create({
     borderRadius: 20,
   },
     imageButtonText: {
+    
     color: 'white',
+    fontFamily: "AppFont",
     fontWeight: 'bold',
     fontSize: 14,
   },
 
   title: {
+    fontFamily: "AppFont",
     fontSize: 25,
     color: "#ffa500",
     marginBottom: 10,
   },
   subTitle: {
+    fontFamily: "AppFont",
     fontSize: 18,
     fontStyle: "italic",
     color: "#ffa500",
     marginVertical: 10,
   },
+  text:{
+        fontFamily: "Appfont",
+        color: "#ffa500",
+        flexDirection: "row",
+        justifyContent: "flex-start",
+        marginLeft:10
+    },
   description: {
+    fontFamily: "AppFont",
     fontSize: 14,
     lineHeight: 20,
     marginRight:4,
   },
   quantityInput: { 
+    fontFamily: "AppFont",
     borderWidth: 1,
     padding: 4,
     width: 60
@@ -591,6 +657,7 @@ addButton: {
     alignItems: 'center',
   },
   footerButtonText: {
+    fontFamily: "AppFont",
     color: 'white',
     fontSize: 12,
     marginTop: 4,
@@ -598,12 +665,14 @@ addButton: {
   },
 
   bottomButtonText: {
+    fontFamily: "AppFont",
     color: "white",
     fontSize: 18,
     fontWeight: "bold",
   },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
   noIngredients: {
+    fontFamily: "AppFont",
     textAlign: "center",
     fontSize: 16,
     color: "#666",
@@ -629,10 +698,12 @@ addButton: {
     marginTop: 5,
   },
   stockInfo: {
+    fontFamily: "AppFont",
     fontSize: 12,
     color: '#666',
     marginTop: 2,
   },
+
   confirmYes: { color: "red", fontWeight: "bold" },
   confirmNo: { color: "green", fontWeight: "bold" },
   orderButton: {
@@ -653,6 +724,13 @@ addButton: {
   orderOff:{
     backgroundColor: "#FAF4E3",
     color: "#ffa500",
+  },
+  errorTextContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    height : 50,
+    backgroundColor:"#FF8A8A",
+    marginBottom: 10
   },
 });
 

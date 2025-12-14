@@ -202,7 +202,12 @@ export const useDishesQuery = () => {
 
     const unsubscribe = onSnapshot(sisQ, (snap) => {
       const sn = snap.docs.map(
-        (i) => ({ id: i.data().id, ...i.data() } as Dish) // let op: verschil in gebruik p.id en p.data().id
+        (i) => ( { 
+          id: i.data().id, 
+          docId: i.id,
+          ...i.data(),
+
+        } as Dish) // let op: verschil in gebruik p.id en p.data().id
       );
       sn.sort((p,q) => { return p.name.toUpperCase() <= q.name.toUpperCase() ? -1 : 1 })
 

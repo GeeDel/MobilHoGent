@@ -16,11 +16,12 @@ const DishesDrawerNavigator = () => {
     <MyDrawer.Navigator
         screenOptions={{
         headerStyle: {
-          backgroundColor: "#ffa500",
+          backgroundColor: "#ffa500",         
         },
         headerTintColor: "#F7CC8B",
         drawerStyle: {
           backgroundColor: "#f5ecde",
+    
         },
         drawerActiveBackgroundColor: "#ffa500",
         drawerActiveTintColor: "white",
@@ -32,6 +33,9 @@ const DishesDrawerNavigator = () => {
         options={{
           title: "Over ons",
           headerShown: true,
+          headerTitleStyle:{
+                fontFamily: "AppFont",
+          }
         }}
         component={AboutScreen}>
       </MyDrawer.Screen>
@@ -40,6 +44,9 @@ const DishesDrawerNavigator = () => {
         options={{
           title: "Instellingen",
           headerShown: true,
+          headerTitleStyle:{
+                fontFamily: "AppFont",
+          }
         }}
         component={SettingsScreen}>
       </MyDrawer.Screen>
@@ -48,6 +55,9 @@ const DishesDrawerNavigator = () => {
         options={{
           title: "Producten",
           headerShown: true,
+          headerTitleStyle:{
+                fontFamily: "AppFont",
+          }
         }}
         component={ProductsListScreen}>
       </MyDrawer.Screen>
@@ -56,6 +66,10 @@ const DishesDrawerNavigator = () => {
         options={{
           title: "Gebruiker",
           headerShown: true,
+          headerTitleStyle:{
+                fontFamily: "AppFont",
+          }
+  
         }}
         component={UserProfileScreen}>
       </MyDrawer.Screen>

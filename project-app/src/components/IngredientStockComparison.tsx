@@ -34,7 +34,7 @@ export const IngredientStockComparison: React.FC<IngredientStockComparisonProps>
       {!enoughIngredients && (
         <View style={{ flexDirection: 'row', justifyContent:"flex-start", alignItems: 'center' }}>
           <Entypo name="cross" size={24} color="red" />
-          <Text style={{ marginLeft: 8, color:"red", fontSize:12 }}>
+          <Text style={{     fontFamily: "AppFont", marginLeft: 8, color:"red", fontSize:12 }}>
             Voor minstens één ingrediënt onvoldoende voor {minQuantityDishes} gerechten.
           </Text>
         </View>

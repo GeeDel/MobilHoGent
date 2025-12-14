@@ -54,15 +54,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: 5,
   },
   textInput: {
+    fontFamily: "AppFont",
     flex: 1,
     color: "#ffa500",
   },
   errorText: {
+    fontFamily: "AppFont",
     color: "red",
     marginTop: 4,
     fontSize: 12,
     textAlign: "left",
-    width: "60%",
+    width: "90%",
   },
   icon: {
   

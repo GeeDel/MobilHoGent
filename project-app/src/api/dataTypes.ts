@@ -6,6 +6,7 @@ export interface Dish {
   image: string;
   isDeleted: boolean;
   ingredients: DishIngredient[];
+  docId: string;    // domweg fout bij initialisatie firestore 
 }
 
 export interface DishIngredient {

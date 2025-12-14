@@ -180,9 +180,10 @@ const styles = StyleSheet.create({
   },
 
   fakePlaceHoldertext:{
-      color: "#FFDC94",
-      flexDirection: "row",
-      justifyContent: "flex-start"
+    fontFamily: "AppFont",
+    color: "#FFDC94",
+    flexDirection: "row",
+    justifyContent: "flex-start"
   },
   touchable: {
     backgroundColor: "#ffa500",
@@ -196,6 +197,7 @@ const styles = StyleSheet.create({
     borderRadius: 15,
   },
   title: {
+    fontFamily: "AppFont",
     fontSize: 25,
     color: "#ffa500",
     marginBottom: 10,

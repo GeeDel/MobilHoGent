@@ -181,7 +181,8 @@ const styles = StyleSheet.create({
     alignItems:"center",
     gap: 20,
   },
-    title: {
+  title: {
+    fontFamily: "AppFont",
     fontSize: 25,
     color: "#ffa500",
     marginBottom: 10,
@@ -205,6 +206,7 @@ const styles = StyleSheet.create({
     height : 50,
   },
   text: {
+    fontFamily: "AppFont",
     fontSize: 16,
     marginBottom: 20,
     color: "#ffa500",
@@ -224,6 +226,7 @@ const styles = StyleSheet.create({
     color: "#ffa500",
   },
   errorText: {
+    fontFamily: "AppFont",
     color: "red",
     marginTop: 4,
     fontSize: 12,
