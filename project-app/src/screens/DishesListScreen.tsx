@@ -34,7 +34,7 @@ const DishesListScreen = () => {
           <TouchableOpacity 
           style={styles.itemContainer}
           onPress={() => {
-              navigation.navigate("dishDetail", { dish: item });
+              navigation.navigate("dishDetail", {id : item.id});
             }}
           >
           <Text style={styles.title}>

@@ -1,12 +1,12 @@
 // Vereenvoudigde types voor NoSQL
 export interface Dish {
-  id: number;
+  id: string;
   name: string;
   path: string;
   image: string;
   isDeleted: boolean;
   ingredients: DishIngredient[];
-  docId: string;    // domweg fout bij initialisatie firestore 
+ // docId: string;    // domweg fout bij initialisatie firestore 
 }
 
 export interface DishIngredient {

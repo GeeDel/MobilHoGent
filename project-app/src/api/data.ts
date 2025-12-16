@@ -2,7 +2,7 @@ import { useMemo, useEffect, useState } from 'react';
 import { useQuery, useMutation , useQueryClient} from '@tanstack/react-query';
 import { Dish, Product, StockItem, StockDetail, DishWithDetails, IngredientDetail } from "./dataTypes";
 import { mockDishes, mockProducts, mockStock } from './data.mock';
-import {collection, getDocs, onSnapshot, Unsubscribe,  query} from "firebase/firestore";
+import {collection, getDocs, onSnapshot, Unsubscribe,  query, documentId} from "firebase/firestore";
 import { useCollectionQuery } from '@tanstack-query-firebase/react/firestore';
 
 import {db} from "../config/firebase"
@@ -32,7 +32,7 @@ const fetchDishes = async (): Promise<Dish[]> => {
   const fibaQuery = query(collection(db, "dishes"));
   const qs = await getDocs(fibaQuery);
   return qs.docs.map((doc) => ({
-    id: doc.data().id,
+    id: doc.id,
     ...doc.data()
     ,
   })) as Dish[];
@@ -43,7 +43,8 @@ const fetchProducts = async (): Promise<Product[]> => {
   const fibaQuery = query(collection(db, "products"));
   const qs = await getDocs(fibaQuery);
   return qs.docs.map((doc) => ({
-    id: doc.data().id,
+   id: doc.data().id,
+ //  id: doc.id,
     ...doc.data(),
   })) as Product[];
 };
@@ -56,52 +57,6 @@ const fetchStockItems = async (): Promise<StockItem[]> => {
     ...doc.data(),
   })) as StockItem[];
 };
-
-// export const useProductsQuery = () => {
-
-//   const [snapProducts, setSnapProducts] = useState<Product[]>([]);
-//   const [isProductsLoading, setIsProductsLoading] = useState(true);
-
-//     const queryResult = useQuery<Product[], Error>({
-//       queryKey: ["products"],
-//       queryFn: fetchProducts,
-//       staleTime: 1000 * 60 * 5,
-//     });
-
-//     useEffect( () => {
-//          let unsubscribe : Unsubscribe;
-//         ( 
-//           (async () => {
-//             try{
-//               const prodQ = query(collection(db,"products"));
-//               unsubscribe = onSnapshot( prodQ, (snap) => {
-//                   const prods = snap.docs.map(
-//                     (p) =>({id:p.data().id,...p.data} as Product) 
-//                   );
-//                   setSnapProducts(prods);
-//                   queryClient.setQueryData(["products"], prods);
-
-//               }
-//               )
-//             } catch (error) {
-//               console.log(error);
-//             }
-//             finally{
-//               setIsProductsLoading(false);
-//             }
-//           }
-//         ));
-//     return () => {
-//       if (unsubscribe) unsubscribe();
-//     };
-
-//     }
-//    //   
-//     ),[queryClient];
-//     return { ...queryResult, snapProducts, isProductsLoading };
-
-// }
-
 
 export const useProductsQuery = () => {
   const [snapProducts, setSnapProducts] = useState<Product[]>([]);
@@ -196,40 +151,37 @@ export const useDishesQuery = () => {
     queryFn: fetchDishes,
     staleTime: 1000 * 60 * 5,
   });
-
   useEffect(() => {
     const sisQ = query(collection(db, "dishes"));
 
     const unsubscribe = onSnapshot(sisQ, (snap) => {
       const sn = snap.docs.map(
         (i) => ( { 
-          id: i.data().id, 
-          docId: i.id,
+          id: i.id,
           ...i.data(),
 
         } as Dish) // let op: verschil in gebruik p.id en p.data().id
       );
       sn.sort((p,q) => { return p.name.toUpperCase() <= q.name.toUpperCase() ? -1 : 1 })
-
       setSnapDishes(sn);
+
       queryClient.setQueryData(["dishes"], sn);
       setIsDishesLoading(false);
     });
 
     return () => unsubscribe();
   }, [queryClient]);
-
   return { ...queryResult, snapDisches, isDishesLoading };
 
 };
 
 
-export const useDishWithDetails = (dishId: number) => {
+export const useDishWithDetails = (dishId: string) => {
   const { data: dishes, isLoading: isDishesLoading } = useDishesQuery();
   const { data: products, isProductsLoading: isProductsLoading } = useProductsQuery();
   const { data: stock, isLoading: isStockLoading } = useStockQuery();
-
   const dishWithDetails = useMemo(() => {
+
     const dish = dishes?.find(d => d.id === dishId);
     
     if (!dish || !products || !stock) return null;
@@ -281,7 +233,6 @@ export const useStockWithDetails = () => {
       .sort((p,q) => { return p.Stockproduct.name.toUpperCase() <= q.Stockproduct.name.toUpperCase() ? -1 : 1 })
 ;
   }, [stock, products]); // Alleen herberekenen als stock of products veranderen
-
   // Stabiliseer ook de return waarde
   return useMemo(() => ({
     stock: stockWithDetails,

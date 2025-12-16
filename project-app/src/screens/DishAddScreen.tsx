@@ -1,26 +1,76 @@
-import { StyleSheet, Text, View, TouchableOpacity } from 'react-native';
-import { StatusBar } from 'expo-status-bar';
 import { useNavigation } from '@react-navigation/native';
-import React from 'react';
-import formik from 'formik';
+import React, { useState } from 'react';
+import {
+  addDoc,
+  collection,
+  doc,
+} from "firebase/firestore";
+import { db } from "../config/firebase";
+
+import {useFormik} from 'formik';
 import * as Yup from 'yup';
+import { StyleSheet, Text, View, TouchableOpacity, Modal } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import {WebView} from "react-native-webview"
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import Foundation from '@expo/vector-icons/Foundation';
 import { DishesStackNavProps } from '../navigation/navigationTypes';
 import Entypo from '@expo/vector-icons/Entypo';
 import AppTextInput from "../components/AppTextInput";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
+import { Dish } from '../api/dataTypes';
+import * as Clipboard from "expo-clipboard";
+import AntDesign from '@expo/vector-icons/AntDesign';
 
 
-// eventueel later toe te voegen
-// navigation.navigate("Camera", { from: "dishAdd" });
-
-const canAddIngrdient = true;
+const addValidationScherma = Yup.object().shape({
+  name: Yup.string().min(2,"Minstens 2 karakters").required("Het gerecht moet een naam hebben."),
+  imageUrl: Yup.string().required("Kies een afbeelding."),
+});
+  interface FormikValues {
+    name: string,
+    imageUrl: string,
+  };
+  
+const dishUrl= "https://pixabay.com/images/search/meals/";
 
 const DishAddScreen = () => {
 
   const navigation =
             useNavigation<DishesStackNavProps<"dishesList">["navigation"]>();
 
-  return (
+  const [webVisible, setWebVisible] = useState<boolean>(false);
+  const [ serverError, setServerError] = useState<boolean>(false);
+
+
+  const handleAdd= async (values: FormikValues) => {
+
+  const newDish : Partial<Dish> = {
+        name: values.name,
+        image: values.imageUrl,
+        isDeleted: false,
+        path: `hoofdgerechten/${values.name}`,
+        ingredients: [],
+
+  };
+   try{
+      const collectionRef = collection(db, "dishes");
+      const awaitedDish = await addDoc(collectionRef, newDish);
+      navigation.navigate("dishDetail", {id : awaitedDish.id});
+    } catch (error) {
+      console.log(error);
+      setServerError(true);
+    }
+
+  };
+
+    const {  values, handleSubmit, handleBlur, handleChange, errors, touched } = useFormik<FormikValues>({
+      validationSchema: addValidationScherma,
+      initialValues: {name:"", imageUrl: ""},
+      onSubmit: (values) => { handleAdd(values)}
+    });
+
+    return (
       <KeyboardAwareScrollView 
       // verticaal en horizontaal centreren moet in contentContainerClassName
         contentContainerStyle = {styles.container}
@@ -28,27 +78,51 @@ const DishAddScreen = () => {
       > 
         <Text style={styles.title}>Nieuw gerecht toevoegen.</Text>
         <View style={styles.inputContainer}>
+            <AppTextInput
+              icon = { (color)  => <MaterialCommunityIcons name="rename" size={18} color={color}/>} 
+              value={values.name}
+              onChangeText={handleChange("name")}
+              onBlur={handleBlur("name")}
+              keyboardType="default"
+              error={errors.name}
+              touched={touched.name}
+              returnKeyType="next"
+              onSubmitEditing={() => handleSubmit()}
+            />
           <AppTextInput
-            placeholder="Naam gerecht"
-          />
+            icon = { (color)  => <Foundation name="web" size={18} color={color} />} 
+            value= {values.imageUrl}
+            touched={touched.imageUrl}
+            error={errors.imageUrl}
+            onFocus={ async () => {
+              setWebVisible(true);
+              const clipImg = await Clipboard.getImageAsync({ format: 'png' });
+              console.log("klembord", clipImg);
+            }}
+            returnKeyType="none"
+            placeholder="Tik in het veld en haal afbeelding op."
+            onSubmitEditing={() => handleSubmit()}
 
-          <AppTextInput
-            placeholder="Afbeelding"
-            keyboardType="web-search"
           />
-        
-          <View style={styles.textContainer}>
-              <TouchableOpacity
-                onPress={() => navigation.navigate("camera", {from: "productAdd"})} 
-              >
-              <Entypo name="camera" size={18} color={"#ffa500"} />
-          
-            </TouchableOpacity>
-            <Text style={styles.fakePlaceHoldertext}>
-              Tik op de de camera voor de afbeelding.
-            </Text>
-        </View>
+          <Modal
+            visible= {webVisible}
+            animationType="fade"
+            >
+              <View   style={styles.webModal}>
+              <WebView  source={{uri: dishUrl}} />
+                    <TouchableOpacity 
+                    style={styles.touchable}
+                    onPress={() => {
+                      setWebVisible(false);
+                      values.imageUrl = "https://www.themealdb.com/images/media/meals/grhn401765687086.jpg";
+                      }}>
+                      <Text style={styles.confirmYes}>Terug</Text>
+                    </TouchableOpacity>
+              </View>
+          </Modal>
+
         <TouchableOpacity
+          onPress= {() =>handleSubmit()}
           style={styles.touchable} >
           <Text style={styles.buttonText}>Toevoegen</Text>
         </TouchableOpacity>
@@ -107,4 +181,20 @@ const styles = StyleSheet.create({
     color: "white",
     fontSize: 18,
   },
+  webModal: { flex: 1, backgroundColor: "white", padding: 20 , width: "100%"},
+  errorTextContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    height : 50,
+    backgroundColor:"#FF8A8A",
+    marginBottom: 10
+  },
+  fbAddedTextContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    height : 50,
+    backgroundColor:"green",
+    marginBottom: 10
+  },
+  confirmYes: { color: "white", fontWeight: "bold", fontSize: 22 },
 })

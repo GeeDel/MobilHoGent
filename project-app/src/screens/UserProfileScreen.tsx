@@ -73,8 +73,6 @@ const UserProfileScreen = () => {
         email: values.email,
         photoUrl: values.imageUri
       }
-          console.log("user to update user", updatedUser);
-
         try {
           await updateProfile(currentUser, updatedUser )
         } catch (error) {

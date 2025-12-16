@@ -1,10 +1,3 @@
-{/*
-  "Controleer of dishToUpdate bij setDoc nog steeds alle velden bevat die mijn Dish type verwacht (zoals ingredients).
-   Toon mij in de console vóór de update wat er exact in dishToUpdate zit, en vergelijk dat met wat er in Firestore staat na de update.
-   Als velden ontbreken, hoe kan ik zorgen dat setDoc met {merge:true} enkel de gewijzigde velden overschrijft en de rest behoudt?"
-*/}
-
-
 import React, { useState , useEffect} from "react";
 import {
   StyleSheet,
@@ -68,12 +61,11 @@ const detailValidationScherma = Yup.object().shape({
 
 
 const DishDetailScreen = () => {
-  const { params: { dish },
+  const { params: { id },
   } = useRoute<DishesStackNavProps<"dishDetail">["route"]>();
 
-
   const navigation = useNavigation<DishesStackNavProps<"dishDetail">["navigation"]>();
-  const { dish: dishWithDetails, isLoading } = useDishWithDetails(dish.id);
+  const { dish: dishWithDetails, isLoading } = useDishWithDetails(id);
   const { data: products, isError } = useProductsQuery();
   const updateDishMutation = useUpdateDishMutation();
   const minQuantityDishes = useAppSelector<number>((storeState) => storeState.minQuote.value);
@@ -82,16 +74,12 @@ const DishDetailScreen = () => {
 const [serverError, setServerError] = useState(false);
 
   // edit states
-  const [editedName, setEditedName] = useState(dish.name);
-  const [editedImageUri, setEditedImageUri] = useState(dish.image);
+  const [editedName, setEditedName] = useState(dishWithDetails?.name);
+  const [editedImageUri, setEditedImageUri] = useState(dishWithDetails?.image);
   const [editedIngredients, setEditedIngredients] = useState<IngredientDetail[]>([]);
-    //  modal state
+  //  modal state
  const [modalVisible, setModalVisible] = useState(false);
  //
-  
-
-
-
 useEffect(() => {
   if (dishWithDetails ) {
     if( !editMode){
@@ -108,7 +96,6 @@ useEffect(() => {
 
 useEffect(() => {
   const serverIngredients = dishWithDetails?.ingredientDetails ?? [];
-
   setEditedIngredients(prev =>
     serverIngredients.map(serverIng => {
       const localIng = prev.find(p => p.id === serverIng.id);
@@ -120,6 +107,7 @@ useEffect(() => {
         unit: serverIng.unit,
       };
     })
+
 );
 }, [dishWithDetails?.ingredientDetails]);
 
@@ -137,42 +125,42 @@ useEffect(() => {
   };
 
 
-  const handleSave = () => {
-    updateDishMutation.mutate({
-      id: dish.id,
-      name: editedName,
-      image: editedImageUri,
-      ingredients: editedIngredients.map(i => ({ id: i.id, quantity: i.requiredQuantity }))
-    });
-    setEditMode(false);
-  };
+  // const handleSave = () => {
+  //   updateDishMutation.mutate({
+  //     id: id,
+  //     name: editedName,
+  //     image: editedImageUri,
+  //     ingredients: editedIngredients.map(i => ({ id: i.id, quantity: i.requiredQuantity }))
+  //   });
+  //   setEditMode(false);
+  // };
 
   const handleCancel = () => {
-    setEditedName(dish.name);
-    setEditedImageUri(dish.image);
+    setEditedName(dishWithDetails?.name);
+    setEditedImageUri(dishWithDetails?.image);
     setEditedIngredients(dishWithDetails?.ingredientDetails || []);
     setEditMode(false);
   };
 
 
-console.log("dwd", dishWithDetails);
-
+// https://img.static-rmg.be/a/food/image/q75/w640/h400/1103362/coq-au-vin.jpg
 
 const handleUpdate = async () => {
 
- console.log("start handleUpdate");
+console.log("start handleUpdate");
   const dishToUpdate = {
     name: editedName,
     image: editedImageUri,
-    ingredients: editedIngredients
+    ingredients: editedIngredients.map( (i) => ({
+        ingredientId: i.id,
+        quantity: i.requiredQuantity,
+    }))
   };
-  
-  try{
-    const docRef = doc(db, `dishes`, dish.docId);  
-console.log("docId", dish.docId);
-console.log("---------------------------------");
+  const docId = dishWithDetails ? dishWithDetails.id : "";
 console.log(dishToUpdate);
-  //  await setDoc(docRef, dishToUpdate, {merge:true});
+  try{
+    const docRef = doc(db, `dishes`, docId);  
+ //   await setDoc(docRef, dishToUpdate, {merge:true});
     setServerError(false);
     setEditMode(false);
   } catch (error) {
@@ -182,8 +170,11 @@ console.log(dishToUpdate);
 };
     const { setFieldValue, handleChange, handleBlur, handleSubmit, values, errors, touched } = useFormik({
       validationSchema: detailValidationScherma,
-      initialValues: { name: dish.name , image:editedImageUri,  ingredients: dishWithDetails?.ingredientDetails},
-      onSubmit: () => { setEditedName(values.name)},
+      initialValues: { name: dishWithDetails?.name , image:editedImageUri,  ingredients: dishWithDetails?.ingredientDetails || []},
+      onSubmit: () => { 
+        setEditedName(values.name);
+        setEditedImageUri(values.image);
+      },
       });
 
   if (isLoading) {
@@ -194,11 +185,17 @@ console.log(dishToUpdate);
       </View>
     );
   }
+
     // Render één ingrediënt
     const renderIngredient = ({ item }: { item: IngredientDetail }) => {
+
+
           const isConfirmingDelete = confirmDeleteIngredientId === item.id;
           const totalStock = item.stock?.reduce((total, stockItem) => total + stockItem.quantity, 0) || 0;
-   
+          // index
+          const index = item.id;    //values.ingredients?.findIndex(ing => ing.id === item.id);
+
+
           return (
             <Swipeable
               containerStyle={styles.itemContainer}
@@ -226,24 +223,71 @@ console.log(dishToUpdate);
                     <AppTextInput
                       icon={(color) => <MaterialCommunityIcons name="food-variant" size={18} color={color}/>}
                       placeholder=""
-                      value={String(item.requiredQuantity)}
+                      value={item.requiredQuantity?.toString()}   // String(item.requiredQuantity
                       keyboardType="numeric"
-                      onChangeText={(val: string) => {
-                        const updated = values.ingredients?.map(i =>
-                          i.id === item.id ? { ...i, requiredQuantity: Number(val) } : i
-                        ) || [];
-                        setEditedIngredients(updated);
-                        setFieldValue('ingredients', updated);
-                      }}
-                      onSubmitEditing={() => {
-                        const updated = values.ingredients?.map(i =>
-                          i.id === item.id ? { ...i, isNew: false } : i
-                        ) || [];
-                        setFieldValue('ingredients', updated) ;
-                        setEditedIngredients(updated);
+onChangeText={(text) => {
+  const quantity = parseFloat(text);
+  console.log("ik sta binnen onChangeText",values.ingredients);
 
-                      }}
+  // Controleer of de invoer een geldig getal is
+  if (!isNaN(quantity)) {
+    // Update het ingrediënt op basis van de juiste index
+    const updatedIngredients = values.ingredients.map((ingredient, idx) => {
+      // Als dit het juiste ingrediënt is, werk dan de requiredQuantity bij
+       // console.log("ik sta binnen onChangeText",values.ingredients);
+      console.log("ingredient",ingredient);
+      if (idx === index) {
+        const i =  { ...ingredient, requiredQuantity: quantity };  // Update alleen de requiredQuantity
+        console.log("aangepast onChangetext", i);
+        return i;
+      }
+      
+      return ingredient;  // Anders geef het originele ingrediënt terug
+    });
+
+    // Werk de ingredients array in Formik bij
+    setFieldValue('ingredients', updatedIngredients); 
+  } else {
+    console.log("Ongeldige hoeveelheid:", text);
+  }
+}}
+                      // onChangeText={(text) => {
+                      //   // Zet de tekst om naar een getal. parseFloat kan decimale getallen aan.
+                      //   const quantity = parseFloat(text);
+
+                      //   // Controleer of de waarde een geldig getal is
+                      //   if (!isNaN(quantity)) {
+                      //     setFieldValue(`ingredients[${index}].requiredQuantity`, quantity);
+                      //   } else {
+                      //     // Als het geen geldig getal is, kun je een foutmelding geven of niks doen
+                      //     console.log("Ongeldige hoeveelheid:", text);
+                      //   }
+                      // }}
+onSubmitEditing={() => {
+  // Zorg ervoor dat we alleen het juiste ingrediënt bijwerken
+  const updatedIngredients = [...values.ingredients];  // Maak een kopie van de ingrediënten array
+  const ingredientIndex = updatedIngredients.findIndex(i => i.id === item.id);  // Vind het juiste ingrediënt
+  
+  if (ingredientIndex !== -1) {
+    updatedIngredients[ingredientIndex] = { 
+      ...updatedIngredients[ingredientIndex], 
+      requiredQuantity: values.ingredients[ingredientIndex].requiredQuantity, // Update de juiste hoeveelheid
+      isNew: false  // Dit kan ook een andere waarde zijn, afhankelijk van je logica
+    };
+    
+    // Werk Formik bij met de gewijzigde array
+    setFieldValue('ingredients', updatedIngredients);
+
+    // Werk ook de lokale state bij, als nodig
+    setEditedIngredients(updatedIngredients);
+  }
+}}
+
                     />
+
+
+                      
+
                   </View>
                   <Text style={{minWidth: 40}}>{item.unit}</Text>
                 </View>
@@ -346,24 +390,25 @@ console.log(dishToUpdate);
       >
         <TouchableOpacity
           onPress={() => {
-            console.log("Gerecht geduwd:", dish.name);
+            console.log("Gerecht geduwd:", dishWithDetails?.name);
           }
           }
           onLongPress={() => {
-              console.log("Gerecht lang geduwd:", dish.name);
+              console.log("Gerecht lang geduwd:", dishWithDetails?.name);
           }}
         >
           {editMode ? (
             <AppTextInput
               icon = { (color)  => <MaterialCommunityIcons name="rename" size={18} color={color}/>} 
               value={values.name ?? ""}
-              onSubmitEditing={() => { handleSubmit}}
               onChangeText={handleChange("name")}
               onBlur={handleBlur("name")}
               keyboardType="default"
               error={errors.name}
               touched={touched.name}
-              returnKeyType="next"
+              returnKeyType="done"
+              onSubmitEditing={() => { setEditedName(values.name)
+              }}
             />
           ) : (
             <Text style={styles.title}>{editedName}</Text>
@@ -383,7 +428,7 @@ console.log(dishToUpdate);
           <View style={styles.confirmRow}>
             <TouchableOpacity
               onPress={() => {
-                console.log("Gerecht verwijderen  met Id:", dish.id);
+                console.log("Gerecht verwijderen  met Id:", dishWithDetails?.id);
                 navigation.goBack();
               }}
             >
@@ -781,3 +826,78 @@ addButton: {
 </View>
 </flex-1>
 */}
+
+
+
+{/*
+  "Ik ben nog steeds bezig met het probleem waar Formik per ongeluk ongewilde undefined objecten toevoegt bij het bijwerken van een specifiek ingrediënt 
+  in mijn ingredients array. Ik heb geprobeerd de oplossing te implementeren waarbij ik de array kopieer en het juiste ingrediënt bijwerk,
+   maar er lijken nog steeds problemen te zijn met het overschrijven van de waarden.
+   Kun je me helpen om de juiste manier te vinden om een specifiek ingrediënt dynamisch te updaten zonder onverwachte waarden te introduceren?"
+  */}
+
+
+  {/*
+    
+    Dat klinkt frustrerend — Formik kan soms onverwacht gedrag vertonen bij het werken met geneste arrays en objecten. Het probleem dat je beschrijft (ongewenste `undefined` objecten in je `ingredients` array) komt vaak voort uit hoe de `setFieldValue` of `handleChange` wordt aangeroepen. Laten we dit stap voor stap bekijken.
+
+---
+
+## 🔑 Belangrijkste oorzaken
+- **Directe mutatie van de array/object**: Als je een ingrediënt direct overschrijft zonder een kopie te maken, kan Formik intern vreemde waarden toevoegen.
+- **Verkeerde index of path**: Als je `setFieldValue` aanroept met een foutieve path-string (bijv. `ingredients[3].name` terwijl index 3 niet bestaat), maakt Formik een lege objectstructuur om dat pad te vullen → resultaat: `undefined` entries.
+- **Gebruik van `handleChange` op dynamische velden**: Bij dynamische arrays kan `handleChange` soms niet correct werken, waardoor lege objecten ontstaan.
+
+---
+
+## ✅ Veilige aanpak
+De juiste manier is om **altijd een nieuwe array te maken** en **het juiste ingrediënt te vervangen** met `setFieldValue`. Bijvoorbeeld:
+
+```jsx
+// Stel dat je een ingrediënt wil updaten op index i
+const handleIngredientChange = (index, field, value) => {
+  setFieldValue(
+    "ingredients",
+    values.ingredients.map((ingredient, i) =>
+      i === index ? { ...ingredient, [field]: value } : ingredient
+    )
+  );
+};
+```
+
+### Uitleg
+- `values.ingredients.map(...)` → maakt een nieuwe array.
+- `i === index` → alleen het juiste ingrediënt wordt aangepast.
+- `{ ...ingredient, [field]: value }` → behoudt alle bestaande properties, en overschrijft enkel het veld dat je wil wijzigen.
+- `setFieldValue("ingredients", nieuweArray)` → Formik krijgt een volledig geldige array zonder `undefined` entries.
+
+---
+
+## ⚡ Extra tips
+- **Controleer je initialValues**: Zorg dat `ingredients` altijd een geldige array van objecten is, bv. `[{ name: "", amount: "" }]`. Als je `undefined` of lege arrays meegeeft, kan Formik rare dingen doen.
+- **Gebruik Formik’s FieldArray helper**: Dit is speciaal gemaakt voor arrays van objecten. Bijvoorbeeld:
+
+```jsx
+<FieldArray name="ingredients">
+  {({ replace }) => (
+    values.ingredients.map((ingredient, index) => (
+      <input
+        value={ingredient.name}
+        onChange={(e) =>
+          replace(index, { ...ingredient, name: e.target.value })
+        }
+      />
+    ))
+  )}
+</FieldArray>
+```
+
+Met `replace` vervang je netjes een object op een bepaalde index zonder dat Formik extra lege objecten toevoegt.
+
+---
+
+👉 Mijn advies: gebruik óf de `map`-strategie met `setFieldValue`, óf de ingebouwde `FieldArray.replace`. Beide zorgen ervoor dat je nooit onverwachte `undefined` objecten krijgt.
+
+Wil je dat ik een **volledig werkend voorbeeld** maak met Formik + FieldArray (inclusief inputs voor ingrediënten), zodat je het direct kunt testen?
+    
+    */}

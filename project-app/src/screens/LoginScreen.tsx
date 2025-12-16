@@ -158,6 +158,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   buttonText: {
+    fontFamily: "AppFont",
     color: "white",
     fontSize: 18,
   },

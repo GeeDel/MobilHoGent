@@ -4,7 +4,7 @@ import * as Yup from 'yup';
 import { StatusBar } from 'expo-status-bar';
 import { useNavigation } from "@react-navigation/native";
 import { useProductsQuery } from '../api/data';
-import { useStockWithDetails,useIngredientWithDetails } from '../api/data';
+import { useStockWithDetails } from '../api/data';
 
 import { StyleSheet, Text, View,Image,  TextInput, ActivityIndicator, TouchableOpacity, TouchableOpacityProps, Button } from 'react-native';
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";

@@ -22,7 +22,9 @@ const registerValidationSchema = Yup.object().shape({
     confirmPassword: Yup.string()
     .oneOf([Yup.ref("password")], "Wachtwoorden komen niet overeen")
     .required("Bevestig je wachtwoord"), 
-  })
+  image: Yup.mixed() .required('Een afbeelding is verplicht') 
+        .test('is-valid-image', 'Afbeelding is ongeldig', value => { return value != null; })
+  });
 
 // voorlopig vast 
 const userImage = "https://cdn-icons-png.flaticon.com/512/51/51256.png";
@@ -51,7 +53,6 @@ const RegisterScreen = () => {
     validationSchema: registerValidationSchema,
     onSubmit: async (values) => {
       // Hier kun je de registratie logica implementeren
-      console.log("Registreer met:", values.email, values.password);
       const auth = getAuth();
       try {
       

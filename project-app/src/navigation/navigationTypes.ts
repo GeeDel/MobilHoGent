@@ -6,7 +6,7 @@ import { Dish, StockItem} from "../api/dataTypes";
 export type DishesStackParamsList = {
   dishesTab: undefined,
   dishesList: undefined,
-  dishDetail: {dish: Dish},
+  dishDetail: {id : string},
   dishAdd: undefined,
   ingredientAdd: {dish: Dish},
   stockAdd: { productId?: number; product?: StockItem  },
