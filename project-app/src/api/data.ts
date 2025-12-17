@@ -75,7 +75,10 @@ export const useProductsQuery = () => {
 
     const unsubscribe = onSnapshot(prodQ, (snap) => {
       const prods = snap.docs.map(
-        (p) => ({ id: p.data().id, ...p.data() } as Product) // let op: gebruik p.id ipv p.data().id
+        (p) => ({ 
+          id: p.data().id,
+          docId: p.id,          
+          ...p.data() } as Product) // let op: gebruik p.id ipv p.data().id
       );
      prods?.sort((p,q) => { return p.name.toUpperCase() <= q.name.toUpperCase() ? -1 : 1 });
       

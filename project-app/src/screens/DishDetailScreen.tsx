@@ -145,7 +145,6 @@ useEffect(() => {
 
 const handleUpdate = async () => {
 
-console.log("start handleUpdate");
   const dishToUpdate = {
     name: editedName,
     image: editedImageUri,
@@ -155,10 +154,9 @@ console.log("start handleUpdate");
     }))
   };
   const docId = dishWithDetails ? dishWithDetails.id : "";
-console.log(dishToUpdate);
   try{
     const docRef = doc(db, `dishes`, docId);  
- //   await setDoc(docRef, dishToUpdate, {merge:true});
+    await setDoc(docRef, dishToUpdate, {merge:true});
     setServerError(false);
     setEditMode(false);
   } catch (error) {
@@ -225,7 +223,6 @@ console.log(dishToUpdate);
                       keyboardType="numeric"
 onChangeText={(text) => {
   const quantity = parseFloat(text);
-  console.log("ik sta binnen onChangeText",values.ingredients);
 
   // Controleer of de invoer een geldig getal is
   if (!isNaN(quantity)) {

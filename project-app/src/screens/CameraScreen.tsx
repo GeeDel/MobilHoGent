@@ -10,19 +10,27 @@ import {
   CameraView,
   useCameraPermissions,
 } from "expo-camera";
+import {
+  setDoc,
+  collection,
+  doc,
+} from "firebase/firestore";
+import { db } from "../config/firebase";
+import { updateProfile } from "firebase/auth";
+import { auth } from "../config/firebase";
 import { useIsFocused } from "@react-navigation/native";
+import { createLocalCopy } from "../services/imageService";
 
 const CameraScreen = () => {
- // const { params: {camType = "rear", from }} = useRoute<DishesStackNavProps><"camera">["route"]>();
- const { params: { cameType = "back", from } } = useRoute<DishesStackNavProps<"camera">["route"]>();
-
-
+  const { params: { cameType = "back", collectionString, docId,  from } } = useRoute<DishesStackNavProps<"camera">["route"]>();
+ 
+  const currentUser = auth.currentUser;
   const [isCameraReady, setIsCameraReady] = useState(false);
   const [picture, setPicture] = useState<CameraCapturedPicture>();
+  const [cacheUri, setCacheUri] = useState("");
 
   const [status, requestPermission] = useCameraPermissions();
   const navigator = useNavigation();
-
   const isCameraFocus = useIsFocused();
   const type = cameType;
 
@@ -34,13 +42,38 @@ const CameraScreen = () => {
 
   const cameraRef = useRef<CameraView>(null);
 
-  if (picture) {
-    return (
-      <View className="flex-1">
-        <Image className="flex-1" source={{ uri: picture.uri }} />
-      </View>
-    );
-  }
+console.log("in camera met col", collectionString)
+
+  const updateUserPicture = async (pictureUri:string) => {
+    console.log("hier ben ik");
+    if (!pictureUri  || !currentUser){
+      alert("Geen foto om up te loaden");
+      return;
+    }
+      try {
+        await updateProfile(currentUser,  {
+          photoURL: pictureUri
+      } )
+      } catch (error) {
+        console.log(error);
+      }
+    }
+    // voor product en gerecht
+    const updateImage = async (pictureUri:string) =>{
+        if (!pictureUri){
+          alert("Geen foto om up te loaden");
+          return;
+        }
+        const imageToUpdate = {
+          image: pictureUri,
+        }
+        try {
+          const collectionRef = doc(db, collectionString, docId!);
+          await setDoc(collectionRef, imageToUpdate, {merge:true});
+        } catch (error) {
+            console.log(error);
+        }
+    };
 
   return (
     <View style={{ flex: 1 , justifyContent: "flex-end"}}>
@@ -68,7 +101,15 @@ const CameraScreen = () => {
                   if (isCameraReady) {
                     try {
                       const pic = await cameraRef.current?.takePictureAsync();
+                      const pictureUri = await createLocalCopy(pic?.uri);
                       setPicture(pic);
+                      if (!pictureUri){
+                        return (
+                          <Text>Er ging iets fout.</Text>
+                        )
+                      }
+              console.log("ik neem een fotot en een kopie",pictureUri);
+                      collectionString == "user" ? updateUserPicture(pictureUri) : updateImage(pictureUri);
                       navigator.goBack();
                     } catch (error) {
                       console.log(error);

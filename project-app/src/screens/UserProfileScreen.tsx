@@ -50,8 +50,8 @@ const defaultUserImage = "https://cdn-icons-png.flaticon.com/512/51/51256.png";
 
 const UserProfileScreen = () => {
 
-    const currentUser = auth.currentUser;
-    const navigation = useNavigation<DishesStackNavProps<"dishesList">["navigation"]>();
+  const currentUser = auth.currentUser;
+  const navigation = useNavigation<DishesStackNavProps<"dishesList">["navigation"]>();
  
    const register =  () => navigation.navigate("register");
    const [isUpdateError, setIsUpdateError] = useState(false);
@@ -97,15 +97,15 @@ const UserProfileScreen = () => {
         > 
             <View style={styles.row}>
                 <Image
-                        source= {{uri:currentUser?.photoURL || defaultUserImage}}
-                        style= {styles.dishImg}
+                    source= {{uri:currentUser?.photoURL || defaultUserImage}}
+                    style= {styles.dishImg}
                 />
 
             </View>
             <View style={styles.row}>
                { isEditMode && (
                   <TouchableOpacity
-                    onPress={() => navigation.navigate("camera", {cameType:"front",from: "productAdd"})} 
+                    onPress={() => navigation.navigate("camera", {cameType:"front",collectioString:"user",from: "productAdd"})} 
                   >
                     <Entypo name="camera" size={32} color={"#ffa500"} />
                     <Text style={styles.text}>
@@ -182,7 +182,7 @@ const UserProfileScreen = () => {
                 />
               </TouchableOpacity> 
               <TouchableOpacity 
-        style={[styles.circleButton, styles.cancelButton]}
+                style={[styles.circleButton, styles.cancelButton]}
                 onPress={() =>setIsEditMode(false)}
               >
                 <MaterialIcons 
@@ -253,16 +253,15 @@ subTitle: {
     marginVertical: 10,
 },
 dishImg: {
-    height: 60,
-    width: 60,
+    height: 100,
+    width: 100,
     borderRadius: 30,
     color: "#ffa500",
     marginRight:10,
 },
-
 text:{
       fontFamily: "Appfont",
-      fontSize:14,
+      fontSize:20,
       color: "#ffa500",
       flexDirection: "row",
       justifyContent: "flex-start",

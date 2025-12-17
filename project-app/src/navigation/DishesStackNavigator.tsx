@@ -35,6 +35,7 @@ const DishesStackNavigator = () => {
 
   return (
         <DishesStack.Navigator
+
             screenOptions={{
               // header: ({ options }) => (
               // <View style={styles.foodContainer}>
@@ -43,17 +44,22 @@ const DishesStackNavigator = () => {
               //     </Text>
               //   </View>
               // ),
-            
-            headerTitle: (style) => (
+     
+            headerTitle: () => (
               <Image
                 style={styles.logo}
                 source={require("../../assets/Organisation/logo.png")}
                 resizeMode="contain"
               />
             ),
+            headerTitleStyle:{
+                fontFamily:"AppFont",
+                fontWeight: "bold"
+            },
             headerStyle: {
                 backgroundColor: "white",
               },
+
             headerTintColor: "#fa9702",
             headerRight: () => (
                 <MaterialCommunityIcons
@@ -99,8 +105,8 @@ const styles =  StyleSheet.create({
     padding: 20,
   },
   logo:{
-    width: 125,
-    height:125
+    width: 130,
+    height:130
   },
   title: {
     fontFamily: "AppFont",

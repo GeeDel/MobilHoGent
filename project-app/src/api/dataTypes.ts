@@ -22,6 +22,7 @@ export interface Product {
   unit: string;
   image: string;
   category: string;
+  docId: string,
 }
 
 export interface StockItem {
@@ -52,21 +53,28 @@ export interface StockDetail extends StockItem {
   Stockproduct?: Product  | null;
 }
 
-// Query result types
-export interface ApiResponse<T> {
-  data: T;
-  success: boolean;
-  message?: string;
-}
+// // Query result types
+// export interface ApiResponse<T> {
+//   data: T;
+//   success: boolean;
+//   message?: string;
+// }
 
-// Nieuwe types voor updates
-export interface UpdateDishDTO {
-  id: number;
-  name: string;
-}
+// // Nieuwe types voor updates
+// export interface UpdateDishDTO {
+//   id: number;
+//   name: string;
+// }
 
-export interface UpdateIngredientDTO {
-  dishId: number;
-  ingredientId: number;
-  quantity: number;
-}
+// export interface UpdateIngredientDTO {
+//   dishId: number;
+//   ingredientId: number;
+//   quantity: number;
+// }
+
+
+// types/upload.types.ts
+// export type UploadProgressCallback = (progress: number) => void;
+
+
+

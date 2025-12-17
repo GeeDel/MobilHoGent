@@ -1,7 +1,7 @@
 import React, {useRef, useState} from 'react'
 import {useFormik} from 'formik';
 import * as Yup from 'yup';
-import { StyleSheet, Text, TouchableOpacity, TextInput, View} from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, TextInput, View, Image} from 'react-native';
 import { DishesStackNavProps } from '../navigation/navigationTypes';
 import { StatusBar } from 'expo-status-bar';
 import AppTextInput from '../components/AppTextInput';
@@ -29,6 +29,7 @@ const registerValidationSchema = Yup.object().shape({
 // voorlopig vast 
 const userImage = "https://cdn-icons-png.flaticon.com/512/51/51256.png";
 
+const defaultUserImage = "https://cdn-icons-png.flaticon.com/512/51/51256.png";
 
 // https://static.thenounproject.com/png/4216248-200.png
 //   https://www.svgrepo.com/show/384670/account-avatar-profile-user.svg
@@ -85,7 +86,7 @@ return(
       <View style={styles.inputContainer}>
         <AppTextInput
           icon={(color) => <Entypo name="email"size={18} color={color}/>}
-          placeholder="Emailadres"
+          placeholder="Emailadres van de nieuwe gebruiker"
           value={values.email}
           onSubmitEditing={() => {
               passwordInputRef.current?.focus();
@@ -97,14 +98,23 @@ return(
           touched={touched.email}
           returnKeyType="next"
         />
-        <TouchableOpacity
-          onPress={() => navigation.navigate("camera", {from: "productAdd"})} 
-        >
-          <Entypo name="camera" size={32} color={"#ffa500"} />
-          <Text style={styles.text}>
-            Tik op de de camera om foto te maken.
-          </Text>     
-        </TouchableOpacity>
+          <AppTextInput
+        ref={displayNameRef}
+          icon={(color) => <Entypo name="user"size={18} color={color}/>}
+          placeholder="Geef je gebruikersnaam."
+          value={values.displayName}
+          onChangeText={handleChange("displayName")}
+          onBlur={handleBlur("displayName")}
+          keyboardType="email-address"
+          error={errors.displayName}
+          touched={touched.displayName}
+          returnKeyType="done"
+          submitBehavior="submit"
+          onSubmitEditing={() => 
+              { handleSubmit() }
+          }
+        />
+
         <AppTextInput
           ref={passwordInputRef}
           icon={(color) => <MaterialIcons name="password"size={18} color={color}/>}
@@ -135,22 +145,21 @@ return(
               displayNameRef.current?.focus();
             }}
         />
-        <AppTextInput
-        ref={displayNameRef}
-          icon={(color) => <Entypo name="user"size={18} color={color}/>}
-          placeholder="Geef je gebruikersnaam."
-          value={values.displayName}
-          onChangeText={handleChange("displayName")}
-          onBlur={handleBlur("displayName")}
-          keyboardType="email-address"
-          error={errors.displayName}
-          touched={touched.displayName}
-          returnKeyType="done"
-          submitBehavior="submit"
-          onSubmitEditing={() => 
-              { handleSubmit() }
-          }
-        />
+        <TouchableOpacity
+            onPress={() => navigation.navigate("camera", {cameType:"back",collectionString:"user",from: "register"})} 
+        >
+          <Entypo name="camera" size={32} color={"#ffa500"} />
+          <Text style={styles.text}>
+            Tik op de de camera om foto te maken.
+          </Text>     
+        </TouchableOpacity>
+        <View style={styles.row}>
+            <Image
+                source= {{uri: defaultUserImage}}
+                style= {styles.dishImg}
+            />
+
+        </View>
         { isRegisterError &&  (
           <View style={styles.errorTextContainer} >
             <Text style={styles.errorText}>Fout bij het aanmaken.</Text>
@@ -201,6 +210,13 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     width: "60%",
   },
+  dishImg: {
+      height: 100,
+      width: 100,
+      borderRadius: 30,
+      color: "#ffa500",
+      marginRight:10,
+  },
   errorTextContainer: {
     flexDirection: "row",
     alignItems: "center",
@@ -233,6 +249,13 @@ const styles = StyleSheet.create({
     fontSize: 12,
     textAlign: "left",
   },
+  row: {
+  flexDirection: "row",
+  alignItems: "center",
+  marginHorizontal: 20,
+  marginVertical: 10,
+  gap:4,
+},
 });
 
 

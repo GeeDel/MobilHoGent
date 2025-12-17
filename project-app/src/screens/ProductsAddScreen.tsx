@@ -1,4 +1,4 @@
-import React, {useRef , useState} from 'react';
+import React, {useRef , useState, useEffect} from 'react';
 import {useFormik} from 'formik';
 import * as Yup from 'yup';
 import { StatusBar } from 'expo-status-bar';
@@ -17,9 +17,11 @@ import * as ImagePicker from 'expo-image-picker';
 import { DishesStackNavProps } from '../navigation/navigationTypes';
 import {Product} from "../api/dataTypes";
 import AntDesign from '@expo/vector-icons/AntDesign';
-import FontAwesome from '@expo/vector-icons/FontAwesome';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import Entypo from '@expo/vector-icons/Entypo';
+// voor upload
+import { uploadWithProgress, createLocalCopy } from '../services/imageService';
+
 
 const loginValidationScherma = Yup.object().shape({
   productNaam: Yup.string().required("Het product moet een naam hebben."),
@@ -37,8 +39,6 @@ const ProductsAddScreen = () => {
   const navigation =
             useNavigation<DishesStackNavProps<"dishesList">["navigation"]>();
 
-  const imagePickerRef = useRef<TextInput>(null);
-  const imageNameRef = useRef<TextInput>(null);
   const categorieNaamRef = useRef<TextInput>(null);
   const eenheidsRef = useRef<TextInput>(null);
   const productImage = require("../../assets/images/product-placeholder.png");
@@ -46,8 +46,16 @@ const ProductsAddScreen = () => {
   const [editedImage, setEditedImage] = useState(productImage);
   const [editedImageUri, setEditedImageUri] = useState(productImage.name);
   const [ serverError, setServerError] = useState<boolean>(false);
-
-  
+  const [ savedToServer, setSavedToServer ] = useState(false);
+  // voor bij aflsuiten
+  const [seconds, setSeconds] = useState(0);
+  const [timerRunning, setTimerRunning] = useState(false);
+  // voor upload
+  const [imageUrl, setImageUrl] = useState("");
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const [isUploading, setIsUploading] = useState(false);
+  const [tempImage, setTempImage] = useState(null);
+ 
 
   if (isLoading || productIsLoading ) {
     return (
@@ -56,15 +64,46 @@ const ProductsAddScreen = () => {
         <Text>Producten laden...</Text>
       </View>
     );
-  }
+  };
+
+  useEffect(() => {
+  const interval = setInterval(() => {
+    setSeconds(prev => prev + 1);
+  }, 200);
+
+  return () => clearInterval(interval);
+}, []);
+
+  const startUpload = async (fileUri :string) => {
+      setIsUploading(true);
+      setUploadProgress(0);
+      
+      try {
+        // DIRECTE FUNCTIE AANROEP
+        const url = await uploadWithProgress(
+          fileUri,
+          'profile_pictures',
+          (progress : number) => {
+            setUploadProgress(progress);
+          }
+        );
+        
+        setImageUrl(url);
+        setTempImage(null);
+        
+      } catch (error) {
+        alert('Upload mislukt: ' + error);
+      } finally {
+        setIsUploading(false);
+      }
+    };
 
     const pickImage = async () => {
     const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: "images",});    // ImagePicker.MediaTypeOptions.Images }
     if (!result.canceled) {
       setEditedImage(result.assets[0]);
       setFieldValue("imageUri", result.assets[0].uri);
-      console.log(values.imageUri);
-
+      setTempImage(editedImage.uri);
     }
   };
   interface FormikValues {
@@ -93,31 +132,42 @@ const ProductsAddScreen = () => {
 
 const handleAdd= async (values: FormikValues) => {
 
-    const newProduct : Product = {
+  try{
+      // 
+      const copiedUrl = await createLocalCopy(values.imageUri);
+      if (!copiedUrl) {
+        alert("Opslaan mislukt");
+        return;
+    }
+      const newProduct : Partial<Product> = {
         id: generateNextAvailableId(),
         name: values.productNaam,
-        image: values.imageUri,
+        image: copiedUrl,
         path: `${values.productCategorie}/${values.productNaam}`,
         unit: values.eenheid,
         category: values.productCategorie,
+        // geen docId meegeven
     };
-  
-    try{
-  console.log("product", newProduct);
+      // voor upload  startUpload(editedImageUri);
       const collectionRef = collection(db, "products");
       const awaitedProduct = await addDoc(collectionRef, newProduct);
-      navigation.navigate("productsList");
-    } catch (error) {
+      setTimerRunning(true); 
+      setEditedImage(null);
+      setEditedImageUri("");
+      setSavedToServer(true);
+      setServerError(false);
+      navigation.replace("productsList");
+  } catch (error) {
       console.log(error);
       setServerError(true);
-    }
+  }
   };
 
   const { handleChange, handleSubmit, handleBlur, values, errors, touched , setFieldValue} = useFormik({
     validationSchema: loginValidationScherma,
     initialValues: { productNaam: "",
                           productCategorie:"" , eenheid: "" , imageUri:""   },
-    onSubmit: (values) => { console.log("add");  handleAdd(values); }  
+    onSubmit: (values) => { handleAdd(values) }  
   });
 
   return (
@@ -134,6 +184,12 @@ const handleAdd= async (values: FormikValues) => {
                   <Text>Serverfout</Text>
                 <AntDesign name="close" size={24} color="white" style={{position:"absolute", right:5, top:5}} />
               </TouchableOpacity>
+            )
+            }
+            { (savedToServer) && (
+              <View style={styles.savedToSeverTextContainer}>
+                  <Text style={styles.buttonText}>De gegevens werden opgeslagen</Text>
+              </View>
             )
             }
             <Text style={styles.title}>Nieuw product toevoegen.</Text>
@@ -186,6 +242,7 @@ const handleAdd= async (values: FormikValues) => {
             {errors.imageUri && touched.imageUri && (
               <Text style={styles.errorText}>{errors.imageUri}</Text>
             )}
+
             <TouchableOpacity
               style={styles.touchable}
               onPress={() => handleSubmit()}
@@ -286,6 +343,14 @@ const styles = StyleSheet.create({
     fontSize: 12,
     textAlign: "left",
     width: "90%",
+  },
+  savedToSeverTextContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    height : 50,
+    backgroundColor:"#cce8b2",
+    marginBottom: 10,
+    width:"100%",
   },
 
 })
