@@ -58,8 +58,6 @@ const detailValidationScherma = Yup.object().shape({
   ).min(1, 'Er moet ten minste één ingrediënt zijn'),
 })
 
-
-
 const DishDetailScreen = () => {
   const { params: { id },
   } = useRoute<DishesStackNavProps<"dishDetail">["route"]>();

@@ -242,36 +242,36 @@ export const useStockWithDetails = () => {
 };
 
 
-// // gebruik ingredient details voor een specifiek ingredient
-// export const useIngredientWithDetails = (ingredientId: number) => {
-//   const { data: ingredients, isLoading: ingredientsLoading } = useProductsQuery();
-//   const { data: stock, isLoading: stockLoading } = useStockQuery();
+// gebruik ingredient details voor een specifiek ingredient
+export const useIngredientWithDetails = (ingredientId: number) => {
+  const { data: ingredients, isLoading: ingredientsLoading } = useProductsQuery();
+  const { data: stock, isLoading: stockLoading } = useStockQuery();
 
-//   // Memoriseer de berekening
-//   const ingredientWithDetails = useMemo(() => {
-//     const ingredient = ingredients?.find(ing => ing.id === ingredientId);
+  // Memoriseer de berekening
+  const ingredientWithDetails = useMemo(() => {
+    const ingredient = ingredients?.find(ing => ing.id === ingredientId);
     
-//     if (!ingredient) return null;
+    if (!ingredient) return null;
     
-//     const stockItems = stock?.filter(st => st.productId === ingredientId) || [];
-//             console.log("usequeryIngredient",ingredient);
-//             const createdStockItem = {...ingredient, stock: stockItems};
-//         console.log("resultaat", createdStockItem);
+    const stockItems = stock?.filter(st => st.productId === ingredientId) || [];
+            console.log("usequeryIngredient",ingredient);
+            const createdStockItem = {...ingredient, stock: stockItems};
+        console.log("resultaat", createdStockItem);
 
 
-//     return {
-//       ...ingredient,
-//       stock: stockItems.length > 0 ? stockItems : undefined
-//     };
-//   }, [ingredients, stock, ingredientId]); // ingredientId toevoegen aan dependencies
+    return {
+      ...ingredient,
+      stock: stockItems.length > 0 ? stockItems : undefined
+    };
+  }, [ingredients, stock, ingredientId]); // ingredientId toevoegen aan dependencies
 
-//   // Stabiliseer de return waarde
-//   return useMemo(() => ({
-//     ingredient: ingredientWithDetails,
-//     isLoading: ingredientsLoading || stockLoading,
-//     error: null
-//   }), [ingredientWithDetails, ingredientsLoading, stockLoading]);
-// };
+  // Stabiliseer de return waarde
+  return useMemo(() => ({
+    ingredient: ingredientWithDetails,
+    isLoading: ingredientsLoading || stockLoading,
+    error: null
+  }), [ingredientWithDetails, ingredientsLoading, stockLoading]);
+};
 
 
 // Voorlopige mutation hook

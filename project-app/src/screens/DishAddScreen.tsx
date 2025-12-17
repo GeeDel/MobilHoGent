@@ -3,24 +3,21 @@ import React, { useState } from 'react';
 import {
   addDoc,
   collection,
-  doc,
 } from "firebase/firestore";
 import { db } from "../config/firebase";
-
 import {useFormik} from 'formik';
 import * as Yup from 'yup';
 import { StyleSheet, Text, View, TouchableOpacity, Modal } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import {WebView} from "react-native-webview"
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import Foundation from '@expo/vector-icons/Foundation';
 import { DishesStackNavProps } from '../navigation/navigationTypes';
-import Entypo from '@expo/vector-icons/Entypo';
 import AppTextInput from "../components/AppTextInput";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { Dish } from '../api/dataTypes';
 import * as Clipboard from "expo-clipboard";
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import AntDesign from '@expo/vector-icons/AntDesign';
+import Foundation from '@expo/vector-icons/Foundation';
 
 
 const addValidationScherma = Yup.object().shape({
@@ -75,7 +72,16 @@ const DishAddScreen = () => {
       // verticaal en horizontaal centreren moet in contentContainerClassName
         contentContainerStyle = {styles.container}
         bottomOffset={150}
-      > 
+      >
+      { (serverError) && (
+          <TouchableOpacity style={styles.errorTextContainer}
+            onPress={() => setServerError(false)} 
+          >
+              <Text>Serverfout</Text>
+            <AntDesign name="close" size={24} color="white" style={{position:"absolute", right:5, top:5}} />
+          </TouchableOpacity>
+        )
+        }
         <Text style={styles.title}>Nieuw gerecht toevoegen.</Text>
         <View style={styles.inputContainer}>
             <AppTextInput
@@ -197,4 +203,5 @@ const styles = StyleSheet.create({
     marginBottom: 10
   },
   confirmYes: { color: "white", fontWeight: "bold", fontSize: 22 },
+
 })

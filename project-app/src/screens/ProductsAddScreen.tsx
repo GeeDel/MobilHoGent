@@ -1,16 +1,21 @@
-import React, {useRef } from 'react';
+import React, {useRef , useState} from 'react';
 import {useFormik} from 'formik';
 import * as Yup from 'yup';
 import { StatusBar } from 'expo-status-bar';
 import { useNavigation } from "@react-navigation/native";
 import { useProductsQuery } from '../api/data';
 import { useStockWithDetails } from '../api/data';
-
+import {
+  addDoc,
+  collection,
+} from "firebase/firestore";
+import { db } from "../config/firebase";
 import { StyleSheet, Text, View,Image,  TextInput, ActivityIndicator, TouchableOpacity, TouchableOpacityProps, Button } from 'react-native';
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import AppTextInput from '../components/AppTextInput';
-//import * as ImagePicker from 'expo-image-picker';
+import * as ImagePicker from 'expo-image-picker';
 import { DishesStackNavProps } from '../navigation/navigationTypes';
+import {Product} from "../api/dataTypes";
 import AntDesign from '@expo/vector-icons/AntDesign';
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
@@ -20,12 +25,10 @@ const loginValidationScherma = Yup.object().shape({
   productNaam: Yup.string().required("Het product moet een naam hebben."),
   productCategorie: Yup.string().required("De categorie moet een naam hebben."),
   eenheid: Yup.string().required("Het product moet een eenheid hebben."),
-  afbeeldingsNaam: Yup.string().required("Het product moet een afbeelding hebben."),
-
-  productImg: Yup.string().min(8, "Minstens 8 karakters."),
-
-  productPicture: Yup.string().required("Het product moet een afbeelding hebben"),
+  imageUri:  Yup.string().required("Afbeelding is verplicht"),
   })
+
+
 
 const ProductsAddScreen = () => {
 
@@ -33,11 +36,18 @@ const ProductsAddScreen = () => {
   const { data: producten, isLoading: productIsLoading } = useProductsQuery();
   const navigation =
             useNavigation<DishesStackNavProps<"dishesList">["navigation"]>();
+
   const imagePickerRef = useRef<TextInput>(null);
   const imageNameRef = useRef<TextInput>(null);
   const categorieNaamRef = useRef<TextInput>(null);
   const eenheidsRef = useRef<TextInput>(null);
+  const productImage = require("../../assets/images/product-placeholder.png");
 
+  const [editedImage, setEditedImage] = useState(productImage);
+  const [editedImageUri, setEditedImageUri] = useState(productImage.name);
+  const [ serverError, setServerError] = useState<boolean>(false);
+
+  
 
   if (isLoading || productIsLoading ) {
     return (
@@ -48,14 +58,67 @@ const ProductsAddScreen = () => {
     );
   }
 
-  const { handleChange, handleSubmit, handleBlur, values, errors, touched } = useFormik({
+    const pickImage = async () => {
+    const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: "images",});    // ImagePicker.MediaTypeOptions.Images }
+    if (!result.canceled) {
+      setEditedImage(result.assets[0]);
+      setFieldValue("imageUri", result.assets[0].uri);
+      console.log(values.imageUri);
+
+    }
+  };
+  interface FormikValues {
+    productNaam: string,
+    eenheid: string,
+    productCategorie: string,
+    imageUri: string,
+  };
+
+  const generateNextAvailableId = ()=> {
+    const ids = producten?.map(p => p.id).sort((a, b) => a - b);
+    if (ids?.length === 0 || ids === undefined) {
+      return 1;
+    }
+  
+    for (let i = 0; i < ids.length; i++) {
+      const expectedId = i + 1;
+      
+      if (ids[i] !== expectedId) {
+        return expectedId; // Gat gevonden!
+      }
+    }
+    return ids[ids.length - 1] + 1;
+  };
+
+
+const handleAdd= async (values: FormikValues) => {
+
+    const newProduct : Product = {
+        id: generateNextAvailableId(),
+        name: values.productNaam,
+        image: values.imageUri,
+        path: `${values.productCategorie}/${values.productNaam}`,
+        unit: values.eenheid,
+        category: values.productCategorie,
+    };
+  
+    try{
+  console.log("product", newProduct);
+      const collectionRef = collection(db, "products");
+      const awaitedProduct = await addDoc(collectionRef, newProduct);
+      navigation.navigate("productsList");
+    } catch (error) {
+      console.log(error);
+      setServerError(true);
+    }
+  };
+
+  const { handleChange, handleSubmit, handleBlur, values, errors, touched , setFieldValue} = useFormik({
     validationSchema: loginValidationScherma,
-    initialValues: { productNaam: "", afbeeldingsNaam: "" , productImage: null,
-                          productCategorie:"" , eenheid: ""   },
-    onSubmit: values => {
-          navigation.goBack;
-        }
-      });
+    initialValues: { productNaam: "",
+                          productCategorie:"" , eenheid: "" , imageUri:""   },
+    onSubmit: (values) => { console.log("add");  handleAdd(values); }  
+  });
 
   return (
         // verticaal en horizontaal centreren moet in contentContainerClassName
@@ -64,6 +127,15 @@ const ProductsAddScreen = () => {
           contentContainerStyle = {styles.container}
           bottomOffset={150}
         >
+            { (serverError) && (
+              <TouchableOpacity style={styles.errorTextContainer}
+                onPress={() => setServerError(false)} 
+              >
+                  <Text>Serverfout</Text>
+                <AntDesign name="close" size={24} color="white" style={{position:"absolute", right:5, top:5}} />
+              </TouchableOpacity>
+            )
+            }
             <Text style={styles.title}>Nieuw product toevoegen.</Text>
             <View style={styles.inputContainer}>
             <AppTextInput
@@ -71,6 +143,7 @@ const ProductsAddScreen = () => {
               placeholder="Geef naam van het product"
               value={values.productNaam}
               onSubmitEditing={() => {
+                  handleSubmit();
                   categorieNaamRef.current?.focus();
                 }}
               onChangeText={handleChange("productNaam")}
@@ -85,6 +158,7 @@ const ProductsAddScreen = () => {
               placeholder="Geef de categorie"
               value={values.productCategorie}
               onSubmitEditing={() => {
+                  handleSubmit();
                   eenheidsRef.current?.focus();
                 }}
               onChangeText={handleChange("productCategorie")}
@@ -98,47 +172,20 @@ const ProductsAddScreen = () => {
               icon={(color) => <Entypo name="ruler" size={18} color={color} />}
               placeholder="gram / cl / stuks / el / ..."
               value={values.eenheid}
-              onSubmitEditing={() => {
-                  imageNameRef.current?.focus();
-                }}
+              onSubmitEditing={ () => handleSubmit()}
               onChangeText={handleChange("eenheid")}
               onBlur={handleBlur("eenheid")}
               error={errors.eenheid}
               touched={touched.eenheid}
               returnKeyType="next"
             />
-            <View style={styles.textContainer}>
-                  <TouchableOpacity
-                    onPress={() => navigation.navigate("camera", {from: "productAdd"})} 
-                  >
-                  <Entypo name="camera" size={18} color={"#ffa500"} />
-              
-                </TouchableOpacity>
-                <Text style={styles.fakePlaceHoldertext}>
-                  Tik op de de camera voor de afbeelding.
-                </Text>
-            </View>
-            
-              {/* <ImagePicker
-                ref={imagePickerRef}
-              
-            >
-            
-
-            </ImagePicker> */}
-            <AppTextInput
-              ref = {imageNameRef}
-              icon={(color) => <FontAwesome name="picture-o" size={18} color={color}/>}
-              placeholder="Afbeeldingsbestand"
-              value={values.afbeeldingsNaam}
-              onChangeText={handleChange("afbeeldingsNaam")}
-              onBlur={handleBlur("afbeeldingsNaam")}
-              error={errors.afbeeldingsNaam}
-              touched={touched.afbeeldingsNaam}
-              returnKeyType="done"
-              submitBehavior="submit"
-              onSubmitEditing={() => handleSubmit()}
-            />
+            <Image style={styles.dishImg}  source={editedImage}  />
+            <TouchableOpacity style={[styles.circleButton, {padding: 0, marginTop: -40, alignSelf:"flex-end"}]} onPress={pickImage}>
+              <MaterialIcons name="change-circle" size={36} color="green" /> 
+           </TouchableOpacity>
+            {errors.imageUri && touched.imageUri && (
+              <Text style={styles.errorText}>{errors.imageUri}</Text>
+            )}
             <TouchableOpacity
               style={styles.touchable}
               onPress={() => handleSubmit()}
@@ -178,7 +225,23 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     paddingHorizontal: 5,
   },
-
+  dishImg: {
+    width: "100%",
+    height: 120,
+    borderRadius: 15,
+  },
+  circleButton: {
+    width: 70,
+    height: 70,
+    borderRadius: 35,
+    justifyContent: 'center',
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.3,
+    shadowRadius: 4,
+    elevation: 5,
+  },
   fakePlaceHoldertext:{
     fontFamily: "AppFont",
     color: "#FFDC94",
@@ -201,11 +264,28 @@ const styles = StyleSheet.create({
     fontSize: 25,
     color: "#ffa500",
     marginBottom: 10,
+    marginTop:10,
   },
   buttonText: {
     color: "white",
     fontSize: 18,
   },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
+  errorTextContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    height : 50,
+    backgroundColor:"#FF8A8A",
+    marginBottom: 10,
+    width:"100%",
+  },
+  errorText: {
+    fontFamily: "AppFont",
+    color: "red",
+    marginTop: 4,
+    fontSize: 12,
+    textAlign: "left",
+    width: "90%",
+  },
 
 })
