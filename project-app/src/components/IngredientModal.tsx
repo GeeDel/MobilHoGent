@@ -94,7 +94,9 @@ const IngredientModal = ({
         />
 
         <View style={styles.confirmRow}>
-          <TouchableOpacity onPress={() => { onConfirm(tempSelection); onClose(); }}>
+          <TouchableOpacity
+              style={styles.touchable}
+              onPress={() => { onConfirm(tempSelection); onClose(); }}>
             <Text style={styles.confirmYes}>Klaar</Text>
           </TouchableOpacity>
           <TouchableOpacity onPress={onClose}>
@@ -118,6 +120,7 @@ const styles = StyleSheet.create({
   itemImg: { width: 40, height: 40, borderRadius: 10, marginRight: 10 },
   description: {     fontFamily: "AppFont",fontSize: 14 },
   confirmRow: { flexDirection: "row", gap: 12, marginTop: 20 },
-  confirmYes: {     fontFamily: "AppFont", color: "green", fontWeight: "bold" },
-  confirmNo: {     fontFamily: "AppFont",color: "red", fontWeight: "bold" },
+  confirmYes: {     fontFamily: "AppFont", color: "white", fontWeight: "bold" },
+  confirmNo: {     fontFamily: "AppFont",color: "red", fontWeight: "bold" , fontSize:18},
+  touchable: {  backgroundColor: "#ffa500", paddingVertical: 12, paddingHorizontal: 24, borderRadius: 8,  },
 });

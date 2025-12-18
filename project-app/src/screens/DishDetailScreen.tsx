@@ -69,7 +69,8 @@ const DishDetailScreen = () => {
   const minQuantityDishes = useAppSelector<number>((storeState) => storeState.minQuote.value);
 // modusbeheer
   const [editMode, setEditMode] = useState(false);
-const [serverError, setServerError] = useState(false);
+  const [serverError, setServerError] = useState(false);
+  const [styleForNew, setStyleForNew] = useState("");
 
   // edit states
   const [editedName, setEditedName] = useState(dishWithDetails?.name);
@@ -191,7 +192,7 @@ const handleUpdate = async () => {
           // index
           const index = item.id;    //values.ingredients?.findIndex(ing => ing.id === item.id);
 
-
+          item.isNew && setStyleForNew('backgroundColor:"yellow", borderWidth: 10, borderColor:"yellow"')
           return (
             <Swipeable
               containerStyle={styles.itemContainer}
@@ -207,83 +208,41 @@ const handleUpdate = async () => {
             <View style={{flexDirection:"row", justifyContent:"flex-start", alignItems:"center", gap: 8}}>
               <Image style={styles.itemImg} source={{ uri: item.image }} />
               
-              {editMode && item.isNew && (
+              {/* {editMode && item.isNew && (
                 <MaterialIcons name="fiber-new" size={28} color="yellow" />
-              )}
+              )} */}
 
-              <Text style={[styles.description, {width: '25%'}]}> {item.name} </Text>
+              <Text style={[styles.description, {width: "25%"}]}> {item.name} </Text>
+
+
 
               {editMode ? (
-                <View style={{flexDirection:"row", alignItems: "center", width: '45%'}}>
+                
+                
+                <View style={{flexDirection:"row", alignItems: "center", width: "45%"}}>
                   <View style={{flex: 1}}>
+                    {editMode && item.isNew && (
+                      <MaterialIcons name="fiber-new" size={35} color="red" />
+                    )}
                     <AppTextInput
                       icon={(color) => <MaterialCommunityIcons name="food-variant" size={18} color={color}/>}
                       placeholder=""
                       value={item.requiredQuantity?.toString()}   // String(item.requiredQuantity
                       keyboardType="numeric"
-onChangeText={(text) => {
-  const quantity = parseFloat(text);
-
-  // Controleer of de invoer een geldig getal is
-  if (!isNaN(quantity)) {
-    // Update het ingrediënt op basis van de juiste index
-    const updatedIngredients = values.ingredients.map((ingredient, idx) => {
-      // Als dit het juiste ingrediënt is, werk dan de requiredQuantity bij
-       // console.log("ik sta binnen onChangeText",values.ingredients);
-      console.log("ingredient",ingredient);
-      if (idx === index) {
-        const i =  { ...ingredient, requiredQuantity: quantity };  // Update alleen de requiredQuantity
-        console.log("aangepast onChangetext", i);
-        return i;
-      }
-      
-      return ingredient;  // Anders geef het originele ingrediënt terug
-    });
-
-    // Werk de ingredients array in Formik bij
-    setFieldValue('ingredients', updatedIngredients); 
-  } else {
-    console.log("Ongeldige hoeveelheid:", text);
-  }
-}}
-                      // onChangeText={(text) => {
-                      //   // Zet de tekst om naar een getal. parseFloat kan decimale getallen aan.
-                      //   const quantity = parseFloat(text);
-
-                      //   // Controleer of de waarde een geldig getal is
-                      //   if (!isNaN(quantity)) {
-                      //     setFieldValue(`ingredients[${index}].requiredQuantity`, quantity);
-                      //   } else {
-                      //     // Als het geen geldig getal is, kun je een foutmelding geven of niks doen
-                      //     console.log("Ongeldige hoeveelheid:", text);
-                      //   }
-                      // }}
-onSubmitEditing={() => {
-  // Zorg ervoor dat we alleen het juiste ingrediënt bijwerken
-  const updatedIngredients = [...values.ingredients];  // Maak een kopie van de ingrediënten array
-  const ingredientIndex = updatedIngredients.findIndex(i => i.id === item.id);  // Vind het juiste ingrediënt
-  
-  if (ingredientIndex !== -1) {
-    updatedIngredients[ingredientIndex] = { 
-      ...updatedIngredients[ingredientIndex], 
-      requiredQuantity: values.ingredients[ingredientIndex].requiredQuantity, // Update de juiste hoeveelheid
-      isNew: false  // Dit kan ook een andere waarde zijn, afhankelijk van je logica
-    };
-    
-    // Werk Formik bij met de gewijzigde array
-    setFieldValue('ingredients', updatedIngredients);
-
-    // Werk ook de lokale state bij, als nodig
-    setEditedIngredients(updatedIngredients);
-  }
-}}
-
+                      onChangeText={(val) => {
+                        const updated = editedIngredients.map(i =>
+                          i.id === item.id ? { ...i, requiredQuantity: Number(val) } : i
+                        );
+                        setEditedIngredients(updated);
+                      }}
+                      onSubmitEditing={() => {
+                        setEditedIngredients(prev => 
+                          prev.map(i => i.id === item.id ? {...i, isNew: false} : i)
+                        );
+                      }}
                     />
-
-
-                      
-
                   </View>
+
                   <Text style={{minWidth: 40}}>{item.unit}</Text>
                 </View>
               ) : (
@@ -821,78 +780,3 @@ addButton: {
 </View>
 </flex-1>
 */}
-
-
-
-{/*
-  "Ik ben nog steeds bezig met het probleem waar Formik per ongeluk ongewilde undefined objecten toevoegt bij het bijwerken van een specifiek ingrediënt 
-  in mijn ingredients array. Ik heb geprobeerd de oplossing te implementeren waarbij ik de array kopieer en het juiste ingrediënt bijwerk,
-   maar er lijken nog steeds problemen te zijn met het overschrijven van de waarden.
-   Kun je me helpen om de juiste manier te vinden om een specifiek ingrediënt dynamisch te updaten zonder onverwachte waarden te introduceren?"
-  */}
-
-
-  {/*
-    
-    Dat klinkt frustrerend — Formik kan soms onverwacht gedrag vertonen bij het werken met geneste arrays en objecten. Het probleem dat je beschrijft (ongewenste `undefined` objecten in je `ingredients` array) komt vaak voort uit hoe de `setFieldValue` of `handleChange` wordt aangeroepen. Laten we dit stap voor stap bekijken.
-
----
-
-## 🔑 Belangrijkste oorzaken
-- **Directe mutatie van de array/object**: Als je een ingrediënt direct overschrijft zonder een kopie te maken, kan Formik intern vreemde waarden toevoegen.
-- **Verkeerde index of path**: Als je `setFieldValue` aanroept met een foutieve path-string (bijv. `ingredients[3].name` terwijl index 3 niet bestaat), maakt Formik een lege objectstructuur om dat pad te vullen → resultaat: `undefined` entries.
-- **Gebruik van `handleChange` op dynamische velden**: Bij dynamische arrays kan `handleChange` soms niet correct werken, waardoor lege objecten ontstaan.
-
----
-
-## ✅ Veilige aanpak
-De juiste manier is om **altijd een nieuwe array te maken** en **het juiste ingrediënt te vervangen** met `setFieldValue`. Bijvoorbeeld:
-
-```jsx
-// Stel dat je een ingrediënt wil updaten op index i
-const handleIngredientChange = (index, field, value) => {
-  setFieldValue(
-    "ingredients",
-    values.ingredients.map((ingredient, i) =>
-      i === index ? { ...ingredient, [field]: value } : ingredient
-    )
-  );
-};
-```
-
-### Uitleg
-- `values.ingredients.map(...)` → maakt een nieuwe array.
-- `i === index` → alleen het juiste ingrediënt wordt aangepast.
-- `{ ...ingredient, [field]: value }` → behoudt alle bestaande properties, en overschrijft enkel het veld dat je wil wijzigen.
-- `setFieldValue("ingredients", nieuweArray)` → Formik krijgt een volledig geldige array zonder `undefined` entries.
-
----
-
-## ⚡ Extra tips
-- **Controleer je initialValues**: Zorg dat `ingredients` altijd een geldige array van objecten is, bv. `[{ name: "", amount: "" }]`. Als je `undefined` of lege arrays meegeeft, kan Formik rare dingen doen.
-- **Gebruik Formik’s FieldArray helper**: Dit is speciaal gemaakt voor arrays van objecten. Bijvoorbeeld:
-
-```jsx
-<FieldArray name="ingredients">
-  {({ replace }) => (
-    values.ingredients.map((ingredient, index) => (
-      <input
-        value={ingredient.name}
-        onChange={(e) =>
-          replace(index, { ...ingredient, name: e.target.value })
-        }
-      />
-    ))
-  )}
-</FieldArray>
-```
-
-Met `replace` vervang je netjes een object op een bepaalde index zonder dat Formik extra lege objecten toevoegt.
-
----
-
-👉 Mijn advies: gebruik óf de `map`-strategie met `setFieldValue`, óf de ingebouwde `FieldArray.replace`. Beide zorgen ervoor dat je nooit onverwachte `undefined` objecten krijgt.
-
-Wil je dat ik een **volledig werkend voorbeeld** maak met Formik + FieldArray (inclusief inputs voor ingrediënten), zodat je het direct kunt testen?
-    
-    */}

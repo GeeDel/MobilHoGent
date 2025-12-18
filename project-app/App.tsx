@@ -39,20 +39,23 @@ export default function App() {
     return () => unsubscribe();  // hier veranderd er stond unsubscribe
   }, []);
 
+//  if (isAuthLoading ) {
+//        // hier stond return null;
+//          <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+//            <ActivityIndicator size="large" />
+//          </View>
+//  }
 
-
-  if (isAuthLoading) {
-    // hier stond return null;
-      <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-        <ActivityIndicator size="large" />
-      </View>
-  }
-  
-  useEffect(() => {
-    if (!isAuthLoading) {
+ useEffect(() => {
+    
+    if (!isAuthLoading && fontLoaded) {
       SplashScreen.hideAsync();
     }
-  }, [isAuthLoading]);
+}, [isAuthLoading, fontLoaded]);
+
+if (isAuthLoading && !fontLoaded) {
+    return null;
+  }
 
 
  return (
