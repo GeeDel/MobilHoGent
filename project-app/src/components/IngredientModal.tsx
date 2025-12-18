@@ -111,7 +111,7 @@ const IngredientModal = ({
 export default IngredientModal;
 
 const styles = StyleSheet.create({
-  modalContainer: { flex: 1, backgroundColor: "white", padding: 20 , width: "60%"},
+  modalContainer: { flex: 1, backgroundColor: "white", padding: 20 , width: "100%"},
   subTitle: {     fontFamily: "AppFont", fontSize: 18, fontStyle: "italic", color: "#ffa500", marginVertical: 10 },
   searchInput: {     fontFamily: "AppFont",borderWidth: 1, borderColor: "#ccc", padding: 8, marginBottom: 10 },
   toggleText: {     fontFamily: "AppFont", color: "#ffa500", marginBottom: 10 },

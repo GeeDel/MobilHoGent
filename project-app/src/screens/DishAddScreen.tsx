@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import {
   addDoc,
   collection,
+  terminate,
 } from "firebase/firestore";
 import { db } from "../config/firebase";
 import {useFormik} from 'formik';
@@ -37,7 +38,9 @@ const DishAddScreen = () => {
             useNavigation<DishesStackNavProps<"dishesList">["navigation"]>();
 
   const [webVisible, setWebVisible] = useState<boolean>(false);
-  const [ serverError, setServerError] = useState<boolean>(false);
+  const [ serverError, setServerError] = useState<boolean>(false); 
+  const [ newId, setNewId] = useState("");
+  const [alertModal, setAlertModal] = useState(false);
 
 
   const handleAdd= async (values: FormikValues) => {
@@ -51,9 +54,10 @@ const DishAddScreen = () => {
 
   };
    try{
+      setAlertModal(true);
       const collectionRef = collection(db, "dishes");
       const awaitedDish = await addDoc(collectionRef, newDish);
-      navigation.navigate("dishDetail", {id : awaitedDish.id});
+        setNewId(awaitedDish.id);
     } catch (error) {
       console.log(error);
       setServerError(true);
@@ -126,6 +130,9 @@ const DishAddScreen = () => {
                     </TouchableOpacity>
               </View>
           </Modal>
+          {errors.imageUrl && (
+            <Text style={styles.errorText}>{errors.imageUrl}</Text>
+          )}
 
         <TouchableOpacity
           onPress= {() =>handleSubmit()}
@@ -134,6 +141,30 @@ const DishAddScreen = () => {
         </TouchableOpacity>
 
       </View>
+      { alertModal && (
+
+       <Modal
+        animationType="fade"
+        visible={alertModal}
+        transparent={true}
+        >
+          <View style={styles.modalContainer}>
+            <Text style={styles.title}>{values.name}</Text>
+            <Text style={styles.ownText}>Vul ingrediënten en hoeveelheden aan.</Text>
+            <TouchableOpacity
+              style={styles.touchable}
+              onPress= { () => {
+                //setAlertModal(false);
+                navigation.replace("dishDetail", {id : newId, isEdit:true});
+              }}
+            >
+                <Text style={styles.buttonText}>Verder</Text>
+            </TouchableOpacity>
+          </View>
+
+        </Modal>
+      )}
+
       <StatusBar style="auto" />
     </KeyboardAwareScrollView>
 
@@ -151,6 +182,17 @@ const styles = StyleSheet.create({
     gap: 20,
 
   },
+  modalContainer: {
+    flex: 1,
+    justifyContent: "flex-start",
+    backgroundColor: "white",
+    alignItems:"center",
+    gap: 20,
+    width:"30%",
+    height:"30%",
+
+  },
+
   inputContainer:{
     width:"80%",
     gap:20
@@ -203,5 +245,19 @@ const styles = StyleSheet.create({
     marginBottom: 10
   },
   confirmYes: { color: "white", fontWeight: "bold", fontSize: 22 },
+  ownText: {
+    fontFamily: "AppFont",
+    fontSize: 16,
+    marginBottom: 20,
+    color: "#ffa500",
+  },
+  errorText: {
+    fontFamily: "AppFont",
+    color: "red",
+    marginTop: 4,
+    fontSize: 12,
+    textAlign: "left",
+    width: "90%",
+  },
 
 })

@@ -21,7 +21,7 @@ const StockListScreen = () => {
   // datum weergave
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
-    return date.toLocaleDateString('nl-BE'); // DD/MM/YYYY format
+    return date.toLocaleDateString('nl-BE'); // DD/MM/YYYY formaat
   };
 
   // stock status

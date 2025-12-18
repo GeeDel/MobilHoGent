@@ -59,16 +59,15 @@ const detailValidationScherma = Yup.object().shape({
 })
 
 const DishDetailScreen = () => {
-  const { params: { id },
+  const { params: { id , isEdit},
   } = useRoute<DishesStackNavProps<"dishDetail">["route"]>();
-
   const navigation = useNavigation<DishesStackNavProps<"dishDetail">["navigation"]>();
   const { dish: dishWithDetails, isLoading } = useDishWithDetails(id);
   const { data: products, isError } = useProductsQuery();
   const updateDishMutation = useUpdateDishMutation();
   const minQuantityDishes = useAppSelector<number>((storeState) => storeState.minQuote.value);
 // modusbeheer
-  const [editMode, setEditMode] = useState(false);
+  const [editMode, setEditMode] = useState(isEdit || false);
   const [serverError, setServerError] = useState(false);
   const [styleForNew, setStyleForNew] = useState("");
 
@@ -165,7 +164,7 @@ const handleUpdate = async () => {
       setServerError(true);
   };
 };
-    const { setFieldValue, handleChange, handleBlur, handleSubmit, values, errors, touched } = useFormik({
+    const { handleChange, handleBlur, handleSubmit, values, errors, touched } = useFormik({
       validationSchema: detailValidationScherma,
       initialValues: { name: dishWithDetails?.name , image:editedImageUri,  ingredients: dishWithDetails?.ingredientDetails || []},
       onSubmit: () => { 
@@ -192,30 +191,25 @@ const handleUpdate = async () => {
           // index
           const index = item.id;    //values.ingredients?.findIndex(ing => ing.id === item.id);
 
-          item.isNew && setStyleForNew('backgroundColor:"yellow", borderWidth: 10, borderColor:"yellow"')
           return (
             <Swipeable
               containerStyle={styles.itemContainer}
-              renderRightActions={() => (
-                <TouchableOpacity
-                  style={styles.swipeDelete}
-                  onPress={() => setConfirmDeleteIngredientId(item.id || null)}
-                >
-                  <Ionicons name="trash-bin-outline" size={24} color="white" />
-                </TouchableOpacity>
-              )}
+              onSwipeableOpenStartDrag= {() => {
+                setEditMode(true);
+                setModalVisible(true);
+              }}
+              // renderRightActions={() => (
+              //   <TouchableOpacity
+              //     style={styles.swipeDelete}
+              //     onPress={() => setConfirmDeleteIngredientId(item.id || null)}
+              //   >
+              //     <Ionicons name="trash-bin-outline" size={24} color="white" />
+              //   </TouchableOpacity>
+              // )}
             >
             <View style={{flexDirection:"row", justifyContent:"flex-start", alignItems:"center", gap: 8}}>
               <Image style={styles.itemImg} source={{ uri: item.image }} />
-              
-              {/* {editMode && item.isNew && (
-                <MaterialIcons name="fiber-new" size={28} color="yellow" />
-              )} */}
-
               <Text style={[styles.description, {width: "25%"}]}> {item.name} </Text>
-
-
-
               {editMode ? (
                 
                 
@@ -251,71 +245,68 @@ const handleUpdate = async () => {
                 </Text>
               )}
             </View>
+            <View style={styles.stockChild}>
+              {/* Toon stock informatie voor dit ingredient*/}
+              <Text style={styles.stockInfo}>
+                    Voorraad: {( totalStock < (item.requiredQuantity * minQuantityDishes)) &&         
+                <Entypo name="cross" size={24} color="red" />   }
+              </Text>
+              <TouchableOpacity
+                onPress={() => {
+                  if (tempOrders.some((f) => f.id === item.id)) {
+                    dispatch(remove(item.id));
+                  } else {
+                    dispatch(add(item));
+                  }
+                }}
+                style={tempOrders.some((f) => f.id === item.id) ? styles.orderOn : styles.orderOff} 
 
-                  {/* Toon stock informatie voor dit ingredient*/}
-                  <Text style={styles.stockInfo}>
-                        Voorraad: {( totalStock < (item.requiredQuantity * minQuantityDishes)) &&         
-                    <Entypo name="cross" size={24} color="red" />   }
-                  </Text>
+              >
+              <Feather 
+                style={tempOrders.some((f) => f.id === item.id) ? styles.orderOn : styles.orderOff} 
+                size={27}
+                name="book-open" 
+              />
+            </TouchableOpacity>
+            </View>
 
-                {/* Details per aankoop */}
-                  <FlatList
-                    data={item.stock}
-                    keyExtractor={(stockItem) => stockItem.id.toString()}
-                    renderItem={({ item: stockItem }) => (
-                      <View key={stockItem.id} style={{ marginLeft: 10 }}>
-                        <Text style={styles.stockInfo}>
-                      • {stockItem.quantity}  {item.unit} (vervalt: {stockItem.expiryDate})
-                        {/*   {stockItem.batchNumber && ` - batch ${stockItem.batchNumber}`}   */}
-                        </Text>
-                      </View>
-                    )}
-                    ></FlatList>
+            {/* Details per aankoop */}
+              <FlatList
+                data={item.stock}
+                keyExtractor={(stockItem) => stockItem.id.toString()}
+                renderItem={({ item: stockItem }) => (
+                  <View key={stockItem.id} style={{ marginLeft: 10 }}>
+                    <Text style={styles.stockInfo}>
+                  • {stockItem.quantity}  {item.unit} (vervalt: {stockItem.expiryDate})
+                    {/*   {stockItem.batchNumber && ` - batch ${stockItem.batchNumber}`}   */}
+                    </Text>
+                  </View>
+                )}
+              />
 
-                <TouchableOpacity
-                  onPress={() => {
-                    if (tempOrders.some((f) => f.id === item.id)) {
-                      dispatch(remove(item.id));
-                    } else {
-                      dispatch(add(item));
-                    }
-                  }}
-                  style={[
-                    styles.orderButton, 
-                    tempOrders.some((f) => f.id === item.id) ? styles.orderOn : styles.orderOff
-                  ]}
-                >
-                  <Feather 
-                    style={tempOrders.some((f) => f.id === item.id) ? styles.orderOn : styles.orderOff} 
-                    size={20}
-                    name="book-open" 
-                  />
-                </TouchableOpacity>
-                
-
-                  {isConfirmingDelete && (
-                    <View style={styles.confirmBox}>
-                      <Text>Wil je dit ingrediënt verwijderen?</Text>
-                      <View style={styles.confirmRow}>
-                        <TouchableOpacity
-                          onPress={() => {
-                          setConfirmDeleteIngredientId(null);}
-                          }
-                        >
-                          <Text style={styles.confirmYes}>Ja</Text>
-                        </TouchableOpacity>
-                        <TouchableOpacity onPress={() => {
-                          setConfirmDeleteIngredientId(null);}
-                        }>
-                          <Text style={styles.confirmNo}>Nee</Text>
-                        </TouchableOpacity>
-                      </View>
-                    </View>
-                  )}
-              {/* </TouchableOpacity> */}
-            </Swipeable>
-          );
-      };
+              {isConfirmingDelete && (
+                <View style={styles.confirmBox}>
+                  <Text>Wil je dit ingrediënt verwijderen?</Text>
+                  <View style={styles.confirmRow}>
+                    <TouchableOpacity
+                      onPress={() => {
+                      setConfirmDeleteIngredientId(null);}
+                      }
+                    >
+                      <Text style={styles.confirmYes}>Ja</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity onPress={() => {
+                      setConfirmDeleteIngredientId(null);}
+                    }>
+                      <Text style={styles.confirmNo}>Nee</Text>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              )}
+          {/* </TouchableOpacity> */}
+        </Swipeable>
+      );
+  };
 
 
 
@@ -502,7 +493,16 @@ const styles = StyleSheet.create({
   },
   modalContainer: { 
     flex: 1,
-    padding: 20
+    padding: 20,
+    width:"90%",
+  },
+  stockChild:{
+    flex:1,
+    backgroundColor: "#FCF9E6",
+    borderRadius: 20,
+    padding: 5,
+    flexDirection: "row",
+    alignItems: "center",
   },
   itemImg: {
     width: 60,
@@ -568,15 +568,15 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-circleFooterButtons: {
-  position: 'absolute',
-  bottom: 30,
-  left: 0,
-  right: 0,
-  flexDirection: 'row',
-  justifyContent: 'space-around',
-  alignItems: 'center',
-  paddingHorizontal: 20,
+    circleFooterButtons: {
+    position: 'absolute',
+    bottom: 30,
+    left: 0,
+    right: 0,
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    alignItems: 'center',
+    paddingHorizontal: 20,
 },
 
 circleButton: {
@@ -639,7 +639,6 @@ addButton: {
     marginHorizontal: 5,
     borderRadius: 10,
   },
-  
   footerRightButton: {
     flex: 1,
     alignItems: 'center',
@@ -662,7 +661,6 @@ addButton: {
     marginTop: 4,
     fontWeight: '500',
   },
-
   bottomButtonText: {
     fontFamily: "AppFont",
     color: "white",
@@ -701,28 +699,30 @@ addButton: {
     fontSize: 12,
     color: '#666',
     marginTop: 2,
+    marginRight: 10,
   },
 
   confirmYes: { color: "red", fontWeight: "bold" },
   confirmNo: { color: "green", fontWeight: "bold" },
   orderButton: {
-    position: "absolute",
-    bottom: 20,
-    right: 20,
-    marginTop: 10,
-    padding: 10,
-    borderRadius: 25,
-    alignItems: "center",
-    height: 40,
-    width: 40,
+    flex: 1,
+    flexDirection: "row",
+
+    backgroundColor: "#FCF9E6",
+    padding:10,
   },
   orderOn:{ 
     backgroundColor: "#ffa500",
     color: "white",
+    height:37,
+    width:37,
+    borderRadius:18,
   },
   orderOff:{
-    backgroundColor: "#FAF4E3",
+    backgroundColor: "#FCF9E6",
     color: "#ffa500",
+    height:37,
+    width:37,
   },
   errorTextContainer: {
     flexDirection: "row",
