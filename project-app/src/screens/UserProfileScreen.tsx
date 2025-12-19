@@ -17,6 +17,7 @@ import {useFormik} from 'formik';
 import * as Yup from 'yup';
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import AppTextInput from '../components/AppTextInput';
+import CameraModal from "../components/CameraModal";
 import { Entypo } from "@expo/vector-icons";
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
@@ -29,9 +30,7 @@ const loginValidationScherma = Yup.object().shape({
   email: Yup.string().email("Geef een geldig emailadres").required("Email is verplicht."),
   password: Yup.string().min(8, "Minstens 8 karakters.")
       .matches(/(?=.*[a-z])(?=.*[A-Z])\w+/, "Jouw paswoord moet minstens een hoofletter en kleine letter hebben.")
-      .required("Het paswoord is verplicht."),
-  photoUrl: Yup.string().required("Het product moet een afbeelding hebben"),
-  
+      .required("Het paswoord is verplicht."),  
 });
 
 const handleLogout = async () => {
@@ -44,32 +43,28 @@ const handleLogout = async () => {
   };
 
 
-
-const defaultUserImage = "https://cdn-icons-png.flaticon.com/512/51/51256.png";
-
-
 const UserProfileScreen = () => {
 
   const currentUser = auth.currentUser;
   const navigation = useNavigation<DishesStackNavProps<"dishesList">["navigation"]>();
  
-   const register =  () => navigation.navigate("register");
-   const [isUpdateError, setIsUpdateError] = useState(false);
-   const [isEditMode, setIsEditMode]= useState(false);
-  //  const [input, setInput] = useState(
-  //    {
-  //      displayName: currentUser?.displayName,
-  //      email: currentUser?.email,
-  //      photoUrl: currentUser?.photoURL,
-  //    }
-  //  );   
+  const register =  () => navigation.navigate("register");
+  const [isUpdateError, setIsUpdateError] = useState(false);
+  const [isEditMode, setIsEditMode]= useState(false);
+  // state gebruiken bij cameramodal
+  const [modalVisible, setModalVisible] = useState(false);
+  const [pictureUri, setPictureUri] = useState(currentUser?.photoURL);
+  const [camType, setCamType] = useState("front");
+    //"https://cdn-icons-png.flaticon.com/512/51/51256.png");
+
+
 
   const handleUpdate = async (values: any) => {
     if(currentUser)
     {
 
       const updatedUser = {
-                displayName: values.displayName, 
+        displayName: values.displayName, 
         email: values.email,
         photoUrl: values.imageUri
       }
@@ -86,8 +81,6 @@ const UserProfileScreen = () => {
       initialValues: { email: currentUser?.email, displayName: currentUser?.displayName, imageUri: currentUser?.photoURL},
       onSubmit:  (values) =>  {   },
     });
-
-
     return (
         <SafeAreaView style={{flex:1, backgroundColor:"white"}}>
         <KeyboardAwareScrollView 
@@ -97,15 +90,16 @@ const UserProfileScreen = () => {
         > 
             <View style={styles.row}>
                 <Image
-                    source= {{uri:currentUser?.photoURL || defaultUserImage}}
+                    source= {{uri:pictureUri || null || undefined}}
                     style= {styles.dishImg}
                 />
 
             </View>
             <View style={styles.row}>
-               { isEditMode && (
+
+              { isEditMode && (
                   <TouchableOpacity
-                    onPress={() => navigation.navigate("camera", {cameType:"front",collectionString:"user",from: "productAdd"})} 
+                    onPress={() => setModalVisible(true)} 
                   >
                     <Entypo name="camera" size={32} color={"#ffa500"} />
                     <Text style={styles.text}>
@@ -113,6 +107,14 @@ const UserProfileScreen = () => {
                     </Text>     
                   </TouchableOpacity>
                )}
+           {/* Modal voor camera toevoegen */}
+            <CameraModal
+              visible={modalVisible}
+              onClose={() => setModalVisible(false)}
+              camType={camType}
+              onConfirm={ (takenPicture) => {setPictureUri(takenPicture)}}
+            />               
+
             </View>
             <View style={styles.row}>
               {
@@ -261,7 +263,7 @@ dishImg: {
 },
 text:{
       fontFamily: "Appfont",
-      fontSize:20,
+      fontSize:14,
       color: "#ffa500",
       flexDirection: "row",
       justifyContent: "flex-start",

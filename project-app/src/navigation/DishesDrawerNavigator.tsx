@@ -20,7 +20,7 @@ const DishesDrawerNavigator = () => {
         },
         headerTintColor: "#FFFFD9",
         drawerStyle: {
-          backgroundColor: "#ffa500",
+          backgroundColor: "#f5ecde",
     
         },
         drawerLabelStyle:  {
@@ -30,7 +30,7 @@ const DishesDrawerNavigator = () => {
             fontFamily: "AppFont",
         },
         drawerActiveBackgroundColor: "#ffa500",
-        drawerInactiveTintColor: "#FFFFD9",
+        drawerInactiveTintColor: "#ffa500",
         drawerActiveTintColor: "white",
         // headerShown is best ingesteld per aparte drawercomponent
         }}

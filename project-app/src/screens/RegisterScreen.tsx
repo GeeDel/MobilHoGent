@@ -5,6 +5,7 @@ import { StyleSheet, Text, TouchableOpacity, TextInput, View, Image} from 'react
 import { DishesStackNavProps } from '../navigation/navigationTypes';
 import { StatusBar } from 'expo-status-bar';
 import AppTextInput from '../components/AppTextInput';
+import CameraModal from "../components/CameraModal";
 import { Entypo } from "@expo/vector-icons";
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
@@ -22,8 +23,7 @@ const registerValidationSchema = Yup.object().shape({
     confirmPassword: Yup.string()
     .oneOf([Yup.ref("password")], "Wachtwoorden komen niet overeen")
     .required("Bevestig je wachtwoord"), 
-  image: Yup.mixed() .required('Een afbeelding is verplicht') 
-        .test('is-valid-image', 'Afbeelding is ongeldig', value => { return value != null; })
+
   });
 
 // voorlopig vast 
@@ -40,9 +40,12 @@ const RegisterScreen = () => {
   const passwordInputRef = useRef<TextInput>(null);
   const confirmInputRef = useRef<TextInput>(null);
   const displayNameRef = useRef<TextInput>(null);
-
   const [isRegisterError, setIsRegisterError] = useState(false);
+  // state gebruiken bij cameramodal
+  const [modalVisible, setModalVisible] = useState(false);
+  const [pictureUri, setPictureUri] = useState(userImage);
 
+  const [camType, setCamType] = useState("back");
 
   const { handleChange, handleSubmit, handleBlur, values, errors, touched } = useFormik({
     initialValues: {
@@ -99,7 +102,7 @@ return(
           returnKeyType="next"
         />
           <AppTextInput
-        ref={displayNameRef}
+          ref={displayNameRef}
           icon={(color) => <Entypo name="user"size={18} color={color}/>}
           placeholder="Geef je gebruikersnaam."
           value={values.displayName}
@@ -146,7 +149,7 @@ return(
             }}
         />
         <TouchableOpacity
-            onPress={() => navigation.navigate("camera", {cameType:"back",collectionString:"user",from: "register"})} 
+            onPress={() => setModalVisible(true)}  
         >
           <Entypo name="camera" size={32} color={"#ffa500"} />
           <Text style={styles.text}>
@@ -155,11 +158,18 @@ return(
         </TouchableOpacity>
         <View style={styles.row}>
             <Image
-                source= {{uri: defaultUserImage}}
+                source= {{uri: pictureUri}}
                 style= {styles.dishImg}
             />
 
         </View>
+        {/* Modal voor camera toevoegen */}
+        <CameraModal
+          visible={modalVisible}
+          onClose={() => setModalVisible(false)}
+          camType={camType}
+          onConfirm={ (takenPicture) => {setPictureUri(takenPicture)}}
+        />        
         { isRegisterError &&  (
           <View style={styles.errorTextContainer} >
             <Text style={styles.errorText}>Fout bij het aanmaken.</Text>
@@ -224,7 +234,7 @@ const styles = StyleSheet.create({
   },
   text: {
     fontFamily: "AppFont",
-    fontSize: 16,
+    fontSize: 14,
     marginBottom: 20,
     color: "#ffa500",
   },

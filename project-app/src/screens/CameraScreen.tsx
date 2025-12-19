@@ -22,7 +22,7 @@ import { useIsFocused } from "@react-navigation/native";
 import { createLocalCopy } from "../services/imageService";
 
 const CameraScreen = () => {
-  const { params: { cameType = "back", collectionString, docId,  from } } = useRoute<DishesStackNavProps<"camera">["route"]>();
+  const { params: { camType = "back", collectionString, docId,  from } } = useRoute<DishesStackNavProps<"camera">["route"]>();
  
   const currentUser = auth.currentUser;
   const [isCameraReady, setIsCameraReady] = useState(false);
@@ -32,7 +32,7 @@ const CameraScreen = () => {
   const [status, requestPermission] = useCameraPermissions();
   const navigator = useNavigation();
   const isCameraFocus = useIsFocused();
-  const type = cameType;
+  const type = camType;
 
   useEffect(() => {
     if (status?.canAskAgain) {
@@ -42,22 +42,8 @@ const CameraScreen = () => {
 
   const cameraRef = useRef<CameraView>(null);
 
-console.log("in camera met col", collectionString)
 
-  const updateUserPicture = async (pictureUri:string) => {
-    console.log("hier ben ik");
-    if (!pictureUri  || !currentUser){
-      alert("Geen foto om up te loaden");
-      return;
-    }
-      try {
-        await updateProfile(currentUser,  {
-          photoURL: pictureUri
-      } )
-      } catch (error) {
-        console.log(error);
-      }
-    }
+
     // voor product en gerecht
     const updateImage = async (pictureUri:string) =>{
         if (!pictureUri){
@@ -109,7 +95,7 @@ console.log("in camera met col", collectionString)
                         )
                       }
               console.log("ik neem een fotot en een kopie",pictureUri);
-                      collectionString == "user" ? updateUserPicture(pictureUri) : updateImage(pictureUri);
+                      updateImage(pictureUri);
                       navigator.goBack();
                     } catch (error) {
                       console.log(error);

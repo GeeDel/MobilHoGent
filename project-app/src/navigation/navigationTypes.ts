@@ -15,7 +15,8 @@ export type DishesStackParamsList = {
   logout: undefined,
   productsList: undefined,
   productAdd:  { productId?: number},
-  camera: { cameType?: string, collectionString:string, docId?:string,from: "productAdd" | "dishAdd" | "profile" | "register"};
+  camera: { camType: string, collectionString: string, docId: string, 
+    from: "productAdd" };
 };
 
 export type AuthStackParamsList = {

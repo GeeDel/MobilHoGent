@@ -42,11 +42,11 @@ const IngredientModal = ({
     } else {
      // Voeg toe als nieuw ingredient
       const newIngredient: IngredientDetail = {
-        ...product, // Alle product properties
-        requiredQuantity: 1, // Default waarde
-        requiredUnit: 'stuks', // Default unit
-        isNew: true, // Markeer als nieuw
-        stock: [], // Default lege array
+        ...product, 
+        requiredQuantity: 1, // default
+        requiredUnit: product.unit,
+        isNew: true, 
+        stock: [], 
       };
       setTempSelection([...tempSelection, newIngredient]);
     }

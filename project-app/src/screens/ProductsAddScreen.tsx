@@ -103,6 +103,7 @@ const ProductsAddScreen = () => {
     if (!result.canceled) {
       setEditedImage(result.assets[0]);
       setFieldValue("imageUri", result.assets[0].uri);
+console.log(values.imageUri);
       setTempImage(editedImage.uri);
     }
   };
