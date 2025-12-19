@@ -58,7 +58,7 @@ const DishesStackNavigator = () => {
             },
             headerStyle: {
                 backgroundColor: "white",
-              },
+            },
 
             headerTintColor: "#fa9702",
             headerRight: () => (
@@ -67,7 +67,6 @@ const DishesStackNavigator = () => {
                   size={34}
                   color="#ffa500"
                   style={{ marginRight: 15 }}
-                  // onPress={() => navigation.navigate("login")}
                   onPress={handleLogout}
 
                 />

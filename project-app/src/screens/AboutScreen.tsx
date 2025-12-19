@@ -6,7 +6,7 @@ import React from 'react';
 const AboutScreen = () => {
   return (
     <View>
-      <Text>AboutScreen</Text>
+      <Text style={styles.text}>AboutScreen</Text>
       <StatusBar style="auto" />
 
     </View>
@@ -15,4 +15,9 @@ const AboutScreen = () => {
 
 export default AboutScreen
 
-const styles = StyleSheet.create({})
+const styles = StyleSheet.create({
+  text:{
+    fontFamily: "AppFont",
+    fontSize: 14,
+  },
+})

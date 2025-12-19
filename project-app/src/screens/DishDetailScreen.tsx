@@ -177,7 +177,7 @@ const handleUpdate = async () => {
     return (
       <View style={styles.center}>
         <ActivityIndicator size="large" />
-        <Text>Ingrediënten laden...</Text>
+        <Text style={styles.text}>Ingrediënten laden...</Text>
       </View>
     );
   }
@@ -534,7 +534,6 @@ const styles = StyleSheet.create({
   subTitle: {
     fontFamily: "AppFont",
     fontSize: 18,
-    fontStyle: "italic",
     color: "#ffa500",
     marginVertical: 10,
   },
@@ -543,7 +542,8 @@ const styles = StyleSheet.create({
         color: "#ffa500",
         flexDirection: "row",
         justifyContent: "flex-start",
-        marginLeft:10
+        marginLeft:10,
+        fontSize:14,
     },
   description: {
     fontFamily: "AppFont",
@@ -696,7 +696,7 @@ addButton: {
   },
   stockInfo: {
     fontFamily: "AppFont",
-    fontSize: 12,
+    fontSize: 14,
     color: '#666',
     marginTop: 2,
     marginRight: 10,

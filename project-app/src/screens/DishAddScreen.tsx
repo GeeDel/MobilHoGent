@@ -146,20 +146,22 @@ const DishAddScreen = () => {
        <Modal
         animationType="fade"
         visible={alertModal}
-        transparent={true}
+        transparent
         >
           <View style={styles.modalContainer}>
-            <Text style={styles.title}>{values.name}</Text>
-            <Text style={styles.ownText}>Vul ingrediënten en hoeveelheden aan.</Text>
-            <TouchableOpacity
-              style={styles.touchable}
-              onPress= { () => {
-                //setAlertModal(false);
-                navigation.replace("dishDetail", {id : newId, isEdit:true});
-              }}
-            >
-                <Text style={styles.buttonText}>Verder</Text>
-            </TouchableOpacity>
+            <View style={styles.alertContainer}>
+              <Text style={styles.title}>{values.name}</Text>
+              <Text style={styles.ownText}>Vul ingrediënten en hoeveelheden aan.</Text>
+              <TouchableOpacity
+                style={styles.touchable}
+                onPress= { () => {
+                  //setAlertModal(false);
+                  navigation.replace("dishDetail", {id : newId, isEdit:true});
+                }}
+              >
+                  <Text style={styles.buttonText}>Verder</Text>
+              </TouchableOpacity>
+           </View>
           </View>
 
         </Modal>
@@ -184,15 +186,20 @@ const styles = StyleSheet.create({
   },
   modalContainer: {
     flex: 1,
-    justifyContent: "flex-start",
-    backgroundColor: "white",
+    justifyContent: "center",
     alignItems:"center",
-    gap: 20,
-    width:"30%",
-    height:"30%",
+    
+  },
+  alertContainer:{
+    width: "70%",
+    backgroundColor: "white",
+    borderRadius: 12,
+    padding: 20,
+    borderColor: "green",
+    borderWidth: 2,
+    borderBottomRightRadius: 2,
 
   },
-
   inputContainer:{
     width:"80%",
     gap:20

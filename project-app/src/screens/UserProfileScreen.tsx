@@ -105,7 +105,7 @@ const UserProfileScreen = () => {
             <View style={styles.row}>
                { isEditMode && (
                   <TouchableOpacity
-                    onPress={() => navigation.navigate("camera", {cameType:"front",collectioString:"user",from: "productAdd"})} 
+                    onPress={() => navigation.navigate("camera", {cameType:"front",collectionString:"user",from: "productAdd"})} 
                   >
                     <Entypo name="camera" size={32} color={"#ffa500"} />
                     <Text style={styles.text}>

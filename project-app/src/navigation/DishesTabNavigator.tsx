@@ -19,11 +19,17 @@ const DishesTabNavigator = () => {
         headerStyle: {
           backgroundColor: "#ffa500",
         },
+        headerTitleStyle:{
+            fontFamily: "AppFont"
+        },
         headerTintColor: "white",
         tabBarStyle: {
           backgroundColor: "#ffa500",
+
+        },
+        tabBarLabelStyle:{
           fontFamily: "AppFont",
-          fontSize: 35,
+          fontSize: 16,
         },
         tabBarActiveTintColor: "white",
         tabBarInactiveTintColor: "#F7CC8B",

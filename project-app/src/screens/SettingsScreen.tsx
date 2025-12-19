@@ -66,8 +66,8 @@ const SettingsScreen = () => {
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.itemContainer}>
-        <Text>Stel waarschuwing in: geef het minimum aantal gerechten in:</Text>
-        <Text>Nu: {minQuote}</Text>
+        <Text style={styles.text}>Stel waarschuwing in: geef het minimum aantal gerechten in:</Text>
+        <Text style={styles.text}>Nu: {minQuote}</Text>
         <Slider
           value={minQuote}
           onValueChange={(minQuote) => {
@@ -83,7 +83,7 @@ const SettingsScreen = () => {
           style={styles.touchable}
           // onPress=  {() => seedData(dishes, stock)}
          >
-          <Text style={styles.text} >Reset data</Text>
+          <Text style={styles.buttonText} >Reset data</Text>
         </TouchableOpacity>        
       </View>
       <View style={styles.itemContainer}>
@@ -91,7 +91,7 @@ const SettingsScreen = () => {
            style={styles.touchable}
           // onPress=  {() => seedData(dishes, stock)}
          >
-          <Text style={styles.text} >Stock: set datum</Text>
+          <Text style={styles.buttonText} >Stock: set datum</Text>
         </TouchableOpacity>        
       </View>
       <StatusBar style="auto" />
@@ -125,12 +125,16 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 24,
     borderRadius: 8,
-    width: 275,
+    width: 225,
   },
   text:{
     fontFamily: "AppFont",
+    fontSize: 14,
+  },
+  buttonText:{
+    fontFamily: "AppFont",
     color: "white",
-    fontSize: 28
+    fontSize: 20
   }
 
 })
