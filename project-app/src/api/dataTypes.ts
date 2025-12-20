@@ -74,7 +74,7 @@ export interface StockDetail extends StockItem {
 
 
 // types/upload.types.ts
-// export type UploadProgressCallback = (progress: number) => void;
+export type UploadProgressCallback = (progress: number) => void;
 
 
 

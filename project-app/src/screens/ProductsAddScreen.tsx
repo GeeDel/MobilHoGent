@@ -44,7 +44,7 @@ const ProductsAddScreen = () => {
   const productImage = require("../../assets/images/product-placeholder.png");
 
   const [editedImage, setEditedImage] = useState(productImage);
-  const [editedImageUri, setEditedImageUri] = useState(productImage.name);
+  const [editedImageUri, setEditedImageUri] = useState("");
   const [ serverError, setServerError] = useState<boolean>(false);
   const [ savedToServer, setSavedToServer ] = useState(false);
   // voor bij aflsuiten
@@ -54,7 +54,6 @@ const ProductsAddScreen = () => {
   const [imageUrl, setImageUrl] = useState("");
   const [uploadProgress, setUploadProgress] = useState(0);
   const [isUploading, setIsUploading] = useState(false);
-  const [tempImage, setTempImage] = useState(null);
  
 
   if (isLoading || productIsLoading ) {
@@ -74,39 +73,17 @@ const ProductsAddScreen = () => {
   return () => clearInterval(interval);
 }, []);
 
-  const startUpload = async (fileUri :string) => {
-      setIsUploading(true);
-      setUploadProgress(0);
-      
-      try {
-        // DIRECTE FUNCTIE AANROEP
-        const url = await uploadWithProgress(
-          fileUri,
-          'profile_pictures',
-          (progress : number) => {
-            setUploadProgress(progress);
-          }
-        );
-        
-        setImageUrl(url);
-        setTempImage(null);
-        
-      } catch (error) {
-        alert('Upload mislukt: ' + error);
-      } finally {
-        setIsUploading(false);
-      }
-    };
+
 
     const pickImage = async () => {
-    const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: "images",});    // ImagePicker.MediaTypeOptions.Images }
-    if (!result.canceled) {
-      setEditedImage(result.assets[0]);
-      setFieldValue("imageUri", result.assets[0].uri);
-console.log(values.imageUri);
-      setTempImage(editedImage.uri);
-    }
-  };
+      const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: "images",});    // ImagePicker.MediaTypeOptions.Images }
+      if (!result.canceled) {
+        setEditedImage(result.assets[0]);
+        setEditedImageUri(result.assets[0].uri);
+        setFieldValue("imageUri", result.assets[0].uri);
+
+      }
+   };
   interface FormikValues {
     productNaam: string,
     eenheid: string,
@@ -130,26 +107,51 @@ console.log(values.imageUri);
     return ids[ids.length - 1] + 1;
   };
 
+const startUpload = async (fileUri :string, folderName: string, onProgress: (progress: number) => void  ) => {
+      setIsUploading(true);
+      setUploadProgress(0);
+      
+      try {
+  //      const copiedUri = await createLocalCopy(values.imageUri);
+        // DIRECTE FUNCTIE AANROEP
+        const url = await uploadWithProgress(
+          values.imageUri,
+          "products",
+          (p) => setUploadProgress(p),
+        );
+                setEditedImageUri(url);
 
+        return url;
+        
+      } catch (error) {
+        console.log('Kopie of upload mislukt: ' + error); 
+        throw new Error("Upload mislukt");       
+        setServerError(true);
+      } finally {
+        setIsUploading(false);
+        console.log("editedImageUri in finally na upload", editedImageUri); 
+      }
+    };
 const handleAdd= async (values: FormikValues) => {
-
+console.log("handleAdd gestart met editedImageUri:", values.imageUri);
   try{
       // 
-      const copiedUrl = await createLocalCopy(values.imageUri);
-      if (!copiedUrl) {
-        alert("Opslaan mislukt");
-        return;
-    }
+      const uploadedUrl = await uploadWithProgress(
+          values.imageUri,
+          "products",
+          (p) => setUploadProgress(p),
+        );
       const newProduct : Partial<Product> = {
         id: generateNextAvailableId(),
         name: values.productNaam,
-        image: copiedUrl,
+        image: uploadedUrl,
         path: `${values.productCategorie}/${values.productNaam}`,
         unit: values.eenheid,
         category: values.productCategorie,
         // geen docId meegeven
     };
-      // voor upload  startUpload(editedImageUri);
+          console.log("imageUrl bij start van de update", imageUrl);
+console.log("newProduct in try bij handleAdd", newProduct);
       const collectionRef = collection(db, "products");
       const awaitedProduct = await addDoc(collectionRef, newProduct);
       setTimerRunning(true); 

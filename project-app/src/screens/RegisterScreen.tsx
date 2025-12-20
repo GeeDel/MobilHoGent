@@ -15,6 +15,16 @@ import { getStorage, ref, uploadBytes } from 'firebase/storage';
 //import * as ImagePicker from 'expo-image-picker';
 import { useNavigation } from '@react-navigation/native'; 
 
+
+ {/*
+  Ik vertrek van een react expo app en ben ingelogd als gebruiker en ik  wil een nieuwe gebruiker aanmaken.
+Als ik dat doe met createUserWithEmailAndPassword(auth, values.email, values.password); dan wordt die gebruiker ook aangemeld.  Dat wil ik niet
+is er een methoe die aanmaakt maar niet aanmeldt?
+
+
+Kan ik  een gebruiker aanmake
+*/}
+
 const registerValidationSchema = Yup.object().shape({
   email: Yup.string().email("Geef een geldig emailadres").required("Email is verplicht."),
   password: Yup.string().min(8, "Minstens 8 karakters.")
