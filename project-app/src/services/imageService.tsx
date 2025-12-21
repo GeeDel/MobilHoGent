@@ -10,7 +10,7 @@ export const uploadWithProgress = async (
   onProgress?: UploadProgressCallback
 ): Promise<string> => {
   try {
-    console.log('Upload starten...');
+    console.log('Imgaeservice Upload starten...');
 
     // 1. Unieke bestandsnaam
     const timestamp = Date.now();
@@ -33,6 +33,7 @@ export const uploadWithProgress = async (
         { contentType: 'image/jpeg' }
       );
 
+
       uploadTask.on(
         'state_changed',
         (snapshot) => {
@@ -43,13 +44,14 @@ export const uploadWithProgress = async (
         (error) => reject(error),
         async () => {
           const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
-          console.log('Upload klaar! URL:', downloadURL);
+          console.log('Uploadservice klaar! URL:', downloadURL);
           resolve(downloadURL);
           // Verwijder lokale kopie na upload
-          await deleteLocalFile(localUri);
         }
       );
+
     });
+
 
   } catch (error) {
     console.error('Upload mislukt:', error);
@@ -82,16 +84,21 @@ export const createLocalCopy = async (pickerUri: string) => {
 // delete local file
 export const deleteLocalFile = async (fileUri: string) => {
   try {
+  console.log("Verwijderen lokale file:", fileUri);
     const file = new File(fileUri);
+    console.log("file", file);
+
     if (file.exists) {
-      file.delete();
+  console.log("bestaat bestaat", file.uri);
+      await file.delete();
       console.log("Lokale file verwijderd:", fileUri);
     } else {
       console.log("Bestand bestaat niet:", fileUri);
     }
   } catch (error) {
     console.error("Kon lokale file niet verwijderen:", error);
-    throw new Error("Verwijderen van lokaal bestand is mislukt");
+    //throw new Error("Verwijderen van lokaal bestand is mislukt");
+    return;
   }
 };
 

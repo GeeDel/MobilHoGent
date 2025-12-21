@@ -24,7 +24,7 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
 import { signOut, updateProfile } from "firebase/auth";
 import { auth } from "../config/firebase";
-import { deleteRemoteImage, uploadWithProgress } from '../services/imageService';
+import { deleteRemoteImage, deleteLocalFile, uploadWithProgress } from '../services/imageService';
 
 
 const loginValidationScherma = Yup.object().shape({
@@ -59,57 +59,75 @@ const UserProfileScreen = () => {
   const [camType, setCamType] = useState("front");
     //"https://cdn-icons-png.flaticon.com/512/51/51256.png");
   const [uploadProgress, setUploadProgress] = useState(0);
-const FileUploadComponent = () => {
-  const [progress, setProgress] = useState(0);  
 
-    // Functie die de voortgang ontvangt en bijwerkt
-  const handleProgress = (newProgress: number) => {
-    setProgress(newProgress);  // Update de voortgang in je state
+  const [handleProcessing, setHandleProcessing ] = useState(false);
+  interface formikValues{
+    displayName: string | null |undefined;
+    email: string | null | undefined;
+    imageUri: string | null| undefined; 
   };
 
-  const handleUpdate = async (values: any) => {
-    // kopie wordt gemaakt in uploadedwithprogress
-    // weggeneomen         (//p) => setUploadProgress(p),
-
-    const uploadedUrl = await uploadWithProgress(
-        pictureUri!,
-        "users",
-        handleProgress,
-    );
-  console.log("Updating profile...");
-  console.log("Values: ", values.imageUri);
-  console.log("pictureUri: ", pictureUri);
-  console.log("Uploaded url: ", uploadedUrl);
-    if(currentUser)
-    {
-
-      const updatedUser = {
-        displayName: values.displayName, 
-        email: values.email,
-        photoUrl: uploadedUrl
-      }
-      console.log(updatedUser);
-
-        try {
+  const handleUpdate = async (values: formikValues) => {
+      // kopie wordt gemaakt in uploadedwithprogress
+    setHandleProcessing(true);
+    try {
+    console.log("Start met Update ...");
+    console.log("pictureUri: ", pictureUri);
+        let uploadedUrl = currentUser?.photoURL || "";
+        if(pictureUri && pictureUri !== currentUser?.photoURL)
+        {
+          console.log("Start van upload van nieuwe foto ...");
+          uploadedUrl = await uploadWithProgress(
+            pictureUri,
+            "users",
+            (progress) => {
+              setUploadProgress(progress);
+              console.log(`Upload progress: ${progress}%`);
+            }
+          );
+          console.log("Profile picture uploaded. URL:", uploadedUrl);
+          
+        
+        }
+        if(currentUser)
+        {
+          const updatedUser = {
+            displayName: values.displayName, 
+            email: values.email,
+            photoUrl: uploadedUrl
+          };
+          console.log(updatedUser);
           await updateProfile(currentUser, updatedUser );
           await currentUser.reload();
+          await deleteLocalFile(uploadedUrl);
           await deleteRemoteImage(currentUser.photoURL || "");
-          console.log("Profile updated successfully.");
+          console.log("Profiel bijgewerkt.");
           setIsEditMode(false);
-
-        } catch (error) {
-          setIsUpdateError(true);
-          console.log(error);
-        }
       }
+    } catch (error) {
+        setIsUpdateError(true);
+        console.log(error);
+    } finally {
+        setHandleProcessing(false);
     }
-    const { handleChange, handleSubmit, handleBlur, values, errors, touched } = useFormik({
+  };
+
+
+  const { handleChange, handleSubmit, handleBlur, values, errors, touched } = useFormik({
       validationSchema: loginValidationScherma,
       initialValues: { email: currentUser?.email, displayName: currentUser?.displayName, imageUri: pictureUri},
       onSubmit:  (values) =>  {   },
     });
+
+
     return (
         <SafeAreaView style={{flex:1, backgroundColor:"white"}}>
+                { handleProcessing && (
+        <View style={{position: "absolute", top: "40%", left: 0, right: 0, zIndex: 1, backgroundColor: "rgba(255, 255, 255, 0.8)", padding: 20, borderRadius: 10}}>
+          <ActivityIndicator size="large" color="#ffa500"/>
+        <Text style={styles.text}>` Bezig met verwerken... ${handleProcessing}%`</Text>
+      </View>
+      )}
         <KeyboardAwareScrollView 
         // verticaal en horizontaal centreren moet in contentContainerClassName
         contentContainerStyle = {styles.container}
@@ -119,6 +137,7 @@ const FileUploadComponent = () => {
             <input type="file" onChange={(e) => handleFileUpload(e.target.files[0])} />
             <div>Voortgang: {progress.toFixed(2)}%</div>
             </View> */}
+
             <View style={styles.row}>
                 <Image
                     source= {{uri:pictureUri || null || undefined}}
@@ -269,7 +288,7 @@ const FileUploadComponent = () => {
         </SafeAreaView>
     )
 }
-}
+
 
 export default UserProfileScreen;
 

@@ -121,8 +121,9 @@ const {data: dishes, isDishesLoading, error: dishesError} = useDishesQuery();
                   <TouchableOpacity
                     style={styles.touchable}
                     onPress={() => {
-                      setConfirmDeleteIngredientId(item.id || null)
-                      navigation.goBack();
+                      setConfirmDeleteIngredientId(item.id || null);
+                      handleDeleteProduct(item.docId || "", item.id, item.image);
+                      //navigation.goBack();
                     }}
                   >
                     <Text style={styles.buttonText}>Ja</Text>

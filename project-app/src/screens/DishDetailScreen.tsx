@@ -1,4 +1,4 @@
-import React, { useState , useEffect} from "react";
+import React, { useState , useEffect, use} from "react";
 import {
   StyleSheet,
   Text,
@@ -40,6 +40,7 @@ import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
 import {useFormik} from 'formik';
 import * as Yup from 'yup';
 import AppTextInput from '../components/AppTextInput';
+import { setImageAsync } from "expo-clipboard";
 
 const detailValidationScherma = Yup.object().shape({
   name: Yup.string().min(2,"Minstens 2 karakters").required("Het gerecht moet een naam hebben."),
@@ -125,9 +126,11 @@ useEffect(() => {
 
 
 // https://img.static-rmg.be/a/food/image/q75/w640/h400/1103362/coq-au-vin.jpg
+    const [handleProcessing, setHandleProcessing ] = useState(false);
 
     const handleUpdate = async () => {
-  const uploadedUrl = await uploadWithProgress(
+      setHandleProcessing(true);
+      const uploadedUrl = await uploadWithProgress(
         editedImageUri!,
         "dishes",
         (p) => setUploadProgress(p),
@@ -149,18 +152,30 @@ useEffect(() => {
       } catch (error) {
           console.log(error);
           setServerError(true);
+      } finally{
+        setHandleProcessing(false);
       };
     };
 
-    const handleDelete = (id: string, uri: string) => {  
+
+    const handleDelete = async (id: string, uri: string) => {  
+      console.log("Verwijderen gestart voor gerecht Id:", id);
+      setHandleProcessing(true);
       try {
         const docRef = doc(db, `dishes/${id}`);
-        deleteDoc(docRef);
-        deleteRemoteImage(uri);
+        await deleteDoc(docRef);
+    console.log("Gerecht verwijderd met Id:", id);
+    console.log("Afbeelding verwijderen met uri:", uri);
+        await deleteRemoteImage(uri);
+        setEditedImageUri("");
+        setConfirmDishDelete(false);
+        navigation.goBack();
 
       } catch (error) {
         console.error("Fout bij verwijderen van gerecht:", error);
         setServerError(true);
+      } finally {
+        setHandleProcessing(false);
       }
 
     };
@@ -194,26 +209,28 @@ useEffect(() => {
 
           return (
             <Swipeable
-              containerStyle={styles.itemContainer}
-              onSwipeableOpenStartDrag= {() => {
-                setEditMode(true);
-                setModalVisible(true);
-              }}
-              renderRightActions={() => (
-                <TouchableOpacity
-                  style={styles.swipeDelete}
-                  onPress={() => setConfirmDeleteIngredientId(item.id || null)}
-                >
-                  <Ionicons name="trash-bin-outline" size={24} color="white" />
-                </TouchableOpacity>
-              )}
+                containerStyle={styles.itemContainer}
+                onSwipeableOpenStartDrag= {() => {
+                  setEditMode(true);
+                  setModalVisible(true);
+                }}
+                renderRightActions={() => (
+                  <TouchableOpacity
+                    style={styles.swipeDelete}
+                    onPress={() => setConfirmDeleteIngredientId(item.id || null)}
+                  >
+                    <Ionicons name="trash-bin-outline" size={24} color="white" />
+                  </TouchableOpacity>
+                )}
             >
             <View style={{flexDirection:"row", justifyContent:"flex-start", alignItems:"center", gap: 8}}>
               <Image style={styles.itemImg} source={{ uri: item.image }} />
               <Text style={[styles.description, {width: "25%"}]}> {item.name} </Text>
+              {/* { uploadProgress && (
+                  <View style={{width: '100%', backgroundColor: '#e0e0e0', borderRadius: 8, marginBottom: 8}}>
+                    <View style={{width: `${uploadProgress}%`, height: 8, backgroundColor: '#4CAF50', borderRadius: 8}} />
+                  </View>)} */}
               {editMode ? (
-                
-                
                 <View style={{flexDirection:"row", alignItems: "center", width: "45%"}}>
                   <View style={{flex: 1}}>
                     {editMode && item.isNew && (
@@ -324,6 +341,15 @@ useEffect(() => {
       )
       }
 
+
+      
+      { handleProcessing && (
+        <View style={{position: "absolute", top: "40%", left: 0, right: 0, zIndex: 1, backgroundColor: "rgba(255, 255, 255, 0.8)", padding: 20, borderRadius: 10}}>
+          <ActivityIndicator size="large" color="#ffa500"/>
+        <Text style={styles.text}>` Bezig met verwerken... ${handleProcessing}%`</Text>
+      </View>
+      )}
+
       <Swipeable
         renderRightActions={() => (
           <TouchableOpacity
@@ -334,15 +360,7 @@ useEffect(() => {
           </TouchableOpacity>
         )}
       >
-        <TouchableOpacity
-          onPress={() => {
-            console.log("Gerecht geduwd:", dishWithDetails?.name);
-          }
-          }
-          onLongPress={() => {
-              console.log("Gerecht lang geduwd:", dishWithDetails?.name);
-          }}
-        >
+        <TouchableOpacity>
           {editMode ? (
             <AppTextInput
               icon = { (color)  => <MaterialCommunityIcons name="rename" size={18} color={color}/>} 
@@ -360,6 +378,7 @@ useEffect(() => {
             <Text style={styles.title}>{editedName}</Text>
           )}
           <Image style={styles.dishImg}  source={{ uri: editedImageUri || dishWithDetails?.image }}  />
+ 
           {editMode && (
             <TouchableOpacity style={[styles.circleButton, {padding: 0, marginTop: -25, alignSelf:"flex-end"}]} onPress={pickImage}>
               <MaterialIcons name="change-circle" size={36} color="green" /> 
@@ -375,7 +394,7 @@ useEffect(() => {
             <TouchableOpacity
               style={styles.touchable}
               onPress={() => {
-                console.log("Gerecht verwijderen  met Id:", dishWithDetails?.id);
+                console.log("Verwijderen bevestigd voor gerecht Id:", dishWithDetails?.id);
                 handleDelete(dishWithDetails?.id || "", dishWithDetails?.image || "");
                 //navigation.goBack();
               }}
