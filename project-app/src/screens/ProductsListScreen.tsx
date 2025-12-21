@@ -3,30 +3,75 @@ import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, Text, View, FlatList, Image, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { SafeAreaView  } from 'react-native-safe-area-context';
 import Swipeable from "react-native-gesture-handler/ReanimatedSwipeable";
-import { useProductsQuery } from "../api/data";
+import { useProductsQuery , useDishesQuery} from "../api/data";
 import { useNavigation } from "@react-navigation/native";
 import { DishesStackNavProps } from '../navigation/navigationTypes';
 import Ionicons from '@expo/vector-icons/Ionicons';
-
+import { deleteRemoteImage } from '../services/imageService';
+import { doc, deleteDoc } from 'firebase/firestore';
+import { db } from "../config/firebase";
+import { Alert } from 'react-native';
+import { AntDesign } from '@expo/vector-icons';
 
 
 
 const ProductsListScreen = () => {
 
-const {data: products, isProductsLoading, isError} = useProductsQuery();
+const {data: products, isProductsLoading, error: productsError} = useProductsQuery();
+const {data: dishes, isDishesLoading, error: dishesError} = useDishesQuery();
   //
     
   const navigation = useNavigation<DishesStackNavProps<"productsList">["navigation"]>();
+  const [serverError, setServerError] = React.useState<boolean>(false);
+
   
   const [confirmDeleteIngredientId, setConfirmDeleteIngredientId] = useState<number | null>(null);
 
   // Loading states
-  if (isProductsLoading && !products) return <View style={styles.center}><ActivityIndicator /></View>;
-  if (isError && !products) return <View style={styles.center}><Text>Fout bij ophalen ingrediënten</Text></View>;
+  if (isProductsLoading && !products || isDishesLoading && !dishes ) return <View style={styles.center}><ActivityIndicator /></View>;
+  if (productsError && !products) return <View style={styles.center}><Text>Fout bij ophalen ingrediënten</Text></View>;
+  if (dishesError && !dishes) return <View style={styles.center}><Text>Fout bij ophalen gerechten</Text></View>;
 
+
+  const handleDeleteProduct = async (docId: string, id : number, imagePath: string) => {
+    if (!docId || !imagePath) {
+      console.log("Fout", "Ongeldig product of image pad.");
+      setServerError(true);
+      return;
+    }
+    // controle of product nog in gebruik is in gerechten
+    const inUse = dishes?.some(dish => 
+      dish.ingredients.some(ingredient => ingredient.ingredientId === id)
+    );
+    if (inUse) {
+      Alert.alert("Fout", "Dit product kan niet verwijderd worden omdat het nog in gebruik is in een gerecht.");
+      return;
+    } 
+    try {
+      // Verwijder image uit storage    
+      await deleteRemoteImage(imagePath);
+      // Verwijder product uit Firestore
+      const docRef = doc(db, `dishes/${docId}`);
+      deleteDoc(docRef);
+      
+     // await deleteDoc(`products/${docId}`);
+    } catch (error) {
+      console.error("Fout bij verwijderen van product:", error);
+      Alert.alert("Fout", "Kon product niet verwijderen.");
+    }
+  };
 
   return (
     <SafeAreaView style={styles.container}>
+        { (serverError) && (
+          <TouchableOpacity style={styles.errorTextContainer}
+            onPress={() => setServerError(false)} 
+          >
+              <Text>Serverfout</Text>
+              <AntDesign name="close" size={24} color="white" style={{position:"absolute", right:5, top:5}} />
+          </TouchableOpacity>
+      )
+      }
       <FlatList
         data={products}
         keyExtractor={(item) => item.id.toString()}
@@ -74,12 +119,13 @@ const {data: products, isProductsLoading, isError} = useProductsQuery();
 
 
                   <TouchableOpacity
+                    style={styles.touchable}
                     onPress={() => {
                       setConfirmDeleteIngredientId(item.id || null)
                       navigation.goBack();
                     }}
                   >
-                    <Text style={styles.confirmYes}>Ja</Text>
+                    <Text style={styles.buttonText}>Ja</Text>
                   </TouchableOpacity>
                   <TouchableOpacity onPress={() => setConfirmDeleteIngredientId( null)}>
                     <Text style={styles.confirmNo}>Nee</Text>
@@ -201,6 +247,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   buttonText: {
+    fontFamily: "AppFont",
     color: "white",
     fontSize: 24,
     fontWeight: "bold",
@@ -217,6 +264,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   bottomButtonText: {
+    fontFamily: "AppFont",
     color: "white",
     fontSize: 40,
     fontWeight: "bold",
@@ -246,5 +294,19 @@ const styles = StyleSheet.create({
     marginTop: 5,
   },
   confirmYes: { color: "red", fontWeight: "bold" },
-  confirmNo: { color: "green", fontWeight: "bold" },
+  confirmNo: { color: "green", fontWeight: "bold" , fontFamily: "AppFont", fontSize:16 },
+  errorTextContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    height : 50,
+    backgroundColor:"#FF8A8A",
+    marginBottom: 10
+  },
+  touchable: {
+    backgroundColor: "#ffa500",
+    paddingVertical: 12,
+    paddingHorizontal: 24,
+    borderRadius: 8,
+  },
+
 });

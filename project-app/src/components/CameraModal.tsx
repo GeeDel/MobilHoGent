@@ -80,15 +80,13 @@ const CameraModal = ({visible, onClose,camType, onConfirm}: CameraModalProps) =>
                         if (isCameraReady) {
                           try {
                           const pic = await cameraRef.current?.takePictureAsync();
-                          const cameraUri = await createLocalCopy(pic?.uri);
-                          onConfirm(cameraUri!);
-                          if (!cameraUri){
+                          if (pic?.uri === undefined ||!pic.uri){
                               return (
                               <Text>Er ging iets fout.</Text>
                               )
                           }
-                       // setIsModalVisible(false);
-                        onClose();
+                          onConfirm(pic.uri);
+                          onClose();
                         } catch (error) {
                             console.log(error);
                         }

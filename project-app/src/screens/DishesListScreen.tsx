@@ -1,24 +1,25 @@
-import React, {useEffect} from 'react';
+import React, { useState} from 'react';
 import { useIsFocused } from "@react-navigation/native";
 import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, Text, View, FlatList, Image, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { SafeAreaView  } from 'react-native-safe-area-context';
 //import { Dish } from '../../api/dataTypes';
-
 import { useDishesQuery } from  "../api/data";
 import { useNavigation } from "@react-navigation/native";
 import { DishesStackNavProps } from '../navigation/navigationTypes';
 import IngredientStockComparison from '../components/IngredientStockComparison';
+//
+import { AntDesign } from '@expo/vector-icons';
 
 
 const DishesListScreen = () => {
 
 
-  const isFocused = useIsFocused(); 
   const { data: dishes =[], isLoading, isError } = useDishesQuery(  );   // vroeger {enabled: isFocused}
-  if (!isFocused) return null;
   const navigation = useNavigation<DishesStackNavProps<"dishesList">["navigation"]>();
-
+  const [serverError, setServerError] = useState<boolean>(false);
+  const isFocused = useIsFocused(); 
+  if (!isFocused) return null;
 
 
   //useDishesQuery();
@@ -27,6 +28,15 @@ const DishesListScreen = () => {
 
   return (
     <SafeAreaView style={styles.dishContainer}>
+        { (serverError) && (
+          <TouchableOpacity style={styles.errorTextContainer}
+            onPress={() => setServerError(false)} 
+          >
+              <Text>Serverfout</Text>
+              <AntDesign name="close" size={24} color="white" style={{position:"absolute", right:5, top:5}} />
+          </TouchableOpacity>
+      )
+      }
       <FlatList
         data={dishes}
         keyExtractor={(item) => item.id.toString()}
@@ -49,6 +59,7 @@ const DishesListScreen = () => {
 
             </View>
       </TouchableOpacity>
+      
 
         )}
          ListEmptyComponent={
@@ -151,6 +162,23 @@ const styles =  StyleSheet.create({
     fontSize: 30,
     fontWeight: "bold",
   },
-
-   center: { flex: 1, alignItems: "center", justifyContent: "center" },
+  center: { flex: 1, alignItems: "center", justifyContent: "center" },
+  touchable: {
+    backgroundColor: "#ffa500",
+    paddingVertical: 12,
+    paddingHorizontal: 24,
+    borderRadius: 8,
+  },
+  buttonText: {
+    fontFamily: "AppFont",
+    color: "white",
+    fontSize: 18,
+  },
+  errorTextContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    height : 50,
+    backgroundColor:"#FF8A8A",
+    marginBottom: 10
+  },
 });

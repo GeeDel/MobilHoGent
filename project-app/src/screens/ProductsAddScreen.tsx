@@ -20,7 +20,7 @@ import AntDesign from '@expo/vector-icons/AntDesign';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import Entypo from '@expo/vector-icons/Entypo';
 // voor upload
-import { uploadWithProgress, createLocalCopy } from '../services/imageService';
+import { uploadWithProgress } from '../services/imageService';
 
 
 const loginValidationScherma = Yup.object().shape({
@@ -49,7 +49,6 @@ const ProductsAddScreen = () => {
   const [ savedToServer, setSavedToServer ] = useState(false);
   // voor bij aflsuiten
   const [seconds, setSeconds] = useState(0);
-  const [timerRunning, setTimerRunning] = useState(false);
   // voor upload
   const [imageUrl, setImageUrl] = useState("");
   const [uploadProgress, setUploadProgress] = useState(0);
@@ -68,22 +67,23 @@ const ProductsAddScreen = () => {
   useEffect(() => {
   const interval = setInterval(() => {
     setSeconds(prev => prev + 1);
-  }, 200);
+  }, 7500);
 
   return () => clearInterval(interval);
 }, []);
 
 
 
-    const pickImage = async () => {
-      const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: "images",});    // ImagePicker.MediaTypeOptions.Images }
-      if (!result.canceled) {
-        setEditedImage(result.assets[0]);
-        setEditedImageUri(result.assets[0].uri);
-        setFieldValue("imageUri", result.assets[0].uri);
+const pickImage = async () => {
+  const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: "images",});    // ImagePicker.MediaTypeOptions.Images }
+  if (!result.canceled) {
+    setFieldValue("imageUri", result.assets[0].uri);
+    setEditedImage(result.assets[0]);
+    setEditedImageUri(result.assets[0].uri);
 
-      }
-   };
+  }
+};
+
   interface FormikValues {
     productNaam: string,
     eenheid: string,
@@ -107,33 +107,34 @@ const ProductsAddScreen = () => {
     return ids[ids.length - 1] + 1;
   };
 
-const startUpload = async (fileUri :string, folderName: string, onProgress: (progress: number) => void  ) => {
-      setIsUploading(true);
-      setUploadProgress(0);
+// const startUpload = async (fileUri :string, folderName: string, onProgress: (progress: number) => void  ) => {
+//       setIsUploading(true);
+//       setUploadProgress(0);
       
-      try {
-  //      const copiedUri = await createLocalCopy(values.imageUri);
-        // DIRECTE FUNCTIE AANROEP
-        const url = await uploadWithProgress(
-          values.imageUri,
-          "products",
-          (p) => setUploadProgress(p),
-        );
-                setEditedImageUri(url);
+//       try {
+//   //      const copiedUri = await createLocalCopy(values.imageUri);
+//         // DIRECTE FUNCTIE AANROEP
+//         const url = await uploadWithProgress(
+//           values.imageUri,
+//           "products",
+//           (p) => setUploadProgress(p),
+//         );
+//                 setEditedImageUri(url);
 
-        return url;
+//         return url;
         
-      } catch (error) {
-        console.log('Kopie of upload mislukt: ' + error); 
-        throw new Error("Upload mislukt");       
-        setServerError(true);
-      } finally {
-        setIsUploading(false);
-        console.log("editedImageUri in finally na upload", editedImageUri); 
-      }
-    };
+//       } catch (error) {
+//         console.log('Kopie of upload mislukt: ' + error); 
+//         throw new Error("Upload mislukt");       
+//         setServerError(true);
+//       } finally {
+//         setIsUploading(false);
+//         console.log("editedImageUri in finally na upload", editedImageUri); 
+//       }
+//     };
+
+
 const handleAdd= async (values: FormikValues) => {
-console.log("handleAdd gestart met editedImageUri:", values.imageUri);
   try{
       // 
       const uploadedUrl = await uploadWithProgress(
@@ -150,15 +151,13 @@ console.log("handleAdd gestart met editedImageUri:", values.imageUri);
         category: values.productCategorie,
         // geen docId meegeven
     };
-          console.log("imageUrl bij start van de update", imageUrl);
 console.log("newProduct in try bij handleAdd", newProduct);
       const collectionRef = collection(db, "products");
-      const awaitedProduct = await addDoc(collectionRef, newProduct);
-      setTimerRunning(true); 
-      setEditedImage(null);
-      setEditedImageUri("");
-      setSavedToServer(true);
-      setServerError(false);
+      await addDoc(collectionRef, newProduct);
+      // setEditedImage(null);
+      // setEditedImageUri("");
+      // setSavedToServer(true);
+      // setServerError(false);
       navigation.replace("productsList");
   } catch (error) {
       console.log(error);
@@ -242,7 +241,7 @@ console.log("newProduct in try bij handleAdd", newProduct);
             <TouchableOpacity style={[styles.circleButton, {padding: 0, marginTop: -40, alignSelf:"flex-end"}]} onPress={pickImage}>
               <MaterialIcons name="change-circle" size={36} color="green" /> 
            </TouchableOpacity>
-            {errors.imageUri && touched.imageUri && (
+            {errors.imageUri && (
               <Text style={styles.errorText}>{errors.imageUri}</Text>
             )}
 

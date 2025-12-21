@@ -13,17 +13,9 @@ import {
   collection,
   deleteDoc,
   doc,
-  documentId,
-  FieldValue,
-  getDocs,
-  onSnapshot,
-  orderBy,
-  query,
-  serverTimestamp,
   setDoc,
-  Unsubscribe,
-  where,
 } from "firebase/firestore";
+import { deleteRemoteImage, uploadWithProgress } from '../services/imageService';
 import { useAppDispatch, useAppSelector } from "../hooks/reduxHooks";
 import { add, remove } from "../store/tempOrders/slice";
 import { StatusBar } from "expo-status-bar";
@@ -69,7 +61,6 @@ const DishDetailScreen = () => {
 // modusbeheer
   const [editMode, setEditMode] = useState(isEdit || false);
   const [serverError, setServerError] = useState(false);
-  const [styleForNew, setStyleForNew] = useState("");
 
   // edit states
   const [editedName, setEditedName] = useState(dishWithDetails?.name);
@@ -114,6 +105,8 @@ useEffect(() => {
 
   const dispatch = useAppDispatch();
   const tempOrders = useAppSelector((storeState) => storeState.tempOrders);
+  const [uploadProgress, setUploadProgress] = useState(0);
+  
 
   const pickImage = async () => {
     const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: "images",});    // ImagePicker.MediaTypeOptions.Images }
@@ -122,16 +115,6 @@ useEffect(() => {
     }
   };
 
-
-  // const handleSave = () => {
-  //   updateDishMutation.mutate({
-  //     id: id,
-  //     name: editedName,
-  //     image: editedImageUri,
-  //     ingredients: editedIngredients.map(i => ({ id: i.id, quantity: i.requiredQuantity }))
-  //   });
-  //   setEditMode(false);
-  // };
 
   const handleCancel = () => {
     setEditedName(dishWithDetails?.name);
@@ -143,27 +126,45 @@ useEffect(() => {
 
 // https://img.static-rmg.be/a/food/image/q75/w640/h400/1103362/coq-au-vin.jpg
 
-const handleUpdate = async () => {
+    const handleUpdate = async () => {
+  const uploadedUrl = await uploadWithProgress(
+        editedImageUri!,
+        "dishes",
+        (p) => setUploadProgress(p),
+    );
+      const dishToUpdate = {
+        name: editedName,
+        image: uploadedUrl,
+        ingredients: editedIngredients.map( (i) => ({
+            ingredientId: i.id,
+            quantity: i.requiredQuantity,
+        }))
+      };
+      const docId = dishWithDetails ? dishWithDetails.id : "";
+      try{
+        const docRef = doc(db, `dishes`, docId);  
+        await setDoc(docRef, dishToUpdate, {merge:true});
+        setServerError(false);
+        setEditMode(false);
+      } catch (error) {
+          console.log(error);
+          setServerError(true);
+      };
+    };
 
-  const dishToUpdate = {
-    name: editedName,
-    image: editedImageUri,
-    ingredients: editedIngredients.map( (i) => ({
-        ingredientId: i.id,
-        quantity: i.requiredQuantity,
-    }))
-  };
-  const docId = dishWithDetails ? dishWithDetails.id : "";
-  try{
-    const docRef = doc(db, `dishes`, docId);  
-    await setDoc(docRef, dishToUpdate, {merge:true});
-    setServerError(false);
-    setEditMode(false);
-  } catch (error) {
-      console.log(error);
-      setServerError(true);
-  };
-};
+    const handleDelete = (id: string, uri: string) => {  
+      try {
+        const docRef = doc(db, `dishes/${id}`);
+        deleteDoc(docRef);
+        deleteRemoteImage(uri);
+
+      } catch (error) {
+        console.error("Fout bij verwijderen van gerecht:", error);
+        setServerError(true);
+      }
+
+    };
+
     const { handleChange, handleBlur, handleSubmit, values, errors, touched } = useFormik({
       validationSchema: detailValidationScherma,
       initialValues: { name: dishWithDetails?.name , image:editedImageUri,  ingredients: dishWithDetails?.ingredientDetails || []},
@@ -198,14 +199,14 @@ const handleUpdate = async () => {
                 setEditMode(true);
                 setModalVisible(true);
               }}
-              // renderRightActions={() => (
-              //   <TouchableOpacity
-              //     style={styles.swipeDelete}
-              //     onPress={() => setConfirmDeleteIngredientId(item.id || null)}
-              //   >
-              //     <Ionicons name="trash-bin-outline" size={24} color="white" />
-              //   </TouchableOpacity>
-              // )}
+              renderRightActions={() => (
+                <TouchableOpacity
+                  style={styles.swipeDelete}
+                  onPress={() => setConfirmDeleteIngredientId(item.id || null)}
+                >
+                  <Ionicons name="trash-bin-outline" size={24} color="white" />
+                </TouchableOpacity>
+              )}
             >
             <View style={{flexDirection:"row", justifyContent:"flex-start", alignItems:"center", gap: 8}}>
               <Image style={styles.itemImg} source={{ uri: item.image }} />
@@ -372,9 +373,11 @@ const handleUpdate = async () => {
           <Text>Wil je dit gerecht verwijderen?</Text>
           <View style={styles.confirmRow}>
             <TouchableOpacity
+              style={styles.touchable}
               onPress={() => {
                 console.log("Gerecht verwijderen  met Id:", dishWithDetails?.id);
-                navigation.goBack();
+                handleDelete(dishWithDetails?.id || "", dishWithDetails?.image || "");
+                //navigation.goBack();
               }}
             >
               <Text style={styles.confirmYes}>Ja</Text>
@@ -701,7 +704,17 @@ addButton: {
     marginTop: 2,
     marginRight: 10,
   },
-
+  touchable: {
+    backgroundColor: "#ffa500",
+    paddingVertical: 12,
+    paddingHorizontal: 24,
+    borderRadius: 8,
+  },
+  buttonText: {
+    fontFamily: "AppFont",
+    color: "white",
+    fontSize: 18,
+  },
   confirmYes: { color: "red", fontWeight: "bold" },
   confirmNo: { color: "green", fontWeight: "bold" },
   orderButton: {

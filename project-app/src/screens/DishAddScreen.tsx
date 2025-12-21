@@ -192,13 +192,17 @@ const styles = StyleSheet.create({
   },
   alertContainer:{
     width: "70%",
-    backgroundColor: "white",
+    backgroundColor: "#f5ecde",
     borderRadius: 12,
     padding: 20,
+    shadowColor: 'green',
+    shadowOffset: { width: 15, height: 2 },
+    shadowOpacity: 0.3,
+    shadowRadius: 25,
+    elevation: 10,
     borderColor: "green",
     borderWidth: 2,
     borderBottomRightRadius: 2,
-
   },
   inputContainer:{
     width:"80%",

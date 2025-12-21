@@ -61,6 +61,8 @@ const fetchStockItems = async (): Promise<StockItem[]> => {
 export const useProductsQuery = () => {
   const [snapProducts, setSnapProducts] = useState<Product[]>([]);
   const [isProductsLoading, setIsProductsLoading] = useState(true);
+  const [isProductsError, setIsProductsError] = useState(false);
+
   const queryClient = useQueryClient();
 
   // basis fetch (eenmalig, bv. voor SSR of initial load)

@@ -24,6 +24,8 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
 import { signOut, updateProfile } from "firebase/auth";
 import { auth } from "../config/firebase";
+import { deleteRemoteImage, uploadWithProgress } from '../services/imageService';
+
 
 const loginValidationScherma = Yup.object().shape({
   name: Yup.string().min(2).required("Email is verplicht."),
@@ -56,20 +58,45 @@ const UserProfileScreen = () => {
   const [pictureUri, setPictureUri] = useState(currentUser?.photoURL);
   const [camType, setCamType] = useState("front");
     //"https://cdn-icons-png.flaticon.com/512/51/51256.png");
+  const [uploadProgress, setUploadProgress] = useState(0);
+const FileUploadComponent = () => {
+  const [progress, setProgress] = useState(0);  
 
-
+    // Functie die de voortgang ontvangt en bijwerkt
+  const handleProgress = (newProgress: number) => {
+    setProgress(newProgress);  // Update de voortgang in je state
+  };
 
   const handleUpdate = async (values: any) => {
+    // kopie wordt gemaakt in uploadedwithprogress
+    // weggeneomen         (//p) => setUploadProgress(p),
+
+    const uploadedUrl = await uploadWithProgress(
+        pictureUri!,
+        "users",
+        handleProgress,
+    );
+  console.log("Updating profile...");
+  console.log("Values: ", values.imageUri);
+  console.log("pictureUri: ", pictureUri);
+  console.log("Uploaded url: ", uploadedUrl);
     if(currentUser)
     {
 
       const updatedUser = {
         displayName: values.displayName, 
         email: values.email,
-        photoUrl: values.imageUri
+        photoUrl: uploadedUrl
       }
+      console.log(updatedUser);
+
         try {
-          await updateProfile(currentUser, updatedUser )
+          await updateProfile(currentUser, updatedUser );
+          await currentUser.reload();
+          await deleteRemoteImage(currentUser.photoURL || "");
+          console.log("Profile updated successfully.");
+          setIsEditMode(false);
+
         } catch (error) {
           setIsUpdateError(true);
           console.log(error);
@@ -78,7 +105,7 @@ const UserProfileScreen = () => {
     }
     const { handleChange, handleSubmit, handleBlur, values, errors, touched } = useFormik({
       validationSchema: loginValidationScherma,
-      initialValues: { email: currentUser?.email, displayName: currentUser?.displayName, imageUri: currentUser?.photoURL},
+      initialValues: { email: currentUser?.email, displayName: currentUser?.displayName, imageUri: pictureUri},
       onSubmit:  (values) =>  {   },
     });
     return (
@@ -88,6 +115,10 @@ const UserProfileScreen = () => {
         contentContainerStyle = {styles.container}
         bottomOffset={150}
         > 
+            {/* <View>
+            <input type="file" onChange={(e) => handleFileUpload(e.target.files[0])} />
+            <div>Voortgang: {progress.toFixed(2)}%</div>
+            </View> */}
             <View style={styles.row}>
                 <Image
                     source= {{uri:pictureUri || null || undefined}}
@@ -237,6 +268,7 @@ const UserProfileScreen = () => {
         <StatusBar style="auto" />
         </SafeAreaView>
     )
+}
 }
 
 export default UserProfileScreen;

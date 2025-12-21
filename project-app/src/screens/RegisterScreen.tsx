@@ -12,18 +12,9 @@ import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { getAuth, createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
 import { auth } from "../config/firebase";
 import { getStorage, ref, uploadBytes } from 'firebase/storage';
-//import * as ImagePicker from 'expo-image-picker';
 import { useNavigation } from '@react-navigation/native'; 
+import { uploadWithProgress } from '../services/imageService';
 
-
- {/*
-  Ik vertrek van een react expo app en ben ingelogd als gebruiker en ik  wil een nieuwe gebruiker aanmaken.
-Als ik dat doe met createUserWithEmailAndPassword(auth, values.email, values.password); dan wordt die gebruiker ook aangemeld.  Dat wil ik niet
-is er een methoe die aanmaakt maar niet aanmeldt?
-
-
-Kan ik  een gebruiker aanmake
-*/}
 
 const registerValidationSchema = Yup.object().shape({
   email: Yup.string().email("Geef een geldig emailadres").required("Email is verplicht."),
@@ -54,8 +45,9 @@ const RegisterScreen = () => {
   // state gebruiken bij cameramodal
   const [modalVisible, setModalVisible] = useState(false);
   const [pictureUri, setPictureUri] = useState(userImage);
-
   const [camType, setCamType] = useState("back");
+  const [uploadProgress, setUploadProgress] = useState(0);
+
 
   const { handleChange, handleSubmit, handleBlur, values, errors, touched } = useFormik({
     initialValues: {
@@ -66,8 +58,14 @@ const RegisterScreen = () => {
     },
     validationSchema: registerValidationSchema,
     onSubmit: async (values) => {
-      // Hier kun je de registratie logica implementeren
-      const auth = getAuth();
+      // kopie wordt gemaakt in uploadedwithprogress
+
+      //  21-12-2025   const auth = getAuth();
+      const uploadedUrl = await uploadWithProgress(
+          pictureUri,
+          "users",
+          (p) => setUploadProgress(p),
+      );
       try {
       
         const createdUser = await createUserWithEmailAndPassword(auth, values.email, values.password);
@@ -75,7 +73,7 @@ const RegisterScreen = () => {
         await updateProfile(user,
           {
             displayName: values.displayName,
-            photoURL: userImage,
+            photoURL: uploadedUrl,
           }
         )
 

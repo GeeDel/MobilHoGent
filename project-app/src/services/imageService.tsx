@@ -1,7 +1,8 @@
-import { File, Directory, Paths, getContentUriAsync } from 'expo-file-system';
+import { File, Directory, Paths } from 'expo-file-system';
 import { ref, uploadBytesResumable, getDownloadURL, deleteObject } from 'firebase/storage';
 import { storage } from "../config/firebase";
 import { UploadProgressCallback } from "../api/dataTypes";
+import { ProgressBarAndroidBase } from 'react-native';
 
 export const uploadWithProgress = async (
   fileUri: string,
@@ -15,7 +16,7 @@ export const uploadWithProgress = async (
     const timestamp = Date.now();
     const fileName = `images/${folderName}/image_${timestamp}.jpg`;
 
-    // 2. Zet file om naar blob
+    // 2. Zet file om naar blob; kopieer eerste naar lokale dir
     const localUri = await createLocalCopy(fileUri);
     const response = await fetch(localUri)
 
@@ -44,6 +45,8 @@ export const uploadWithProgress = async (
           const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
           console.log('Upload klaar! URL:', downloadURL);
           resolve(downloadURL);
+          // Verwijder lokale kopie na upload
+          await deleteLocalFile(localUri);
         }
       );
     });
@@ -51,13 +54,13 @@ export const uploadWithProgress = async (
   } catch (error) {
     console.error('Upload mislukt:', error);
     throw new Error('Upload mislukt');
-  }
+  };
+
 };
 
 
 export const createLocalCopy = async (pickerUri: string) => {
   try {
-    // 1. Definieer je eigen map (bijv. 'MijnProjectFotos')
     const customDir = new Directory(Paths.document);
     if (!customDir.exists) {
       customDir.create();
@@ -67,7 +70,6 @@ export const createLocalCopy = async (pickerUri: string) => {
     //  extensie
     const extension = pickerUri.split('.').pop(); 
     const fileName = `photo_${Date.now()}.${extension}`; 
-   // 4. Maak het doelbestand object aan binnen jouw nieuwe map
     const destinationFile = new File(customDir, fileName);
     sourceFile.copy(destinationFile);
     return destinationFile.uri;
@@ -77,9 +79,24 @@ export const createLocalCopy = async (pickerUri: string) => {
   }
 };
 
+// delete local file
+export const deleteLocalFile = async (fileUri: string) => {
+  try {
+    const file = new File(fileUri);
+    if (file.exists) {
+      file.delete();
+      console.log("Lokale file verwijderd:", fileUri);
+    } else {
+      console.log("Bestand bestaat niet:", fileUri);
+    }
+  } catch (error) {
+    console.error("Kon lokale file niet verwijderen:", error);
+    throw new Error("Verwijderen van lokaal bestand is mislukt");
+  }
+};
 
 // DELETE BESTAND
-export const deleteImage = async (fullPath: string) =>{
+export const deleteRemoteImage = async (fullPath: string) =>{
   try {
     const storageRef = ref(storage, fullPath);
     await deleteObject(storageRef);
