@@ -99,8 +99,8 @@ const UserProfileScreen = () => {
           console.log(updatedUser);
           await updateProfile(currentUser, updatedUser );
           await currentUser.reload();
-          await deleteLocalFile(uploadedUrl);
-          await deleteRemoteImage(currentUser.photoURL || "");
+          await deleteLocalFile(pictureUri!);
+          await deleteRemoteImage(uploadedUrl);
           console.log("Profiel bijgewerkt.");
           setIsEditMode(false);
       }
