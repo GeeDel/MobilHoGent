@@ -41,6 +41,7 @@ import {useFormik} from 'formik';
 import * as Yup from 'yup';
 import AppTextInput from '../components/AppTextInput';
 import { setImageAsync } from "expo-clipboard";
+import { set } from "../store/quote/slice";
 
 const detailValidationScherma = Yup.object().shape({
   name: Yup.string().min(2,"Minstens 2 karakters").required("Het gerecht moet een naam hebben."),
@@ -52,7 +53,7 @@ const detailValidationScherma = Yup.object().shape({
 })
 
 const DishDetailScreen = () => {
-  const { params: { id , isEdit},
+  const { params: { id , isEditing},
   } = useRoute<DishesStackNavProps<"dishDetail">["route"]>();
   const navigation = useNavigation<DishesStackNavProps<"dishDetail">["navigation"]>();
   const { dish: dishWithDetails, isLoading } = useDishWithDetails(id);
@@ -60,7 +61,7 @@ const DishDetailScreen = () => {
   const updateDishMutation = useUpdateDishMutation();
   const minQuantityDishes = useAppSelector<number>((storeState) => storeState.minQuote.value);
 // modusbeheer
-  const [editMode, setEditMode] = useState(isEdit || false);
+  const [editMode, setEditMode] = useState(isEditing || false);
   const [serverError, setServerError] = useState(false);
 
   // edit states
@@ -68,8 +69,11 @@ const DishDetailScreen = () => {
   const [editedImageUri, setEditedImageUri] = useState(dishWithDetails?.image);
   const [editedIngredients, setEditedIngredients] = useState<IngredientDetail[]>([]);
   //  modal state
- const [modalVisible, setModalVisible] = useState(false);
+ const [modalVisible, setModalVisible] = useState(isEditing ? true : false );
  //
+ // komt van dishAddScreen
+//isEditing && (setModalVisible(true));
+
 useEffect(() => {
   if (dishWithDetails ) {
     if( !editMode){
@@ -149,23 +153,22 @@ useEffect(() => {
         await setDoc(docRef, dishToUpdate, {merge:true});
         setServerError(false);
         setEditMode(false);
-      } catch (error) {
-          console.log(error);
+      } catch (error: typeof Error | any) {
+          console.log(error.message);
           setServerError(true);
       } finally{
         setHandleProcessing(false);
+        setUploadProgress(0);
       };
     };
 
 
     const handleDelete = async (id: string, uri: string) => {  
-      console.log("Verwijderen gestart voor gerecht Id:", id);
       setHandleProcessing(true);
+
       try {
         const docRef = doc(db, `dishes/${id}`);
         await deleteDoc(docRef);
-    console.log("Gerecht verwijderd met Id:", id);
-    console.log("Afbeelding verwijderen met uri:", uri);
         await deleteRemoteImage(uri);
         setEditedImageUri("");
         setConfirmDishDelete(false);
@@ -226,10 +229,7 @@ useEffect(() => {
             <View style={{flexDirection:"row", justifyContent:"flex-start", alignItems:"center", gap: 8}}>
               <Image style={styles.itemImg} source={{ uri: item.image }} />
               <Text style={[styles.description, {width: "25%"}]}> {item.name} </Text>
-              {/* { uploadProgress && (
-                  <View style={{width: '100%', backgroundColor: '#e0e0e0', borderRadius: 8, marginBottom: 8}}>
-                    <View style={{width: `${uploadProgress}%`, height: 8, backgroundColor: '#4CAF50', borderRadius: 8}} />
-                  </View>)} */}
+
               {editMode ? (
                 <View style={{flexDirection:"row", alignItems: "center", width: "45%"}}>
                   <View style={{flex: 1}}>
@@ -340,13 +340,10 @@ useEffect(() => {
           </TouchableOpacity>
       )
       }
-
-
       
       { handleProcessing && (
         <View style={{position: "absolute", top: "40%", left: 0, right: 0, zIndex: 1, backgroundColor: "rgba(255, 255, 255, 0.8)", padding: 20, borderRadius: 10}}>
           <ActivityIndicator size="large" color="#ffa500"/>
-        <Text style={styles.text}>` Bezig met verwerken... ${handleProcessing}%`</Text>
       </View>
       )}
 
@@ -378,7 +375,9 @@ useEffect(() => {
             <Text style={styles.title}>{editedName}</Text>
           )}
           <Image style={styles.dishImg}  source={{ uri: editedImageUri || dishWithDetails?.image }}  />
- 
+          <View style={{width: '100%', backgroundColor: 'white', borderRadius: 8, marginBottom: 8}}>
+            <View style={{width: `${uploadProgress}%`, height: 8, backgroundColor: '#ffa500', borderRadius: 8}} />
+          </View>
           {editMode && (
             <TouchableOpacity style={[styles.circleButton, {padding: 0, marginTop: -25, alignSelf:"flex-end"}]} onPress={pickImage}>
               <MaterialIcons name="change-circle" size={36} color="green" /> 
@@ -417,7 +416,6 @@ useEffect(() => {
           data= {editedIngredients}
           keyExtractor={(item) => item.id?.toString() || Math.random().toString()}
           renderItem={ renderIngredient}
-          //renderItem={renderIngredient}
         />
   
       ) : (

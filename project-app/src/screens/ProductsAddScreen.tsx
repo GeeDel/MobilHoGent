@@ -10,9 +10,10 @@ import {
   collection,
 } from "firebase/firestore";
 import { db } from "../config/firebase";
-import { StyleSheet, Text, View,Image,  TextInput, ActivityIndicator, TouchableOpacity, TouchableOpacityProps, Button } from 'react-native';
+import { StyleSheet, Text, View,Image,  TextInput, ActivityIndicator, TouchableOpacity, Modal } from 'react-native';
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import AppTextInput from '../components/AppTextInput';
+
 import * as ImagePicker from 'expo-image-picker';
 import { DishesStackNavProps } from '../navigation/navigationTypes';
 import {Product} from "../api/dataTypes";
@@ -50,9 +51,7 @@ const ProductsAddScreen = () => {
   // voor bij aflsuiten
   const [seconds, setSeconds] = useState(0);
   // voor upload
-  const [imageUrl, setImageUrl] = useState("");
   const [uploadProgress, setUploadProgress] = useState(0);
-  const [isUploading, setIsUploading] = useState(false);
  
 
   if (isLoading || productIsLoading ) {
@@ -107,31 +106,7 @@ const pickImage = async () => {
     return ids[ids.length - 1] + 1;
   };
 
-// const startUpload = async (fileUri :string, folderName: string, onProgress: (progress: number) => void  ) => {
-//       setIsUploading(true);
-//       setUploadProgress(0);
-      
-//       try {
-//   //      const copiedUri = await createLocalCopy(values.imageUri);
-//         // DIRECTE FUNCTIE AANROEP
-//         const url = await uploadWithProgress(
-//           values.imageUri,
-//           "products",
-//           (p) => setUploadProgress(p),
-//         );
-//                 setEditedImageUri(url);
-
-//         return url;
-        
-//       } catch (error) {
-//         console.log('Kopie of upload mislukt: ' + error); 
-//         throw new Error("Upload mislukt");       
-//         setServerError(true);
-//       } finally {
-//         setIsUploading(false);
-//         console.log("editedImageUri in finally na upload", editedImageUri); 
-//       }
-//     };
+const [handleProcessing, setHandleProcessing ] = useState(false);
 
 
 const handleAdd= async (values: FormikValues) => {
@@ -151,18 +126,18 @@ const handleAdd= async (values: FormikValues) => {
         category: values.productCategorie,
         // geen docId meegeven
     };
-console.log("newProduct in try bij handleAdd", newProduct);
       const collectionRef = collection(db, "products");
       await addDoc(collectionRef, newProduct);
-      // setEditedImage(null);
-      // setEditedImageUri("");
-      // setSavedToServer(true);
-      // setServerError(false);
+
       navigation.replace("productsList");
   } catch (error) {
       console.log(error);
       setServerError(true);
-  }
+  } finally{
+        setHandleProcessing(false);
+        setUploadProgress(0);
+      };
+
   };
 
   const { handleChange, handleSubmit, handleBlur, values, errors, touched , setFieldValue} = useFormik({
@@ -194,6 +169,12 @@ console.log("newProduct in try bij handleAdd", newProduct);
               </View>
             )
             }
+            { handleProcessing && (
+              <View style={{position: "absolute", top: "40%", left: 0, right: 0, zIndex: 1, backgroundColor: "rgba(255, 255, 255, 0.8)", padding: 20, borderRadius: 10}}>
+                <ActivityIndicator size="large" color="#ffa500"/>
+            </View>
+            )}
+
             <Text style={styles.title}>Nieuw product toevoegen.</Text>
             <View style={styles.inputContainer}>
             <AppTextInput
@@ -240,7 +221,10 @@ console.log("newProduct in try bij handleAdd", newProduct);
             <Image style={styles.dishImg}  source={editedImage}  />
             <TouchableOpacity style={[styles.circleButton, {padding: 0, marginTop: -40, alignSelf:"flex-end"}]} onPress={pickImage}>
               <MaterialIcons name="change-circle" size={36} color="green" /> 
-           </TouchableOpacity>
+            </TouchableOpacity>
+            <View style={{width: '100%', backgroundColor: 'white', borderRadius: 8, marginBottom: 8}}>
+              <View style={{width: `${uploadProgress}%`, height: 8, backgroundColor: '#ffa500', borderRadius: 8}} />
+            </View>
             {errors.imageUri && (
               <Text style={styles.errorText}>{errors.imageUri}</Text>
             )}
@@ -252,6 +236,10 @@ console.log("newProduct in try bij handleAdd", newProduct);
               <Text style={styles.buttonText}>Toevoegen</Text>
             </TouchableOpacity>
           </View>
+
+          {errors.imageUri && (
+            <Text style={styles.errorText}>{errors.imageUri}</Text>
+          )}
           <StatusBar style="auto" />
                             
         </KeyboardAwareScrollView>
@@ -260,7 +248,7 @@ console.log("newProduct in try bij handleAdd", newProduct);
   )
 }
 
-export default ProductsAddScreen
+export default ProductsAddScreen;
 
 const styles = StyleSheet.create({
    container: {
@@ -354,5 +342,6 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     width:"100%",
   },
+  confirmYes: { color: "white", fontWeight: "bold", fontSize: 22 },
 
 })

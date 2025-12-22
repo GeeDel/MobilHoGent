@@ -8,7 +8,7 @@ export const uploadWithProgress = async (
   fileUri: string,
   folderName: string,
   onProgress?: UploadProgressCallback
-): Promise<string> => {
+): Promise<string>   => {
   try {
     console.log('Imgaeservice Upload starten...');
 
@@ -17,8 +17,7 @@ export const uploadWithProgress = async (
     const fileName = `images/${folderName}/image_${timestamp}.jpg`;
 
     // 2. Zet file om naar blob; kopieer eerste naar lokale dir
-    const localUri = await createLocalCopy(fileUri);
-    const response = await fetch(localUri)
+    const response = await fetch(fileUri)
 
     const blob = await response.blob();
 
@@ -46,12 +45,10 @@ export const uploadWithProgress = async (
           const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
           console.log('Uploadservice klaar! URL:', downloadURL);
           resolve(downloadURL);
-          // Verwijder lokale kopie na upload
         }
       );
 
     });
-
 
   } catch (error) {
     console.error('Upload mislukt:', error);

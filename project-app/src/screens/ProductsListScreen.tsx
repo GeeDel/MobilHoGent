@@ -34,6 +34,7 @@ const {data: dishes, isDishesLoading, error: dishesError} = useDishesQuery();
 
 
   const handleDeleteProduct = async (docId: string, id : number, imagePath: string) => {
+console.log("delete gestart", docId);
     if (!docId || !imagePath) {
       console.log("Fout", "Ongeldig product of image pad.");
       setServerError(true);
@@ -43,6 +44,7 @@ const {data: dishes, isDishesLoading, error: dishesError} = useDishesQuery();
     const inUse = dishes?.some(dish => 
       dish.ingredients.some(ingredient => ingredient.ingredientId === id)
     );
+  console.log("is in gebruik?", inUse);
     if (inUse) {
       Alert.alert("Fout", "Dit product kan niet verwijderd worden omdat het nog in gebruik is in een gerecht.");
       return;
@@ -51,10 +53,8 @@ const {data: dishes, isDishesLoading, error: dishesError} = useDishesQuery();
       // Verwijder image uit storage    
       await deleteRemoteImage(imagePath);
       // Verwijder product uit Firestore
-      const docRef = doc(db, `dishes/${docId}`);
-      deleteDoc(docRef);
-      
-     // await deleteDoc(`products/${docId}`);
+      const docRef = doc(db, `products/${docId}`);      
+      await deleteDoc(docRef);
     } catch (error) {
       console.error("Fout bij verwijderen van product:", error);
       Alert.alert("Fout", "Kon product niet verwijderen.");

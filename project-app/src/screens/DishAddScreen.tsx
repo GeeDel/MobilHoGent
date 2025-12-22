@@ -8,7 +8,8 @@ import {
 import { db } from "../config/firebase";
 import {useFormik} from 'formik';
 import * as Yup from 'yup';
-import { StyleSheet, Text, View, TouchableOpacity, Modal } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
+import { StyleSheet, Text, View, TouchableOpacity, Modal, Image } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import {WebView} from "react-native-webview"
 import { DishesStackNavProps } from '../navigation/navigationTypes';
@@ -19,6 +20,8 @@ import * as Clipboard from "expo-clipboard";
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import AntDesign from '@expo/vector-icons/AntDesign';
 import Foundation from '@expo/vector-icons/Foundation';
+import { MaterialIcons } from '@expo/vector-icons';
+import { createLocalCopy, uploadWithProgress, deleteRemoteImage, deleteLocalFile } from '../services/imageService';
 
 
 const addValidationScherma = Yup.object().shape({
@@ -30,34 +33,59 @@ const addValidationScherma = Yup.object().shape({
     imageUrl: string,
   };
   
-const dishUrl= "https://pixabay.com/images/search/meals/";
 
 const DishAddScreen = () => {
 
   const navigation =
             useNavigation<DishesStackNavProps<"dishesList">["navigation"]>();
 
-  const [webVisible, setWebVisible] = useState<boolean>(false);
   const [ serverError, setServerError] = useState<boolean>(false); 
   const [ newId, setNewId] = useState("");
   const [alertModal, setAlertModal] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const [editedImageUri, setEditedImageUri] = useState<string | null>(null);
 
+
+    const pickImage = async () => {
+      const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: "images",});    // ImagePicker.MediaTypeOptions.Images }
+      if (!result.canceled) {
+        setEditedImageUri(result.assets[0].uri);
+        values.imageUrl = result.assets[0].uri;
+        setFieldError("imageUrl", "");
+      }
+    };
+
+
+  const [handleProcessing, setHandleProcessing ] = useState(false);
+  
 
   const handleAdd= async (values: FormikValues) => {
-
-  const newDish : Partial<Dish> = {
+    console.log("Dish toevoegen...", values);
+      setHandleProcessing(true);
+      if (!values.imageUrl) {
+        setFieldError("imageUrl", "Kies een afbeelding.");
+        setHandleProcessing(false);
+        return;
+      }
+      const uploadedUrl = await uploadWithProgress(
+        values.imageUrl,
+        "dishes",
+        (p) => setUploadProgress(p),
+     );
+    const newDish : Partial<Dish> = {
         name: values.name,
-        image: values.imageUrl,
+        image: uploadedUrl,
         isDeleted: false,
         path: `hoofdgerechten/${values.name}`,
         ingredients: [],
 
   };
    try{
-      setAlertModal(true);
       const collectionRef = collection(db, "dishes");
       const awaitedDish = await addDoc(collectionRef, newDish);
-        setNewId(awaitedDish.id);
+      setNewId(awaitedDish.id);
+      setAlertModal(true);
+      setHandleProcessing(false);
     } catch (error) {
       console.log(error);
       setServerError(true);
@@ -65,7 +93,7 @@ const DishAddScreen = () => {
 
   };
 
-    const {  values, handleSubmit, handleBlur, handleChange, errors, touched } = useFormik<FormikValues>({
+    const {  values, handleSubmit, handleBlur, handleChange, errors, touched, setFieldError } = useFormik<FormikValues>({
       validationSchema: addValidationScherma,
       initialValues: {name:"", imageUrl: ""},
       onSubmit: (values) => { handleAdd(values)}
@@ -99,38 +127,16 @@ const DishAddScreen = () => {
               returnKeyType="next"
               onSubmitEditing={() => handleSubmit()}
             />
-          <AppTextInput
-            icon = { (color)  => <Foundation name="web" size={18} color={color} />} 
-            value= {values.imageUrl}
-            touched={touched.imageUrl}
-            error={errors.imageUrl}
-            onFocus={ async () => {
-              setWebVisible(true);
-              const clipImg = await Clipboard.getImageAsync({ format: 'png' });
-              console.log("klembord", clipImg);
-            }}
-            returnKeyType="none"
-            placeholder="Tik in het veld en haal afbeelding op."
-            onSubmitEditing={() => handleSubmit()}
 
-          />
-          <Modal
-            visible= {webVisible}
-            animationType="fade"
-            >
-              <View   style={styles.webModal}>
-              <WebView  source={{uri: dishUrl}} />
-                    <TouchableOpacity 
-                    style={styles.touchable}
-                    onPress={() => {
-                      setWebVisible(false);
-                      values.imageUrl = "https://www.themealdb.com/images/media/meals/grhn401765687086.jpg";
-                      }}>
-                      <Text style={styles.confirmYes}>Terug</Text>
-                    </TouchableOpacity>
-              </View>
-          </Modal>
-          {errors.imageUrl && (
+          <Image style={styles.dishImg}  source={{ uri: editedImageUri || undefined }}  />
+
+          <TouchableOpacity style={[styles.circleButton, {padding: 0, marginTop: -25, alignSelf:"flex-end"}]} onPress={pickImage}>
+            <MaterialIcons name="change-circle" size={36} color="green" /> 
+          </TouchableOpacity>
+          <View style={{width: '100%', backgroundColor: 'white', borderRadius: 8, marginBottom: 8}}>
+            <View style={{width: `${uploadProgress}%`, height: 8, backgroundColor: '#ffa500', borderRadius: 8}} />
+          </View>
+          { (touched.name && errors.imageUrl) && (
             <Text style={styles.errorText}>{errors.imageUrl}</Text>
           )}
 
@@ -155,8 +161,8 @@ const DishAddScreen = () => {
               <TouchableOpacity
                 style={styles.touchable}
                 onPress= { () => {
-                  //setAlertModal(false);
-                  navigation.replace("dishDetail", {id : newId, isEdit:true});
+                  setAlertModal(false);
+                  navigation.replace("dishDetail", {id : newId, isEditing:true});
                 }}
               >
                   <Text style={styles.buttonText}>Verder</Text>
@@ -191,16 +197,16 @@ const styles = StyleSheet.create({
     
   },
   alertContainer:{
-    width: "70%",
+    width: "90%",
     backgroundColor: "#f5ecde",
     borderRadius: 12,
     padding: 20,
-    shadowColor: 'green',
-    shadowOffset: { width: 15, height: 2 },
+    shadowColor: '#f5ecde',
+    shadowOffset: { width: 25, height: 2 },
     shadowOpacity: 0.3,
     shadowRadius: 25,
     elevation: 10,
-    borderColor: "green",
+    borderColor: "#ffa500",
     borderWidth: 2,
     borderBottomRightRadius: 2,
   },
@@ -240,7 +246,26 @@ const styles = StyleSheet.create({
     color: "white",
     fontSize: 18,
   },
-  webModal: { flex: 1, backgroundColor: "white", padding: 20 , width: "100%"},
+
+  dishImg: {
+    width: "100%",
+    height: 180,
+    borderRadius: 15,
+    borderColor: "#ffa500",
+    borderWidth: 1,
+  },
+  circleButton: {
+    width: 70,
+    height: 70,
+    borderRadius: 35,
+    justifyContent: 'center',
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.3,
+    shadowRadius: 4,
+    elevation: 5,
+  },
   errorTextContainer: {
     flexDirection: "row",
     alignItems: "center",

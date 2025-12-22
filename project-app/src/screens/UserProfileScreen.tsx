@@ -24,7 +24,7 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
 import { signOut, updateProfile } from "firebase/auth";
 import { auth } from "../config/firebase";
-import { deleteRemoteImage, deleteLocalFile, uploadWithProgress } from '../services/imageService';
+import { createLocalCopy, uploadWithProgress, deleteRemoteImage, deleteLocalFile } from '../services/imageService';
 
 
 const loginValidationScherma = Yup.object().shape({
@@ -61,24 +61,29 @@ const UserProfileScreen = () => {
   const [uploadProgress, setUploadProgress] = useState(0);
 
   const [handleProcessing, setHandleProcessing ] = useState(false);
+  
   interface formikValues{
     displayName: string | null |undefined;
     email: string | null | undefined;
     imageUri: string | null| undefined; 
   };
 
+  console.log("UserProfileScreen geladen. currentUser:", currentUser);
+  console.log("pictureUri:", pictureUri);
+
   const handleUpdate = async (values: formikValues) => {
       // kopie wordt gemaakt in uploadedwithprogress
     setHandleProcessing(true);
     try {
-    console.log("Start met Update ...");
-    console.log("pictureUri: ", pictureUri);
+
+
         let uploadedUrl = currentUser?.photoURL || "";
         if(pictureUri && pictureUri !== currentUser?.photoURL)
         {
-          console.log("Start van upload van nieuwe foto ...");
+          const localUri = await createLocalCopy(pictureUri);
+
           uploadedUrl = await uploadWithProgress(
-            pictureUri,
+            localUri,
             "users",
             (progress) => {
               setUploadProgress(progress);
@@ -86,7 +91,7 @@ const UserProfileScreen = () => {
             }
           );
           console.log("Profile picture uploaded. URL:", uploadedUrl);
-          
+          deleteLocalFile(localUri);
         
         }
         if(currentUser)
@@ -94,21 +99,21 @@ const UserProfileScreen = () => {
           const updatedUser = {
             displayName: values.displayName, 
             email: values.email,
-            photoUrl: uploadedUrl
+            photoURL: uploadedUrl
           };
           console.log(updatedUser);
           await updateProfile(currentUser, updatedUser );
-          await currentUser.reload();
-          await deleteLocalFile(pictureUri!);
-          await deleteRemoteImage(uploadedUrl);
+       //   await currentUser.reload();
+          await deleteRemoteImage(pictureUri!);
           console.log("Profiel bijgewerkt.");
           setIsEditMode(false);
       }
-    } catch (error) {
+    } catch (error : typeof Error | any) {
         setIsUpdateError(true);
-        console.log(error);
+        console.log(error.message);
     } finally {
         setHandleProcessing(false);
+        setUploadProgress(0);
     }
   };
 
@@ -122,12 +127,11 @@ const UserProfileScreen = () => {
 
     return (
         <SafeAreaView style={{flex:1, backgroundColor:"white"}}>
-                { handleProcessing && (
-        <View style={{position: "absolute", top: "40%", left: 0, right: 0, zIndex: 1, backgroundColor: "rgba(255, 255, 255, 0.8)", padding: 20, borderRadius: 10}}>
-          <ActivityIndicator size="large" color="#ffa500"/>
-        <Text style={styles.text}>` Bezig met verwerken... ${handleProcessing}%`</Text>
-      </View>
-      )}
+        { handleProcessing && (
+            <View style={{position: "absolute", top: "40%", left: 0, right: 0, zIndex: 1, backgroundColor: "rgba(255, 255, 255, 0.8)", padding: 20, borderRadius: 10}}>
+              <ActivityIndicator size="large" color="#ffa500"/>
+            </View>
+        )}
         <KeyboardAwareScrollView 
         // verticaal en horizontaal centreren moet in contentContainerClassName
         contentContainerStyle = {styles.container}
@@ -139,11 +143,14 @@ const UserProfileScreen = () => {
             </View> */}
 
             <View style={styles.row}>
-                <Image
-                    source= {{uri:pictureUri || null || undefined}}
-                    style= {styles.dishImg}
-                />
+              <Image
+                  source= {{uri:pictureUri || null || undefined}}
+                  style= {styles.dishImg}
+              />
 
+            </View>
+            <View style={{width: '80%', backgroundColor: '#e0e0e0', borderRadius: 8, marginBottom: 8}}>
+              <View style={{width: `${uploadProgress}%`, height: 8, backgroundColor: '#4CAF50', borderRadius: 8}} />
             </View>
             <View style={styles.row}>
 

@@ -23,6 +23,7 @@ export interface Product {
   image: string;
   category: string;
   docId: string,
+  bestelUrl?: string;
 }
 
 export interface StockItem {
