@@ -50,6 +50,17 @@ const LoginScreen = () => {
   });
 
 
+   const handleForgotPassword = () => {
+          try{
+              sendPasswordResetEmail(auth, "geert.deloof@edpnet.be");
+              alert("verzonden");
+          } catch (error) {
+              console.log(error);
+          }
+
+    };
+
+
   return (
     <KeyboardAwareScrollView 
     // verticaal en horizontaal centreren moet in contentContainerClassName

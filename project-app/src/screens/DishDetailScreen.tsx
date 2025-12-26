@@ -134,11 +134,15 @@ useEffect(() => {
 
     const handleUpdate = async () => {
       setHandleProcessing(true);
-      const uploadedUrl = await uploadWithProgress(
+      let uploadedUrl = editedImageUri;
+      if(editedImageUri !== dishWithDetails?.image){
+             uploadedUrl = await uploadWithProgress(
         editedImageUri!,
         "dishes",
         (p) => setUploadProgress(p),
-    );
+        );   
+      }
+
       const dishToUpdate = {
         name: editedName,
         image: uploadedUrl,
@@ -325,8 +329,6 @@ useEffect(() => {
         </Swipeable>
       );
   };
-
-
 
   return (
     <View style={styles.dishContainer}>

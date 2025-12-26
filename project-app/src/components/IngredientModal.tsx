@@ -3,13 +3,15 @@ import {
   Modal,
   View,
   Text,
-  TextInput,
   TouchableOpacity,
   FlatList,
   StyleSheet,
   Image,
 } from "react-native";
+import AppTextInput from "./AppTextInput";
 import { Product , IngredientDetail} from "../api/dataTypes";
+import Feather from '@expo/vector-icons/Feather';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 
 type IngredientModalProps = {
   visible: boolean;
@@ -61,18 +63,30 @@ const IngredientModal = ({
   return (
     <Modal visible={visible} animationType="slide">
       <View style={styles.modalContainer}>
-        <Text style={styles.subTitle}>Ingrediënt toevoegen</Text>
+        <Text style={styles.subTitle}>Ingrediënt toevoegen of weglaten</Text>
 
-        <TextInput
-          style={styles.searchInput}
-          placeholder="Zoek ingrediënt..."
+{/* <TextInput
+//          style={styles.searchInput}
+//          placeholder="Zoek ingrediënt..."
+//          value={searchQuery}
+//          onChangeText={setSearchQuery}
+//        /> */}
+
+        <AppTextInput
+          icon={(color) => <Feather name="search" size={18} color={color} /> }
+          placeholder="Zoek product voor ingrediënt..."
           value={searchQuery}
+
           onChangeText={setSearchQuery}
         />
 
+
         <TouchableOpacity onPress={() => setShowAll(!showAll)}>
           <Text style={styles.toggleText}>
-            {showAll ? "Toon enkel nog niet gekozen" : "Toon alle producten"}
+            {showAll 
+                ? <MaterialIcons name="deselect" size={24} color="#ffa500" /> 
+                : <Feather name="list" size={24} color="#ffa500" />
+            }
           </Text>
         </TouchableOpacity>
 
