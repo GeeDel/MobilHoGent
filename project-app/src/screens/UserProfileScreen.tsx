@@ -68,45 +68,38 @@ const UserProfileScreen = () => {
     imageUri: string | null| undefined; 
   };
 
-  console.log("UserProfileScreen geladen. currentUser:", currentUser);
-  console.log("pictureUri:", pictureUri);
 
   const handleUpdate = async (values: formikValues) => {
       // kopie wordt gemaakt in uploadedwithprogress
     setHandleProcessing(true);
     try {
+      let uploadedUrl = currentUser?.photoURL || "";
+      if(pictureUri && pictureUri !== currentUser?.photoURL)
+      {
+        const localUri = await createLocalCopy(pictureUri);
 
-
-        let uploadedUrl = currentUser?.photoURL || "";
-        if(pictureUri && pictureUri !== currentUser?.photoURL)
-        {
-          const localUri = await createLocalCopy(pictureUri);
-
-          uploadedUrl = await uploadWithProgress(
-            localUri,
-            "users",
-            (progress) => {
-              setUploadProgress(progress);
-              console.log(`Upload progress: ${progress}%`);
-            }
-          );
-          console.log("Profile picture uploaded. URL:", uploadedUrl);
-          deleteLocalFile(localUri);
-        
-        }
-        if(currentUser)
-        {
-          const updatedUser = {
-            displayName: values.displayName, 
-            email: values.email,
-            photoURL: uploadedUrl
-          };
-          console.log(updatedUser);
-          await updateProfile(currentUser, updatedUser );
-       //   await currentUser.reload();
-          await deleteRemoteImage(pictureUri!);
-          console.log("Profiel bijgewerkt.");
-          setIsEditMode(false);
+        uploadedUrl = await uploadWithProgress(
+          localUri,
+          "users",
+          (progress) => {
+            setUploadProgress(progress);
+            console.log(`Upload progress: ${progress}%`);
+          }
+        );
+        deleteLocalFile(localUri);
+        await deleteRemoteImage(currentUser?.photoURL!);
+      
+      }
+      if(currentUser)
+      {
+        const updatedUser = {
+          displayName: values.displayName, 
+          email: values.email,
+          photoURL: uploadedUrl
+        };
+        await updateProfile(currentUser, updatedUser );
+      //   await currentUser.reload();
+        setIsEditMode(false);
       }
     } catch (error : typeof Error | any) {
         setIsUpdateError(true);

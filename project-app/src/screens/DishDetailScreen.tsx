@@ -374,7 +374,9 @@ useEffect(() => {
               }}
             />
           ) : (
-            <Text style={styles.title}>{editedName}</Text>
+            <View>
+              <Text style={styles.title}>{editedName}</Text>
+            </View>
           )}
           <Image style={styles.dishImg}  source={{ uri: editedImageUri || dishWithDetails?.image }}  />
           <View style={{width: '100%', backgroundColor: 'white', borderRadius: 8, marginBottom: 8}}>
@@ -473,19 +475,25 @@ useEffect(() => {
             <Entypo name="add-to-list" size={22} color="white" />
           </TouchableOpacity>
         </View>
-      ) :(
+      ) : (
+      <View>
+        <TouchableOpacity
+          style={styles.bottomRightButton}
+          onPress={() => 
+          { setEditMode(true)  }}   
+        >
+          <FontAwesome6 name="pen" size={24} color="white" />
+        </TouchableOpacity>
+        {/* <TouchableOpacity
+        style={[styles.touchable, styles.bottomLeftButton]}
+          onPress= {() => navigation.goBack()}
+        >
+          <Text style={styles.buttonText}>Terug</Text>
+        </TouchableOpacity> */}
 
-      <TouchableOpacity
-        style={styles.bottomRightButton}
-        onPress={() => 
-        { setEditMode(true)  }}   
-      >
-        <FontAwesome6 name="pen" size={24} color="white" />
-      </TouchableOpacity>
-        
+      </View>  
       )
       }
-
       <StatusBar style="auto" />
 
     </View>
@@ -590,7 +598,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-    circleFooterButtons: {
+  circleFooterButtons: {
     position: 'absolute',
     bottom: 30,
     left: 0,
@@ -625,7 +633,7 @@ cancelButton: {
 addButton: {
   backgroundColor: '#2196F3',
 },
-  footerButtons: {
+footerButtons: {
     position: 'absolute',
     bottom: 0,
     left: 0,
@@ -669,7 +677,17 @@ addButton: {
     marginHorizontal: 5,
     borderRadius: 10,
   },
-    footerCircleButton: {
+  bottomLeftButton: {
+    position: "absolute",
+    bottom: 22,
+    left: 20,
+    width: 100,
+    height: 75,
+    borderRadius: 35,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  footerCircleButton: {
     width: 60,
     height: 60,
     borderRadius: 30,
@@ -739,7 +757,6 @@ addButton: {
   orderButton: {
     flex: 1,
     flexDirection: "row",
-
     backgroundColor: "#FCF9E6",
     padding:10,
   },

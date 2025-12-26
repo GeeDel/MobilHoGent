@@ -44,6 +44,7 @@ const DishesTabNavigator = () => {
           tabBarIcon: ({ color, size }) => (
             <MaterialCommunityIcons name="food" color={color} size={size} />
           ),
+          
         }}
       />
       <DishesTab.Screen

@@ -24,7 +24,7 @@ import Entypo from '@expo/vector-icons/Entypo';
 import { uploadWithProgress } from '../services/imageService';
 
 
-const loginValidationScherma = Yup.object().shape({
+const productValidationScherma = Yup.object().shape({
   productNaam: Yup.string().required("Het product moet een naam hebben."),
   productCategorie: Yup.string().required("De categorie moet een naam hebben."),
   eenheid: Yup.string().required("Het product moet een eenheid hebben."),
@@ -141,7 +141,7 @@ const handleAdd= async (values: FormikValues) => {
   };
 
   const { handleChange, handleSubmit, handleBlur, values, errors, touched , setFieldValue} = useFormik({
-    validationSchema: loginValidationScherma,
+    validationSchema: productValidationScherma,
     initialValues: { productNaam: "",
                           productCategorie:"" , eenheid: "" , imageUri:""   },
     onSubmit: (values) => { handleAdd(values) }  

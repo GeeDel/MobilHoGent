@@ -74,7 +74,8 @@ const DishesStackNavigator = () => {
             }}>
  
             <DishesStack.Screen name="dishesTab" component={DishesTabNavigator} />
-            <DishesStack.Screen name="dishDetail" component={DishDetailScreen} /> 
+            <DishesStack.Screen name="dishDetail" component={DishDetailScreen} 
+                  options= {{headerTintColor: "green"}}/> 
             <DishesStack.Screen name="dishAdd" component={DishAddScreen} /> 
             <DishesStack.Screen name="stockAdd" component={StockAddScreen} />
             <DishesStack.Screen name="ingredientAdd" component={IngredientAddScreen} />
