@@ -1,13 +1,16 @@
 import React, {useRef, useState} from 'react'
 import {useFormik} from 'formik';
 import * as Yup from 'yup';
-import { StyleSheet, Text, TouchableOpacity, TextInput, View} from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, TextInput, View, Button} from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import AppTextInput from '../components/AppTextInput';
 import { Entypo } from "@expo/vector-icons";
+import FontAwesome from '@expo/vector-icons/FontAwesome';
+import AntDesign from '@expo/vector-icons/AntDesign';
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
-import { signInWithEmailAndPassword , sendPasswordResetEmail } from "firebase/auth";
+import { signInWithEmailAndPassword , sendPasswordResetEmail, confirmPasswordReset } from "firebase/auth";
 import { auth } from "../config/firebase";
+import { set } from '../store/quote/slice';
 
 const loginValidationScherma = Yup.object().shape({
   email: Yup.string().email("Geef een geldig emailadres").required("Email is verplicht."),
@@ -17,21 +20,13 @@ const loginValidationScherma = Yup.object().shape({
   })
 
 
-const handleForgotPassword = () => {
-      try{
-          sendPasswordResetEmail(auth, "geert.deloof@edpnet.be");
-          alert("verzonden");
-      } catch (error) {
-          console.log(error);
-      }
-
-};
-
 
 const LoginScreen = () => {
   
   const passwordInputRef = useRef<TextInput>(null);
   const [loginError, setLoginError] = useState(false);
+  const [em, setEm] = useState("gdeloof75@gmail.com");
+  const [passwordResetSent, setPasswordResetSent] = useState(false);
 
   const { handleChange, handleSubmit, handleBlur, values, errors, touched } = useFormik({
     validationSchema: loginValidationScherma,
@@ -50,14 +45,17 @@ const LoginScreen = () => {
   });
 
 
-   const handleForgotPassword = () => {
+   const handleForgotPassword = async () => {
           try{
-              sendPasswordResetEmail(auth, "geert.deloof@edpnet.be");
-              alert("verzonden");
+            console.log("auth:", auth);
+               await sendPasswordResetEmail(auth, em);
+            console.log("Password reset email sent!", em);
+              setPasswordResetSent(true);             
+          
           } catch (error) {
+              setLoginError(true);
               console.log(error);
           }
-
     };
 
 
@@ -107,6 +105,7 @@ const LoginScreen = () => {
           </View>
         )
         }
+
         <TouchableOpacity
           style={styles.touchable}
           onPress={() =>
@@ -114,13 +113,23 @@ const LoginScreen = () => {
           }
         >
             <Text style={styles.buttonText}>Aanmelden</Text>
-          </TouchableOpacity>
-          <TouchableOpacity 
-          style={styles.ownText}
+        </TouchableOpacity>
+        <TouchableOpacity
             onPress={ () => handleForgotPassword()}
           >
-          <Text style={styles.ownText}>Wachtwoord vergeten?</Text>
+          <Text style={styles.linkText}>Wachtwoord vergeten?</Text>
         </TouchableOpacity>
+        { passwordResetSent &&  (
+            <TouchableOpacity style={styles.infoTextContainer}
+              onPress={() => setPasswordResetSent(false)} 
+            >
+              <FontAwesome name="info-circle" size={24} color="#ffa500" />
+              <Text style={styles.ownText}>Er is een mail verzonden naar {em} met een link om paswoord te herstellen. </Text>
+              <Text style={styles.ownText}>Controleer jouw email. Kijk eventueel ook in de spam-map.</Text>
+              <AntDesign name="close" size={24} color="#ffa500" style={{position:"absolute", right:5, top:5}} />
+            </TouchableOpacity>
+        )
+        }
       </View>
       <StatusBar style="auto" />
     </KeyboardAwareScrollView>
@@ -156,11 +165,26 @@ const styles = StyleSheet.create({
     alignItems: "center",
     height : 50,
   },
+  infoTextContainer: {
+    alignItems: "flex-start",
+    backgroundColor:"#FFF4E5",
+    marginBottom: 10,
+    padding: 10,
+    borderColor: "#ffa500",
+    borderWidth: 1,
+    borderRadius: 8,
+  },
   ownText: {
     fontFamily: "AppFont",
     fontSize: 16,
     marginBottom: 20,
     color: "#ffa500",
+  },
+  linkText: {
+    fontFamily: "AppFont",
+    fontSize: 16,
+    color: "#ffa500",
+    textDecorationLine: "underline",
   },
   touchable: {
     backgroundColor: "#ffa500",

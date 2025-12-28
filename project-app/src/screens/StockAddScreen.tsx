@@ -120,7 +120,7 @@ const StockAddScreen = () => {
       <Image source={{ uri: stockProductDetail?.Stockproduct.image }} style={styles.itemImg} />
       <Text style={styles.description}>Huidige hoeveelheid in voorraad: {stockProductDetail?.quantity} {stockProductDetail?.unit}</Text> 
       <Text style={styles.description}>Minimale voorraad: {stockProductDetail?.minStock} {stockProductDetail?.unit}</Text>
-      {/* // hoeveelheid, minStock en vervaldatum opvragen */}
+      {/* // hoeveelheid, minStock ???? en vervaldatum opvragen */}
                 {/* <AppTextInput
             icon = { (color)  => <Foundation name="web" size={18} color={color} />} 
             value= {values.imageUrl}

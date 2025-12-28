@@ -22,6 +22,7 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import Entypo from '@expo/vector-icons/Entypo';
 // voor upload
 import { uploadWithProgress } from '../services/imageService';
+import { set } from '../store/quote/slice';
 
 
 const productValidationScherma = Yup.object().shape({
@@ -62,16 +63,6 @@ const ProductsAddScreen = () => {
       </View>
     );
   };
-
-  useEffect(() => {
-  const interval = setInterval(() => {
-    setSeconds(prev => prev + 1);
-  }, 7500);
-
-  return () => clearInterval(interval);
-}, []);
-
-
 
 const pickImage = async () => {
   const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: "images",});    // ImagePicker.MediaTypeOptions.Images }
@@ -128,8 +119,12 @@ const handleAdd= async (values: FormikValues) => {
     };
       const collectionRef = collection(db, "products");
       await addDoc(collectionRef, newProduct);
-
-      navigation.replace("productsList");
+      setSavedToServer(true);
+      // na 2 seconden terug naar lijst
+      setTimeout(() => {
+        navigation.replace("productsList");
+       }, 2000);
+      //    navigation.replace("productsList");
   } catch (error) {
       console.log(error);
       setServerError(true);
@@ -163,12 +158,7 @@ const handleAdd= async (values: FormikValues) => {
               </TouchableOpacity>
             )
             }
-            { (savedToServer) && (
-              <View style={styles.savedToSeverTextContainer}>
-                  <Text style={styles.buttonText}>De gegevens werden opgeslagen</Text>
-              </View>
-            )
-            }
+
             { handleProcessing && (
               <View style={{position: "absolute", top: "40%", left: 0, right: 0, zIndex: 1, backgroundColor: "rgba(255, 255, 255, 0.8)", padding: 20, borderRadius: 10}}>
                 <ActivityIndicator size="large" color="#ffa500"/>
@@ -228,6 +218,12 @@ const handleAdd= async (values: FormikValues) => {
             {errors.imageUri && (
               <Text style={styles.errorText}>{errors.imageUri}</Text>
             )}
+            { (savedToServer) && (
+              <View style={styles.savedToSeverTextContainer}>
+                  <Text style={styles.buttonText}>De gegevens werden opgeslagen</Text>
+              </View>
+            )
+            }
 
             <TouchableOpacity
               style={styles.touchable}
@@ -236,10 +232,6 @@ const handleAdd= async (values: FormikValues) => {
               <Text style={styles.buttonText}>Toevoegen</Text>
             </TouchableOpacity>
           </View>
-
-          {errors.imageUri && (
-            <Text style={styles.errorText}>{errors.imageUri}</Text>
-          )}
           <StatusBar style="auto" />
                             
         </KeyboardAwareScrollView>
@@ -338,7 +330,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     height : 50,
-    backgroundColor:"#cce8b2",
+    backgroundColor:"#00BF00",
     marginBottom: 10,
     width:"100%",
   },

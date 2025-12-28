@@ -34,7 +34,6 @@ const {data: dishes, isDishesLoading, error: dishesError} = useDishesQuery();
 
 
   const handleDeleteProduct = async (docId: string, id : number, imagePath: string) => {
-console.log("delete gestart", docId);
     if (!docId || !imagePath) {
       console.log("Fout", "Ongeldig product of image pad.");
       setServerError(true);
@@ -44,7 +43,6 @@ console.log("delete gestart", docId);
     const inUse = dishes?.some(dish => 
       dish.ingredients.some(ingredient => ingredient.ingredientId === id)
     );
-  console.log("is in gebruik?", inUse);
     if (inUse) {
       Alert.alert("Fout", "Dit product kan niet verwijderd worden omdat het nog in gebruik is in een gerecht.");
       return;
