@@ -22,7 +22,7 @@ import { Entypo } from "@expo/vector-icons";
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
-import { signOut, updateProfile } from "firebase/auth";
+import { signOut, updateProfile , sendEmailVerification} from "firebase/auth";
 import { auth } from "../config/firebase";
 import { createLocalCopy, uploadWithProgress, deleteRemoteImage, deleteLocalFile } from '../services/imageService';
 
@@ -71,6 +71,7 @@ const UserProfileScreen = () => {
 
   const handleUpdate = async (values: formikValues) => {
       // kopie wordt gemaakt in uploadedwithprogress
+  console.log("pictureUri in handleUpdate: ", pictureUri);
     setHandleProcessing(true);
     try {
       let uploadedUrl = currentUser?.photoURL || "";
@@ -92,13 +93,30 @@ const UserProfileScreen = () => {
       }
       if(currentUser)
       {
+            console.log("Email : ", values.email );
+
+                // controle van emailadres
+        if(currentUser.emailVerified === false || values.email !== currentUser.email)
+        {
+          console.log("Email verificatie vereist voor: ", values.email );
+        const response = await sendEmailVerification(auth.currentUser!,
+          {
+            url: "https://project-app-b5bd8.web.app",
+            handleCodeInApp: false,
+          }
+        );
+        console.log("response bij email verificatie: ", response);
+
+        }
         const updatedUser = {
           displayName: values.displayName, 
           email: values.email,
-          photoURL: uploadedUrl
+          photoURL: uploadedUrl,
+          emailVerified: true,
         };
+      console.log("Updating user with values: ", updatedUser);
         await updateProfile(currentUser, updatedUser );
-      //   await currentUser.reload();
+        await currentUser.reload();
         setIsEditMode(false);
       }
     } catch (error : typeof Error | any) {

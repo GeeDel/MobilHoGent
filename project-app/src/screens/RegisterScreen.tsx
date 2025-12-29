@@ -9,7 +9,7 @@ import CameraModal from "../components/CameraModal";
 import { Entypo } from "@expo/vector-icons";
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
-import { getAuth, createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
+import { createUserWithEmailAndPassword, updateProfile, sendEmailVerification } from "firebase/auth";
 import { auth } from "../config/firebase";
 import { getStorage, ref, uploadBytes } from 'firebase/storage';
 import { useNavigation } from '@react-navigation/native'; 
@@ -59,16 +59,20 @@ const RegisterScreen = () => {
     validationSchema: registerValidationSchema,
     onSubmit: async (values) => {
       // kopie wordt gemaakt in uploadedwithprogress
-
-      //  21-12-2025   const auth = getAuth();
-      const uploadedUrl = await uploadWithProgress(
-          pictureUri,
-          "users",
-          (p) => setUploadProgress(p),
-      );
       try {
-      
         const createdUser = await createUserWithEmailAndPassword(auth, values.email, values.password);
+        await sendEmailVerification(auth.currentUser!,
+          {
+            url: "https://project-app-b5bd8.web.app/register",
+            handleCodeInApp: false,
+          });
+
+        //  21-12-2025   const auth = getAuth();
+        const uploadedUrl = await uploadWithProgress(
+            pictureUri,
+            "users",
+            (p) => setUploadProgress(p),
+        );
         const user = createdUser.user;
         await updateProfile(user,
           {

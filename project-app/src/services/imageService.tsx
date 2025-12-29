@@ -86,7 +86,6 @@ export const deleteLocalFile = async (fileUri: string) => {
     console.log("file", file);
 
     if (file.exists) {
-  console.log("bestaat bestaat", file.uri);
       await file.delete();
       console.log("Lokale file verwijderd:", fileUri);
     } else {
@@ -101,11 +100,17 @@ export const deleteLocalFile = async (fileUri: string) => {
 
 // DELETE BESTAND
 export const deleteRemoteImage = async (fullPath: string) =>{
+  let url = null;
   try {
     const storageRef = ref(storage, fullPath);
+    url = await getDownloadURL(storageRef);
     await deleteObject(storageRef);
     console.log("Image succesvol verwijderd:", fullPath);
   } catch (error) {
+    if(!url){
+      console.log("Bestand bestaat niet op remote:", fullPath);
+      return;
+    }
     console.error("Kon image niet verwijderen:", error);
     throw error;
   }

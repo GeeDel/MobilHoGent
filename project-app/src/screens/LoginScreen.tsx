@@ -1,16 +1,15 @@
 import React, {useRef, useState} from 'react'
 import {useFormik} from 'formik';
 import * as Yup from 'yup';
-import { StyleSheet, Text, TouchableOpacity, TextInput, View, Button} from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, TextInput, View, Keyboard, Alert} from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import AppTextInput from '../components/AppTextInput';
 import { Entypo } from "@expo/vector-icons";
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 import AntDesign from '@expo/vector-icons/AntDesign';
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
-import { signInWithEmailAndPassword , sendPasswordResetEmail, confirmPasswordReset } from "firebase/auth";
+import { signInWithEmailAndPassword , sendPasswordResetEmail } from "firebase/auth";
 import { auth } from "../config/firebase";
-import { set } from '../store/quote/slice';
 
 const loginValidationScherma = Yup.object().shape({
   email: Yup.string().email("Geef een geldig emailadres").required("Email is verplicht."),
@@ -25,7 +24,7 @@ const LoginScreen = () => {
   
   const passwordInputRef = useRef<TextInput>(null);
   const [loginError, setLoginError] = useState(false);
-  const [em, setEm] = useState("gdeloof75@gmail.com");
+  const [emailIsEmpty, setEmailIsEmpty] = useState(false);
   const [passwordResetSent, setPasswordResetSent] = useState(false);
 
   const { handleChange, handleSubmit, handleBlur, values, errors, touched } = useFormik({
@@ -38,20 +37,27 @@ const LoginScreen = () => {
           values.email,
           values.password
         );
+        setLoginError(false);
       } catch (error) {
-            setLoginError(true);
+        setLoginError(true);
         }
     },
   });
 
 
-   const handleForgotPassword = async () => {
-          try{
-            console.log("auth:", auth);
-               await sendPasswordResetEmail(auth, em);
-            console.log("Password reset email sent!", em);
-              setPasswordResetSent(true);             
-          
+   const handleForgotPassword = async (email:string) => {
+        if (!email) {
+          setEmailIsEmpty(true);
+          return;
+        }
+        setEmailIsEmpty(false);
+        try{
+          await sendPasswordResetEmail(auth, email,
+              {
+                url: "https://project-app-b5bd8.web.app/login",
+                handleCodeInApp: false,
+              });
+          setPasswordResetSent(true);             
           } catch (error) {
               setLoginError(true);
               console.log(error);
@@ -64,6 +70,7 @@ const LoginScreen = () => {
     // verticaal en horizontaal centreren moet in contentContainerClassName
       contentContainerStyle = {styles.container}
       bottomOffset={150}
+      keyboardShouldPersistTaps="handled"
     >
       <Text style={styles.ownText}>Welkom</Text>
        {/* icon={(color) => <Entypo name="email"size={18} color={color}/>} */}
@@ -72,15 +79,15 @@ const LoginScreen = () => {
           icon={(color) => <Entypo name="email"size={18} color={color}/>}
           placeholder="Emailadres"
           value={values.email}
-          onSubmitEditing={() => {
-              passwordInputRef.current?.focus();
-            }}
           onChangeText={handleChange("email")}
           onBlur={handleBlur("email")}
           keyboardType="email-address"
           error={errors.email}
           touched={touched.email}
           returnKeyType="next"
+          onSubmitEditing={() => {
+              passwordInputRef.current?.focus();
+            }}
         />
 
         <AppTextInput
@@ -103,31 +110,38 @@ const LoginScreen = () => {
           <View style={styles.errorTextContainer} >
             <Text style={styles.errorText}>Deze gebruikersgegevens zijn niet gekend.</Text>
           </View>
-        )
-        }
+        )}
 
         <TouchableOpacity
           style={styles.touchable}
-          onPress={() =>
-              { handleSubmit() }
-          }
+          onPress={() => { handleSubmit() }}
         >
             <Text style={styles.buttonText}>Aanmelden</Text>
         </TouchableOpacity>
+
         <TouchableOpacity
-            onPress={ () => handleForgotPassword()}
+            onPress={ () => { 
+              Keyboard.dismiss();
+              handleForgotPassword(values.email);  } }
           >
           <Text style={styles.linkText}>Wachtwoord vergeten?</Text>
         </TouchableOpacity>
+        { emailIsEmpty &&  (
+          <View style={styles.errorTextContainer} >
+            <Text style={styles.errorText}>Gelieve jouw emailadres in te vullen om paswoord te herstellen.</Text>
+          </View>
+        )}
         { passwordResetSent &&  (
-            <TouchableOpacity style={styles.infoTextContainer}
+          <View style={styles.infoTextContainer}>
+            <FontAwesome name="info-circle" size={24} color="#ffa500" />
+            <TouchableOpacity   style={{position:"absolute", right:5, top:5}}
               onPress={() => setPasswordResetSent(false)} 
             >
-              <FontAwesome name="info-circle" size={24} color="#ffa500" />
-              <Text style={styles.ownText}>Er is een mail verzonden naar {em} met een link om paswoord te herstellen. </Text>
-              <Text style={styles.ownText}>Controleer jouw email. Kijk eventueel ook in de spam-map.</Text>
-              <AntDesign name="close" size={24} color="#ffa500" style={{position:"absolute", right:5, top:5}} />
+              <AntDesign name="close-square" size={24} color="#ffa500"  />
             </TouchableOpacity>
+            <Text style={styles.ownText}>Er is een mail verzonden naar {values.email} met een link om paswoord te herstellen. </Text>
+            <Text style={styles.ownText}>Controleer jouw email. Kijk eventueel ook in de spam-map.</Text>
+          </View>
         )
         }
       </View>
