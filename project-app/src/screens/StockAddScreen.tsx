@@ -106,15 +106,17 @@ const StockAddScreen = () => {
 
   return (
     <SafeAreaView style={styles.container}>
-    { serverError && (
-        <TouchableOpacity style={styles.errorTextContainer}
-          onPress={() => setServerError(false)} 
-        >
-            <Text>Serverfout</Text>
-          <AntDesign name="close" size={24} color="white" style={{position:"absolute", right:5, top:5}} />
-        </TouchableOpacity>
-    )
-    }
+      { (serverError) && (
+          <View style={styles.errorTextContainer}>
+            <TouchableOpacity 
+              onPress={() => setServerError(false)} 
+            >
+                <AntDesign name="close-square" size={24} color="white" style={{position:"absolute", right:5, top:5}} />
+          </TouchableOpacity>
+              <Text>Serverfout</Text>
+          </View>
+        )
+        }
 
       <Text style={styles.title}>Bestel {stockProductDetail?.Stockproduct.name}</Text>
       <Image source={{ uri: stockProductDetail?.Stockproduct.image }} style={styles.itemImg} />

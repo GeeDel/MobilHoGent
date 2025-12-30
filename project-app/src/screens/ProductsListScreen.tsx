@@ -61,15 +61,17 @@ const {data: dishes, isDishesLoading, error: dishesError} = useDishesQuery();
 
   return (
     <SafeAreaView style={styles.container}>
-        { (serverError) && (
-          <TouchableOpacity style={styles.errorTextContainer}
-            onPress={() => setServerError(false)} 
-          >
-              <Text>Serverfout</Text>
-              <AntDesign name="close" size={24} color="white" style={{position:"absolute", right:5, top:5}} />
+      { (serverError) && (
+          <View style={styles.errorTextContainer}>
+            <TouchableOpacity 
+              onPress={() => setServerError(false)} 
+            >
+                <AntDesign name="close-square" size={24} color="white" style={{position:"absolute", right:5, top:5}} />
           </TouchableOpacity>
-      )
-      }
+              <Text>Serverfout</Text>
+          </View>
+        )
+        }
       <FlatList
         data={products}
         keyExtractor={(item) => item.id.toString()}

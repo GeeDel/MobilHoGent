@@ -149,21 +149,23 @@ const handleAdd= async (values: FormikValues) => {
           contentContainerStyle = {styles.container}
           bottomOffset={150}
         >
-            { (serverError) && (
-              <TouchableOpacity style={styles.errorTextContainer}
+        { (serverError) && (
+            <View style={styles.errorTextContainer}>
+              <TouchableOpacity 
                 onPress={() => setServerError(false)} 
               >
-                  <Text>Serverfout</Text>
-                <AntDesign name="close" size={24} color="white" style={{position:"absolute", right:5, top:5}} />
-              </TouchableOpacity>
-            )
-            }
-
-            { handleProcessing && (
-              <View style={{position: "absolute", top: "40%", left: 0, right: 0, zIndex: 1, backgroundColor: "rgba(255, 255, 255, 0.8)", padding: 20, borderRadius: 10}}>
-                <ActivityIndicator size="large" color="#ffa500"/>
+                  <AntDesign name="close-square" size={24} color="white" style={{position:"absolute", right:5, top:5}} />
+            </TouchableOpacity>
+                <Text>Serverfout</Text>
             </View>
-            )}
+          )
+          }
+
+          { handleProcessing && (
+            <View style={{position: "absolute", top: "40%", left: 0, right: 0, zIndex: 1, backgroundColor: "rgba(255, 255, 255, 0.8)", padding: 20, borderRadius: 10}}>
+              <ActivityIndicator size="large" color="#ffa500"/>
+          </View>
+          )}
 
             <Text style={styles.title}>Nieuw product toevoegen.</Text>
             <View style={styles.inputContainer}>

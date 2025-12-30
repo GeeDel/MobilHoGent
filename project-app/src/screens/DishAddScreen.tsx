@@ -106,12 +106,14 @@ const DishAddScreen = () => {
         bottomOffset={150}
       >
       { (serverError) && (
-          <TouchableOpacity style={styles.errorTextContainer}
-            onPress={() => setServerError(false)} 
-          >
-              <Text>Serverfout</Text>
-            <AntDesign name="close" size={24} color="white" style={{position:"absolute", right:5, top:5}} />
+          <View style={styles.errorTextContainer}>
+            <TouchableOpacity 
+              onPress={() => setServerError(false)} 
+            >
+                <AntDesign name="close-square" size={24} color="white" style={{position:"absolute", right:5, top:5}} />
           </TouchableOpacity>
+              <Text>Serverfout</Text>
+          </View>
         )
         }
         <Text style={styles.title}>Nieuw gerecht toevoegen.</Text>

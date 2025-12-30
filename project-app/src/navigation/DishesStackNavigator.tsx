@@ -7,12 +7,10 @@ import { DishesStackParamsList } from "./navigationTypes"; // '../src/navigation
 import LoginScreen from '../screens/LoginScreen';
 import DishesTabNavigator from './DishesTabNavigator';
 import DishDetailScreen from '../screens/DishDetailScreen';
-import IngredientAddScreen from '../screens/IngredientAddScreen';
 import StockAddScreen from '../screens/StockAddScreen';
 import DishAddScreen from '../screens/DishAddScreen';
 import ProductsAddScreen from '../screens/ProductsAddScreen';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import CameraScreen from '../screens/CameraScreen';
 import ProductsListScreen from '../screens/ProductsListScreen';
 import { signOut} from "firebase/auth";
 import { auth } from "../config/firebase";
@@ -78,8 +76,6 @@ const DishesStackNavigator = () => {
                   options= {{headerTintColor: "green"}}/> 
             <DishesStack.Screen name="dishAdd" component={DishAddScreen} /> 
             <DishesStack.Screen name="stockAdd" component={StockAddScreen} />
-            <DishesStack.Screen name="ingredientAdd" component={IngredientAddScreen} />
-            <DishesStack.Screen name= "camera" component={CameraScreen} />
             <DishesStack.Screen name= "productsList" component={ProductsListScreen} />
             <DishesStack.Screen name= "productAdd" component={ProductsAddScreen} />
             <DishesStack.Screen name="register" component={RegisterScreen}/>

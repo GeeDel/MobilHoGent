@@ -8,15 +8,15 @@ export type DishesStackParamsList = {
   dishesList: undefined,
   dishDetail: {id : string, isEditing?: boolean},
   dishAdd: undefined,
-  ingredientAdd: {dish: Dish},
+  // ingredientAdd: {dish: Dish},
   stockAdd: { productId?: number; product?: StockItem  },
   tempOrders: undefined,
   register: undefined,
   logout: undefined,
   productsList: undefined,
   productAdd:  { productId?: number},
-  camera: { camType: string, collectionString: string, docId: string, 
-    from: "productAdd" };
+  // camera: { camType: string, collectionString: string, docId: string, 
+  //   from: "productAdd" };
 };
 
 export type AuthStackParamsList = {

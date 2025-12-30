@@ -71,7 +71,6 @@ const UserProfileScreen = () => {
 
   const handleUpdate = async (values: formikValues) => {
       // kopie wordt gemaakt in uploadedwithprogress
-  console.log("pictureUri in handleUpdate: ", pictureUri);
     setHandleProcessing(true);
     try {
       let uploadedUrl = currentUser?.photoURL || "";
@@ -93,8 +92,6 @@ const UserProfileScreen = () => {
       }
       if(currentUser)
       {
-            console.log("Email : ", values.email );
-
                 // controle van emailadres
         if(currentUser.emailVerified === false || values.email !== currentUser.email)
         {
@@ -105,7 +102,6 @@ const UserProfileScreen = () => {
             handleCodeInApp: false,
           }
         );
-        console.log("response bij email verificatie: ", response);
 
         }
         const updatedUser = {
@@ -114,7 +110,6 @@ const UserProfileScreen = () => {
           photoURL: uploadedUrl,
           emailVerified: true,
         };
-      console.log("Updating user with values: ", updatedUser);
         await updateProfile(currentUser, updatedUser );
         await currentUser.reload();
         setIsEditMode(false);
@@ -148,10 +143,7 @@ const UserProfileScreen = () => {
         contentContainerStyle = {styles.container}
         bottomOffset={150}
         > 
-            {/* <View>
-            <input type="file" onChange={(e) => handleFileUpload(e.target.files[0])} />
-            <div>Voortgang: {progress.toFixed(2)}%</div>
-            </View> */}
+
 
             <View style={styles.row}>
               <Image
@@ -160,21 +152,21 @@ const UserProfileScreen = () => {
               />
 
             </View>
-            <View style={{width: '80%', backgroundColor: '#e0e0e0', borderRadius: 8, marginBottom: 8}}>
-              <View style={{width: `${uploadProgress}%`, height: 8, backgroundColor: '#4CAF50', borderRadius: 8}} />
+            <View style={{width: '80%', backgroundColor: 'white', borderRadius: 8, marginBottom: 8}}>
+              <View style={{width: `${uploadProgress}%`, height: 8, backgroundColor: '#ffa500', borderRadius: 8}} />
             </View>
             <View style={styles.row}>
 
-              { isEditMode && (
-                  <TouchableOpacity
-                    onPress={() => setModalVisible(true)} 
-                  >
-                    <Entypo name="camera" size={32} color={"#ffa500"} />
-                    <Text style={styles.text}>
-                      Tik op de de camera om foto te maken.
-                    </Text>     
-                  </TouchableOpacity>
-               )}
+            { isEditMode && (
+                <TouchableOpacity
+                  onPress={() => setModalVisible(true)} 
+                >
+                  <Entypo name="camera" size={32} color={"#ffa500"} />
+                  <Text style={styles.text}>
+                    Tik op de de camera om foto te maken.
+                  </Text>     
+                </TouchableOpacity>
+              )}
            {/* Modal voor camera toevoegen */}
             <CameraModal
               visible={modalVisible}
