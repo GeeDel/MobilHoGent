@@ -6,7 +6,7 @@ import { DishesStackNavProps } from '../navigation/navigationTypes';
 import { StatusBar } from 'expo-status-bar';
 import AppTextInput from '../components/AppTextInput';
 import CameraModal from "../components/CameraModal";
-import { Entypo } from "@expo/vector-icons";
+import { AntDesign, Entypo } from "@expo/vector-icons";
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { createUserWithEmailAndPassword, updateProfile, sendEmailVerification } from "firebase/auth";
@@ -47,6 +47,7 @@ const RegisterScreen = () => {
   const [pictureUri, setPictureUri] = useState(userImage);
   const [camType, setCamType] = useState("back");
   const [uploadProgress, setUploadProgress] = useState(0);
+  const [verificationSent, setVerificationSent] = useState(false);
 
 
   const { handleChange, handleSubmit, handleBlur, values, errors, touched } = useFormik({
@@ -196,6 +197,16 @@ return(
         >
             <Text style={styles.buttonText}>Aanmaken</Text>
           </TouchableOpacity>
+        { verificationSent &&  (
+          <View style={styles.errorTextContainer}>
+            <TouchableOpacity 
+              onPress={() => setVerificationSent(false)} 
+            >
+                <AntDesign name="close-square" size={24} color="white" style={{position:"absolute", right:5, top:5}} />
+            </TouchableOpacity>
+              <Text>Verificatie email verzonden. Controleer eerst je inbox.</Text>
+          </View>
+        )}
 
       </View>
       <StatusBar style="auto" />

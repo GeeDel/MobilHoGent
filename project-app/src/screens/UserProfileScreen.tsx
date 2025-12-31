@@ -18,13 +18,14 @@ import * as Yup from 'yup';
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import AppTextInput from '../components/AppTextInput';
 import CameraModal from "../components/CameraModal";
-import { Entypo } from "@expo/vector-icons";
+import { AntDesign, Entypo } from "@expo/vector-icons";
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
 import { signOut, updateProfile , sendEmailVerification} from "firebase/auth";
 import { auth } from "../config/firebase";
 import { createLocalCopy, uploadWithProgress, deleteRemoteImage, deleteLocalFile } from '../services/imageService';
+import { set } from "../store/quote/slice";
 
 
 const loginValidationScherma = Yup.object().shape({
@@ -50,7 +51,7 @@ const UserProfileScreen = () => {
   const currentUser = auth.currentUser;
   const navigation = useNavigation<DishesStackNavProps<"dishesList">["navigation"]>();
  
-  const register =  () => navigation.navigate("register");
+  //const register =  () => navigation.navigate("register");
   const [isUpdateError, setIsUpdateError] = useState(false);
   const [isEditMode, setIsEditMode]= useState(false);
   // state gebruiken bij cameramodal
@@ -59,8 +60,8 @@ const UserProfileScreen = () => {
   const [camType, setCamType] = useState("front");
     //"https://cdn-icons-png.flaticon.com/512/51/51256.png");
   const [uploadProgress, setUploadProgress] = useState(0);
-
   const [handleProcessing, setHandleProcessing ] = useState(false);
+  const [verificationSent, setVerificationSent] = useState(false);
   
   interface formikValues{
     displayName: string | null |undefined;
@@ -96,13 +97,15 @@ const UserProfileScreen = () => {
         if(currentUser.emailVerified === false || values.email !== currentUser.email)
         {
           console.log("Email verificatie vereist voor: ", values.email );
-        const response = await sendEmailVerification(auth.currentUser!,
+        await sendEmailVerification(auth.currentUser!,
           {
             url: "https://project-app-b5bd8.web.app",
             handleCodeInApp: false,
           }
         );
-
+          setVerificationSent(true);
+          setIsEditMode(false);
+        return
         }
         const updatedUser = {
           displayName: values.displayName, 
@@ -221,6 +224,16 @@ const UserProfileScreen = () => {
             <View style={styles.row}>
                 <Text style={styles.text}> Email geverifieerd: {currentUser?.emailVerified ? "Ja" : "Nee" }</Text>
             </View>
+            { verificationSent &&  (
+              <View style={styles.errorTextContainer}>
+                <TouchableOpacity 
+                  onPress={() => setVerificationSent(false)} 
+                >
+                    <AntDesign name="close-square" size={24} color="white" style={{position:"absolute", right:5, top:5}} />
+                </TouchableOpacity>
+                  <Text>Verificatie email verzonden. Controleer eerst je inbox.</Text>
+              </View>
+            )}
             { isUpdateError &&  (
               <View style={styles.errorTextContainer} >
                 <Text style={styles.errorText}>Fout bij het aanmaken.</Text>
@@ -287,9 +300,7 @@ const UserProfileScreen = () => {
 
             <TouchableOpacity
                 style={[styles.circleButton,{backgroundColor:"#ffa500"}]}
-                onPress={() =>
-                { register() }   
-                }
+                onPress={() => navigation.navigate("register") }
             >
               <Entypo name="add-user" size={24} color="white" />
              </TouchableOpacity>
