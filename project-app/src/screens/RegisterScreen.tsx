@@ -67,6 +67,7 @@ const RegisterScreen = () => {
             url: "https://project-app-b5bd8.web.app/register",
             handleCodeInApp: false,
           });
+          setVerificationSent(true);
 
         //  21-12-2025   const auth = getAuth();
         const uploadedUrl = await uploadWithProgress(

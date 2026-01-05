@@ -226,12 +226,14 @@ const UserProfileScreen = () => {
             </View>
             { verificationSent &&  (
               <View style={styles.errorTextContainer}>
+                <Text>Verificatie email verzonden. Controleer eerst je inbox en bevestig.</Text>
                 <TouchableOpacity 
                   onPress={() => setVerificationSent(false)} 
+                  style= {styles.touchable}
                 >
-                    <AntDesign name="close-square" size={24} color="white" style={{position:"absolute", right:5, top:5}} />
+                  <Text style={styles.text}>Sluit</Text>
+                    {/* <AntDesign name="close-square" size={24} color="white" style={{position:"absolute", right:5, top:5}} /> */}
                 </TouchableOpacity>
-                  <Text>Verificatie email verzonden. Controleer eerst je inbox.</Text>
               </View>
             )}
             { isUpdateError &&  (

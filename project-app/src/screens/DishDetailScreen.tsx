@@ -168,6 +168,7 @@ useEffect(() => {
 
 
     const handleDelete = async (id: string, uri: string) => {  
+      setConfirmDishDelete(false);
       setHandleProcessing(true);
 
       try {
@@ -175,7 +176,6 @@ useEffect(() => {
         await deleteDoc(docRef);
         await deleteRemoteImage(uri);
         setEditedImageUri("");
-        setConfirmDishDelete(false);
         navigation.goBack();
 
       } catch (error) {

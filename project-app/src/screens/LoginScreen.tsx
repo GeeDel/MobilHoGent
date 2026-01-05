@@ -1,7 +1,7 @@
 import React, {useRef, useState} from 'react'
 import {useFormik} from 'formik';
 import * as Yup from 'yup';
-import { StyleSheet, Text, TouchableOpacity, TextInput, View, Keyboard, Alert} from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, TextInput, View, Keyboard} from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import AppTextInput from '../components/AppTextInput';
 import { Entypo } from "@expo/vector-icons";

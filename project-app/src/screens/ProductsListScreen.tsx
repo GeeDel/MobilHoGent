@@ -1,6 +1,6 @@
 import React, {useState} from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View, FlatList, Image, ActivityIndicator, TouchableOpacity } from 'react-native';
+import { StyleSheet, Text, View, FlatList, Image, ActivityIndicator, TouchableOpacity, Modal } from 'react-native';
 import { SafeAreaView  } from 'react-native-safe-area-context';
 import Swipeable from "react-native-gesture-handler/ReanimatedSwipeable";
 import { useProductsQuery , useDishesQuery} from "../api/data";
@@ -10,7 +10,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { deleteRemoteImage } from '../services/imageService';
 import { doc, deleteDoc } from 'firebase/firestore';
 import { db } from "../config/firebase";
-import { Alert } from 'react-native';
+import { ALERT_TYPE, Dialog, AlertNotificationRoot, Toast } from 'react-native-alert-notification';
 import { AntDesign } from '@expo/vector-icons';
 
 
@@ -22,9 +22,9 @@ const {data: dishes, isDishesLoading, error: dishesError} = useDishesQuery();
   //
     
   const navigation = useNavigation<DishesStackNavProps<"productsList">["navigation"]>();
-  const [serverError, setServerError] = React.useState<boolean>(false);
-
-  
+  const [serverError, setServerError] = useState<boolean>(false);
+  const [serverErrorMessage, setServerErrorMessage] = useState<string>("");
+  const [alertModal, setAlertModal] = useState(false);
   const [confirmDeleteIngredientId, setConfirmDeleteIngredientId] = useState<number | null>(null);
 
   // Loading states
@@ -34,6 +34,7 @@ const {data: dishes, isDishesLoading, error: dishesError} = useDishesQuery();
 
 
   const handleDeleteProduct = async (docId: string, id : number, imagePath: string) => {
+    setConfirmDeleteIngredientId( null);
     if (!docId || !imagePath) {
       console.log("Fout", "Ongeldig product of image pad.");
       setServerError(true);
@@ -44,18 +45,19 @@ const {data: dishes, isDishesLoading, error: dishesError} = useDishesQuery();
       dish.ingredients.some(ingredient => ingredient.ingredientId === id)
     );
     if (inUse) {
-      Alert.alert("Fout", "Dit product kan niet verwijderd worden omdat het nog in gebruik is in een gerecht.");
+      setAlertModal(true);
       return;
     } 
     try {
-      // Verwijder image uit storage    
+      // Verwijder image uit storage 
       await deleteRemoteImage(imagePath);
       // Verwijder product uit Firestore
       const docRef = doc(db, `products/${docId}`);      
       await deleteDoc(docRef);
-    } catch (error) {
-      console.error("Fout bij verwijderen van product:", error);
-      Alert.alert("Fout", "Kon product niet verwijderen.");
+    } catch (error : typeof Error | any) {
+      setServerError(true);
+      setServerErrorMessage(error?.message || "Onbekende fout");
+
     }
   };
 
@@ -68,7 +70,7 @@ const {data: dishes, isDishesLoading, error: dishesError} = useDishesQuery();
             >
                 <AntDesign name="close-square" size={24} color="white" style={{position:"absolute", right:5, top:5}} />
           </TouchableOpacity>
-              <Text>Serverfout</Text>
+              <Text>Serverfout {serverErrorMessage}</Text>
           </View>
         )
         }
@@ -146,6 +148,34 @@ const {data: dishes, isDishesLoading, error: dishesError} = useDishesQuery();
       <TouchableOpacity style={styles.bottomButton} onPress={ () => navigation.navigate("productAdd" ,{productId: 3})}>
               <Text style={styles.bottomButtonText}>+</Text>
       </TouchableOpacity>
+
+      { alertModal && (
+
+       <Modal
+        animationType="slide"
+        visible={alertModal}
+        transparent
+        >
+          <View style={styles.modalContainer}>
+            <View style={styles.alertContainer}>
+              <Text style={styles.title}>Opgepast</Text>
+              <Text style={styles.ownText}>Dit product kan niet verwijderd worden.</Text>
+              <Text style={styles.ownText}>Het is nog in gebruik in een gerecht.</Text>
+              <TouchableOpacity
+                style={styles.touchable}
+                onPress= { () => {
+                  setAlertModal(false);
+                }}
+              >
+                  <Text style={styles.buttonText}>Verder</Text>
+              </TouchableOpacity>
+           </View>
+          </View>
+
+        </Modal>
+      )}
+
+
       <StatusBar style="auto" />
     </SafeAreaView>
   )
@@ -309,5 +339,30 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     borderRadius: 8,
   },
-
+  modalContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems:"center",
+    
+  },
+  alertContainer:{
+    width: "90%",
+    backgroundColor: "white",
+    borderRadius: 12,
+    padding: 20,
+    shadowColor: '#f5ecde',
+    shadowOffset: { width: 25, height: 2 },
+    shadowOpacity: 0.3,
+    shadowRadius: 25,
+    elevation: 10,
+    borderColor: "#ffa500",
+    borderWidth: 2,
+    borderBottomRightRadius: 2,
+  },
+  ownText: {
+    fontFamily: "AppFont",
+    fontSize: 16,
+    marginBottom: 20,
+    color: "#ffa500",
+  },
 });

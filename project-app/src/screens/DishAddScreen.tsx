@@ -60,7 +60,6 @@ const DishAddScreen = () => {
   
 
   const handleAdd= async (values: FormikValues) => {
-    console.log("Dish toevoegen...", values);
       setHandleProcessing(true);
       if (!values.imageUrl) {
         setFieldError("imageUrl", "Kies een afbeelding.");
@@ -184,7 +183,7 @@ const DishAddScreen = () => {
 export default DishAddScreen
 
 const styles = StyleSheet.create({
-   container: {
+  container: {
     flex: 1,
     justifyContent: "flex-start",
     backgroundColor: "white",
@@ -200,7 +199,7 @@ const styles = StyleSheet.create({
   },
   alertContainer:{
     width: "90%",
-    backgroundColor: "#f5ecde",
+    backgroundColor: "white",
     borderRadius: 12,
     padding: 20,
     shadowColor: '#f5ecde',
