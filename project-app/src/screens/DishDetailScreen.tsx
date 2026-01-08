@@ -281,7 +281,8 @@ useEffect(() => {
                     dispatch(add(item));
                   }
                 }}
-                style={tempOrders.some((f) => f.id === item.id) ? styles.orderOn : styles.orderOff} 
+                // style={tempOrders.some((f) => f.id === item.id) ? styles.orderOn : styles.orderOff} 
+                style={styles.orderButton}
 
               >
               <Feather 
@@ -757,30 +758,35 @@ footerButtons: {
   confirmYes: { color: "red", fontWeight: "bold" },
   confirmNo: { color: "green", fontWeight: "bold" },
   orderButton: {
-    flex: 1,
-    flexDirection: "row",
-    backgroundColor: "#FCF9E6",
-    padding:10,
+
+    alignContent: "center",
+    justifyContent: "center",
+    alignItems: "center",
+    height:60,
+    width:60,
+    borderRadius: 30,
   },
   orderOn:{ 
     backgroundColor: "#ffa500",
     color: "white",
-    height:37,
-    width:37,
-    borderRadius:18,
+    paddingTop:8,
+     borderRadius:18,
+    height:40,
+    width:40,
+    textAlign:"center", 
   },
   orderOff:{
     backgroundColor: "#FCF9E6",
     color: "#ffa500",
-    height:37,
-    width:37,
+    height:40,
+    width:40,
   },
   errorTextContainer: {
     flexDirection: "row",
     alignItems: "center",
     height : 50,
     backgroundColor:"#FF8A8A",
-    marginBottom: 10
+    marginTop: 10, 
   },
 });
 
