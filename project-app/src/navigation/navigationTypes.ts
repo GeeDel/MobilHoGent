@@ -8,7 +8,6 @@ export type DishesStackParamsList = {
   dishesList: undefined,
   dishDetail: {id : string, isEditing?: boolean},
   dishAdd: undefined,
-  // ingredientAdd: {dish: Dish},
   stockAdd: { productId?: number; product?: StockItem  },
   tempOrders: undefined,
   register: undefined,
@@ -36,8 +35,6 @@ export type DishesDrawerParamsList = {
   settings: undefined;
   productsList: undefined;
   profile: undefined;
- // productAdd:  { productId?: number},
- // camera: undefined;
   logout: undefined;
 };
 

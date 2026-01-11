@@ -111,7 +111,7 @@ const StockListScreen = () => {
         }
       />
          {/* Toevoegknop */}
-         <TouchableOpacity
+         {/* <TouchableOpacity
            style={styles.bottomButton}
            onPress={() => 
            { 
@@ -120,7 +120,7 @@ const StockListScreen = () => {
            
          >
            <Text style={styles.bottomButtonText}>+</Text>
-         </TouchableOpacity>
+         </TouchableOpacity> */}
 
       <StatusBar style="auto" />
     </SafeAreaView>

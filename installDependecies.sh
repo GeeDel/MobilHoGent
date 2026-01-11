@@ -1,6 +1,7 @@
 yarn install
 yarn expo install nativewind react-native-reanimated react-native-safe-area-context react-native-worklets
 yarn expo install --dev tailwindcss@^3.4.17 prettier-plugin-tailwindcss@^0.5.11
+// https://www.nativewind.dev/docs/getting-started/installation
 npx expo customize metro.config.js babel.config.js
 cp /home/geert/Repos/Mobile/Les2en3/mobile-avond-2526/babel.config.js .
 cp /home/geert/Repos/Mobile/Les2en3/mobile-avond-2526/babel.global.css .
@@ -10,9 +11,6 @@ cp /home/geert/Repos/Mobile/Les2en3/mobile-avond-2526/nativewind-env.d.ts .
 npx tailwindcss init
 npx expo install @react-navigation/native react-native-screens react-native-safe-area-context
 npx expo install @react-navigation/stack react-native-gesture-handler
-
-yarn expo install react-native-safe-area-context
-
 
 yarn expo install nativewind react-native-reanimated react-native-safe-area-context react-native-worklets
 yarn expo install axios

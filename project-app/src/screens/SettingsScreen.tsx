@@ -70,9 +70,10 @@ const SettingsScreen = () => {
         <Text style={styles.text}>Nu: {minQuote}</Text>
         <Slider
           value={minQuote}
-          onValueChange={(minQuote) => {
-            dispatch(set(minQuote))
-          }}
+          // onValueChange={(minQuote) => {
+          //   dispatch(set(minQuote))
+          // }}
+          onSlidingComplete={(minQuote) => { dispatch(set(minQuote))}}
           minimumValue={5}
           maximumValue={25}
           step={2}

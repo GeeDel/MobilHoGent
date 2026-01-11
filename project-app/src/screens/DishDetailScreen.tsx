@@ -221,14 +221,14 @@ useEffect(() => {
                   setEditMode(true);
                   setModalVisible(true);
                 }}
-                renderRightActions={() => (
-                  <TouchableOpacity
-                    style={styles.swipeDelete}
-                    onPress={() => setConfirmDeleteIngredientId(item.id || null)}
-                  >
-                    <Ionicons name="trash-bin-outline" size={24} color="white" />
-                  </TouchableOpacity>
-                )}
+                // renderRightActions={() => (
+                //   <TouchableOpacity
+                //     style={styles.swipeDelete}
+                //     onPress={() => setConfirmDeleteIngredientId(item.id || null)}
+                //   >
+                //     <Ionicons name="trash-bin-outline" size={24} color="white" />
+                //   </TouchableOpacity>
+                // )}
             >
             <View style={{flexDirection:"row", justifyContent:"flex-start", alignItems:"center", gap: 8}}>
               <Image style={styles.itemImg} source={{ uri: item.image }} />
@@ -307,7 +307,7 @@ useEffect(() => {
                 )}
               />
 
-              {isConfirmingDelete && (
+              {/* {isConfirmingDelete && (
                 <View style={styles.confirmBox}>
                   <Text>Wil je dit ingrediënt verwijderen?</Text>
                   <View style={styles.confirmRow}>
@@ -325,7 +325,7 @@ useEffect(() => {
                     </TouchableOpacity>
                   </View>
                 </View>
-              )}
+              )} */}
           {/* </TouchableOpacity> */}
         </Swipeable>
       );

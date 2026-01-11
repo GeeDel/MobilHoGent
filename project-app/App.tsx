@@ -47,10 +47,9 @@ export default function App() {
 //  }
 
  useEffect(() => {
-    
-    if (!isAuthLoading && fontLoaded) {
-      SplashScreen.hideAsync();
-    }
+      if (!isAuthLoading && fontLoaded) {
+            SplashScreen.hideAsync();
+      }
 }, [isAuthLoading, fontLoaded]);
 
 if (isAuthLoading && !fontLoaded) {

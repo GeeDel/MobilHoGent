@@ -18,8 +18,6 @@ import RegisterScreen from '../screens/RegisterScreen';
 
 const DishesStack = createStackNavigator<DishesStackParamsList>();
 
-// voorlopig
-
 const DishesStackNavigator = () => {
 
   const handleLogout = async () => {
