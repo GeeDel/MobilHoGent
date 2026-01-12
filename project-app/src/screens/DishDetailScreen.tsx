@@ -70,9 +70,6 @@ const DishDetailScreen = () => {
   const [editedIngredients, setEditedIngredients] = useState<IngredientDetail[]>([]);
   //  modal state
  const [modalVisible, setModalVisible] = useState(isEditing ? true : false );
- //
- // komt van dishAddScreen
-//isEditing && (setModalVisible(true));
 
 useEffect(() => {
   if (dishWithDetails ) {
@@ -81,7 +78,6 @@ useEffect(() => {
       setEditedImageUri(dishWithDetails.image);      
     } else{
       // aanduiding dat servergegeven in de tssentijd zijn gewijzigd
-
     }
   }
 }, [dishWithDetails])
@@ -90,8 +86,8 @@ useEffect(() => {
 
 useEffect(() => {
   const serverIngredients = dishWithDetails?.ingredientDetails ?? [];
-  setEditedIngredients(prev =>
-    serverIngredients.map(serverIng => {
+  setEditedIngredients(prev => {
+    const merged = serverIngredients.map(serverIng => {
       const localIng = prev.find(p => p.id === serverIng.id);
       return {
         ...serverIng,
@@ -100,9 +96,12 @@ useEffect(() => {
         isNew: localIng?.isNew ?? false,
         unit: serverIng.unit,
       };
-    })
+    });
 
-);
+    const localNew = prev.filter(p => p.isNew && !serverIngredients.some(s => s.id === p.id));
+
+    return [ ...merged, ...localNew];
+  });
 }, [dishWithDetails?.ingredientDetails]);
 
   const [confirmDishDelete, setConfirmDishDelete] = useState(false);
@@ -208,27 +207,17 @@ useEffect(() => {
     // Render één ingrediënt
     const renderIngredient = ({ item }: { item: IngredientDetail }) => {
 
-
-          const isConfirmingDelete = confirmDeleteIngredientId === item.id;
           const totalStock = item.stock?.reduce((total, stockItem) => total + stockItem.quantity, 0) || 0;
-          // index
-          const index = item.id;    //values.ingredients?.findIndex(ing => ing.id === item.id);
+
 
           return (
             <Swipeable
                 containerStyle={styles.itemContainer}
                 onSwipeableOpenStartDrag= {() => {
-                  setEditMode(true);
-                  setModalVisible(true);
+                  if (editMode) {
+                    setEditedIngredients( editedIngredients.filter(p => p.id !== item.id));
+                  }
                 }}
-                // renderRightActions={() => (
-                //   <TouchableOpacity
-                //     style={styles.swipeDelete}
-                //     onPress={() => setConfirmDeleteIngredientId(item.id || null)}
-                //   >
-                //     <Ionicons name="trash-bin-outline" size={24} color="white" />
-                //   </TouchableOpacity>
-                // )}
             >
             <View style={{flexDirection:"row", justifyContent:"flex-start", alignItems:"center", gap: 8}}>
               <Image style={styles.itemImg} source={{ uri: item.image }} />
@@ -307,26 +296,6 @@ useEffect(() => {
                 )}
               />
 
-              {/* {isConfirmingDelete && (
-                <View style={styles.confirmBox}>
-                  <Text>Wil je dit ingrediënt verwijderen?</Text>
-                  <View style={styles.confirmRow}>
-                    <TouchableOpacity
-                      onPress={() => {
-                      setConfirmDeleteIngredientId(null);}
-                      }
-                    >
-                      <Text style={styles.confirmYes}>Ja</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity onPress={() => {
-                      setConfirmDeleteIngredientId(null);}
-                    }>
-                      <Text style={styles.confirmNo}>Nee</Text>
-                    </TouchableOpacity>
-                  </View>
-                </View>
-              )} */}
-          {/* </TouchableOpacity> */}
         </Swipeable>
       );
   };
@@ -487,12 +456,6 @@ useEffect(() => {
         >
           <FontAwesome6 name="pen" size={24} color="white" />
         </TouchableOpacity>
-        {/* <TouchableOpacity
-        style={[styles.touchable, styles.bottomLeftButton]}
-          onPress= {() => navigation.goBack()}
-        >
-          <Text style={styles.buttonText}>Terug</Text>
-        </TouchableOpacity> */}
 
       </View>  
       )
@@ -789,51 +752,3 @@ footerButtons: {
     marginTop: 10, 
   },
 });
-
-
-
-{/*
-  Flexibele layout met <flex-1>
-  <View style={{ flexDirection: "row", justifyContent: "flex-start", alignItems: "center", width: "100%" }}>
-  <Image style={[styles.itemImg, { marginRight: 8 }]} source={{ uri: item.image }} />
-
-  {editMode && item.isNew && (
-    <MaterialIcons name="fiber-new" size={28} color="yellow" style={{ marginRight: 8 }} />
-  )}
-
-  <Text style={[styles.description, { flex: 1, marginRight: 8 }]}>{item.name}</Text>
-
-  {editMode ? (
-    <View style={{ flexDirection: "row", alignItems: "center", flex: 1 }}>
-      <AppTextInput
-        style={{ flex: 1, marginRight: 8 }}
-        icon={(color) => (
-          <MaterialCommunityIcons name="food-variant" size={18} color={color} />
-        )}
-        placeholder=""
-        value={String(item.requiredQuantity)}
-        keyboardType="numeric"
-        onChangeText={(val) => {
-          const updated = editedIngredients.map((i) =>
-            i.id === item.id ? { ...i, requiredQuantity: Number(val) } : i
-          );
-          setEditedIngredients(updated);
-        }}
-        onSubmitEditing={() =>
-          setEditedIngredients((prev) =>
-            prev.map((i) =>
-              i.id === item.id ? { ...i, isNew: false } : i
-            )
-          )
-        }
-      />
-      <Text style={{ minWidth: 40 }}>{item.unit}</Text>
-    </View>
-  ) : (
-    <Text style={[styles.stockInfo, { flex: 1, textAlign: "right" }]}>
-      Nodig: {item.requiredQuantity} {item.unit}
-    </Text>
-  )}
-</View>
-</flex-1>
-*/}
