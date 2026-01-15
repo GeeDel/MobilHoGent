@@ -16,7 +16,7 @@ export const uploadWithProgress = async (
     const timestamp = Date.now();
     const fileName = `images/${folderName}/image_${timestamp}.jpg`;
 
-    // 2. Zet file om naar blob; kopieer eerste naar lokale dir
+    // 2. Zet file om naar blob
     const response = await fetch(fileUri)
 
     const blob = await response.blob();
