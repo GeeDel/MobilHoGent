@@ -2,7 +2,6 @@ import React, {useState} from "react";
 import {
   StyleSheet,
   Text,
-  TextInput,
   View,
   Image,
   TouchableOpacity,
@@ -18,14 +17,13 @@ import * as Yup from 'yup';
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import AppTextInput from '../components/AppTextInput';
 import CameraModal from "../components/CameraModal";
-import { AntDesign, Entypo } from "@expo/vector-icons";
+import { Entypo } from "@expo/vector-icons";
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
 import { signOut, updateProfile , sendEmailVerification} from "firebase/auth";
 import { auth } from "../config/firebase";
 import { createLocalCopy, uploadWithProgress, deleteRemoteImage, deleteLocalFile } from '../services/imageService';
-import { set } from "../store/quote/slice";
 
 
 const loginValidationScherma = Yup.object().shape({
@@ -50,9 +48,7 @@ const UserProfileScreen = () => {
 
   const currentUser = auth.currentUser;
   const navigation = useNavigation<DishesStackNavProps<"dishesList">["navigation"]>();
- 
-  //const register =  () => navigation.navigate("register");
-  const [isUpdateError, setIsUpdateError] = useState(false);
+   const [isUpdateError, setIsUpdateError] = useState(false);
   const [isEditMode, setIsEditMode]= useState(false);
   // state gebruiken bij cameramodal
   const [modalVisible, setModalVisible] = useState(false);
@@ -232,7 +228,6 @@ const UserProfileScreen = () => {
                   style= {styles.touchable}
                 >
                   <Text style={styles.text}>Sluit</Text>
-                    {/* <AntDesign name="close-square" size={24} color="white" style={{position:"absolute", right:5, top:5}} /> */}
                 </TouchableOpacity>
               </View>
             )}

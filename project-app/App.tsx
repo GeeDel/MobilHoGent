@@ -46,6 +46,8 @@ export default function App() {
 //          </View>
 //  }
 
+// SplashScreen.preventAutoHideAsync();
+
  useEffect(() => {
       if (!isAuthLoading && fontLoaded) {
             SplashScreen.hideAsync();

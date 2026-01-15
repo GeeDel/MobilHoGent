@@ -2,24 +2,13 @@ import { View, Text, StyleSheet, TouchableOpacity, Modal } from "react-native";
 import { StatusBar } from "expo-status-bar";
 
 import React, { useEffect, useRef, useState } from "react";
-import { useNavigation , useRoute} from "@react-navigation/native";
-import { DishesStackNavProps } from "../navigation/navigationTypes";
 import {
   CameraCapturedPicture,
   CameraType,
   CameraView,
   useCameraPermissions,
 } from "expo-camera";
-import {
-  setDoc,
-  collection,
-  doc,
-} from "firebase/firestore";
-import { db } from "../config/firebase";
-import { updateProfile } from "firebase/auth";
-import { auth } from "../config/firebase";
 import { useIsFocused } from "@react-navigation/native";
-import { createLocalCopy } from "../services/imageService";
 
 
 type CameraModalProps = {
@@ -32,15 +21,11 @@ type CameraModalProps = {
 
 const CameraModal = ({visible, onClose,camType, onConfirm}: CameraModalProps) => {
 
-   // const { params: { camType = "back", collectionString, docId,  from } } = useRoute<DishesStackNavProps<"camera">["route"]>();
     const [isCameraReady, setIsCameraReady] = useState(false);
     // via onConfirm naar met aanroepend scherm  
-    const [cameraUri, setCameraUri] = useState("");
 
     const [status, requestPermission] = useCameraPermissions();
-    const navigator = useNavigation();
     const isCameraFocus = useIsFocused();
-    const [isModalVisible, setIsModalVisible] = useState(true);
 
     useEffect(() => {
     if (status?.canAskAgain) {
