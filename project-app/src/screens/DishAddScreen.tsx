@@ -16,22 +16,20 @@ import { DishesStackNavProps } from '../navigation/navigationTypes';
 import AppTextInput from "../components/AppTextInput";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { Dish } from '../api/dataTypes';
-import * as Clipboard from "expo-clipboard";
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import AntDesign from '@expo/vector-icons/AntDesign';
-import Foundation from '@expo/vector-icons/Foundation';
 import { MaterialIcons } from '@expo/vector-icons';
-import { createLocalCopy, uploadWithProgress, deleteRemoteImage, deleteLocalFile } from '../services/imageService';
+import {  uploadWithProgress} from '../services/imageService';
 
 
 const addValidationScherma = Yup.object().shape({
   name: Yup.string().min(2,"Minstens 2 karakters").required("Het gerecht moet een naam hebben."),
   imageUrl: Yup.string().required("Kies een afbeelding."),
 });
-  interface FormikValues {
-    name: string,
-    imageUrl: string,
-  };
+interface FormikValues {
+  name: string,
+  imageUrl: string,
+};
   
 
 const DishAddScreen = () => {
